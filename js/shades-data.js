@@ -1,0 +1,300 @@
+/* ============================================================
+   LUMICHROME — Named Color Shades Reference Data
+   ============================================================ */
+
+export const SHADE_FAMILIES = [
+  {
+    id: 'black',
+    name: 'Shades of Black',
+    accent: '#171717',
+    colors: [
+      ['Black', '#000000'], ['Charcoal', '#36454F'], ['Dark Green', '#023020'],
+      ['Dark Purple', '#301934'], ['Jet Black', '#343434'], ['Licorice', '#1B1212'],
+      ['Matte Black', '#28282B'], ['Midnight Blue', '#191970'], ['Onyx', '#353935'],
+      ['Obsidian', '#0B0E14'], ['Ebony', '#1C1E1B'], ['Carbon', '#161618'],
+      ['Ink Black', '#121316'], ['Graphite Black', '#232528'], ['Raven', '#1E2022']
+    ]
+  },
+  {
+    id: 'blue',
+    name: 'Shades of Blue',
+    accent: '#0F52BA',
+    colors: [
+      ['Aqua', '#00FFFF'], ['Azure', '#F0FFFF'], ['Baby Blue', '#89CFF0'],
+      ['Blue', '#0000FF'], ['Blue Gray', '#7393B3'], ['Blue Green', '#088F8F'],
+      ['Bright Blue', '#0096FF'], ['Cadet Blue', '#5F9EA0'], ['Cobalt Blue', '#0047AB'],
+      ['Cornflower Blue', '#6495ED'], ['Cyan', '#00FFFF'], ['Dark Blue', '#00008B'],
+      ['Denim', '#6F8FAF'], ['Egyptian Blue', '#1434A4'], ['Electric Blue', '#7DF9FF'],
+      ['Glaucous', '#6082B6'], ['Jade', '#00A36C'], ['Indigo', '#3F00FF'],
+      ['Iris', '#5D3FD3'], ['Light Blue', '#ADD8E6'], ['Midnight Blue', '#191970'],
+      ['Navy Blue', '#000080'], ['Neon Blue', '#1F51FF'], ['Pastel Blue', '#A7C7E7'],
+      ['Periwinkle', '#CCCCFF'], ['Powder Blue', '#B6D0E2'], ['Robin Egg Blue', '#96DED1'],
+      ['Royal Blue', '#4169E1'], ['Sapphire Blue', '#0F52BA'], ['Seafoam Green', '#9FE2BF'],
+      ['Sky Blue', '#87CEEB'], ['Steel Blue', '#4682B4'], ['Teal', '#008080'],
+      ['Turquoise', '#40E0D0'], ['Ultramarine', '#0437F2'], ['Verdigris', '#40B5AD'],
+      ['Zaffre', '#0818A8'], ['Cerulean', '#007BA7'], ['Prussian Blue', '#003153'],
+      ['Klein Blue', '#002FA7'], ['Maya Blue', '#73C2FB'], ['Peacock Blue', '#005F69'],
+      ['Steel Sky', '#5B84B1'], ['Cobalt Deep', '#1A3E8C'], ['Pacific Cyan', '#009FB7'],
+      ['Ice Blue', '#D8EEFE'], ['Arctic Mist', '#CFE7F5'], ['Deep Lagoon', '#0B4F6C'],
+      ['Oxford Blue', '#002147'], ['Delft Blue', '#1F3A93'], ['Air Force Blue', '#5D8AA8']
+    ]
+  },
+  {
+    id: 'brown',
+    name: 'Shades of Brown',
+    accent: '#8B4513',
+    colors: [
+      ['Almond', '#EADDCA'], ['Brass', '#E1C16E'], ['Bronze', '#CD7F32'],
+      ['Brown', '#A52A2A'], ['Buff', '#DAA06D'], ['Burgundy', '#800020'],
+      ['Burnt Sienna', '#E97451'], ['Burnt Umber', '#6E260E'], ['Camel', '#C19A6B'],
+      ['Chestnut', '#954535'], ['Chocolate', '#7B3F00'], ['Cinnamon', '#D27D2D'],
+      ['Coffee', '#6F4E37'], ['Cognac', '#834333'], ['Copper', '#B87333'],
+      ['Cordovan', '#814141'], ['Dark Brown', '#5C4033'], ['Dark Red', '#8B0000'],
+      ['Dark Tan', '#988558'], ['Ecru', '#C2B280'], ['Fallow', '#C19A6B'],
+      ['Fawn', '#E5AA70'], ['Garnet', '#9A2A2A'], ['Golden Brown', '#966919'],
+      ['Khaki', '#F0E68C'], ['Light Brown', '#C4A484'], ['Mahogany', '#C04000'],
+      ['Maroon', '#800000'], ['Mocha', '#967969'], ['Nude', '#F2D2BD'],
+      ['Ochre', '#CC7722'], ['Olive Green', '#808000'], ['Oxblood', '#4A0404'],
+      ['Puce', '#A95C68'], ['Red Brown', '#A52A2A'], ['Red Ochre', '#913831'],
+      ['Russet', '#80461B'], ['Saddle Brown', '#8B4513'], ['Sand', '#C2B280'],
+      ['Sienna', '#A0522D'], ['Tan', '#D2B48C'], ['Taupe', '#483C32'],
+      ['Tuscan Red', '#7C3030'], ['Wheat', '#F5DEB3'], ['Wine', '#722F37']
+    ]
+  },
+  {
+    id: 'gray',
+    name: 'Shades of Gray',
+    accent: '#708090',
+    colors: [
+      ['Ash Gray', '#B2BEB5'], ['Blue Gray', '#7393B3'], ['Charcoal', '#36454F'],
+      ['Dark Gray', '#A9A9A9'], ['Glaucous', '#6082B6'], ['Gray', '#808080'],
+      ['Gunmetal Gray', '#818589'], ['Light Gray', '#D3D3D3'], ['Pewter', '#899499'],
+      ['Platinum', '#E5E4E2'], ['Sage Green', '#8A9A5B'], ['Silver', '#C0C0C0'],
+      ['Slate Gray', '#708090'], ['Smoke', '#848884'], ['Steel Gray', '#71797E']
+    ]
+  },
+  {
+    id: 'green',
+    name: 'Shades of Green',
+    accent: '#228B22',
+    colors: [
+      ['Aqua', '#00FFFF'], ['Aquamarine', '#7FFFD4'], ['Army Green', '#454B1B'],
+      ['Blue Green', '#088F8F'], ['Bright Green', '#AAFF00'], ['Cadet Blue', '#5F9EA0'],
+      ['Cadmium Green', '#097969'], ['Celadon', '#AFE1AF'], ['Chartreuse', '#DFFF00'],
+      ['Citrine', '#E4D00A'], ['Cyan', '#00FFFF'], ['Dark Green', '#023020'],
+      ['Electric Blue', '#7DF9FF'], ['Emerald Green', '#50C878'], ['Eucalyptus', '#5F8575'],
+      ['Fern Green', '#4F7942'], ['Forest Green', '#228B22'], ['Grass Green', '#7CFC00'],
+      ['Green', '#008000'], ['Hunter Green', '#355E3B'], ['Jade', '#00A36C'],
+      ['Jungle Green', '#2AAA8A'], ['Kelly Green', '#4CBB17'], ['Light Green', '#90EE90'],
+      ['Lime Green', '#32CD32'], ['Lincoln Green', '#478778'], ['Malachite', '#0BDA51'],
+      ['Mint Green', '#98FB98'], ['Moss Green', '#8A9A5B'], ['Neon Green', '#0FFF50'],
+      ['Nyanza', '#ECFFDC'], ['Olive Green', '#808000'], ['Pastel Green', '#C1E1C1'],
+      ['Pear', '#C9CC3F'], ['Peridot', '#B4C424'], ['Pistachio', '#93C572'],
+      ['Robin Egg Blue', '#96DED1'], ['Sage Green', '#8A9A5B'], ['Sea Green', '#2E8B57'],
+      ['Seafoam Green', '#9FE2BF'], ['Shamrock Green', '#009E60'], ['Spring Green', '#00FF7F'],
+      ['Teal', '#008080'], ['Turquoise', '#40E0D0'], ['Vegas Gold', '#C4B454'],
+      ['Verdigris', '#40B5AD'], ['Viridian', '#40826D']
+    ]
+  },
+  {
+    id: 'orange',
+    name: 'Shades of Orange',
+    accent: '#FF7518',
+    colors: [
+      ['Amber', '#FFBF00'], ['Apricot', '#FBCEB1'], ['Bisque', '#F2D2BD'],
+      ['Bright Orange', '#FFAC1C'], ['Bronze', '#CD7F32'], ['Buff', '#DAA06D'],
+      ['Burnt Orange', '#CC5500'], ['Burnt Sienna', '#E97451'], ['Butterscotch', '#E3963E'],
+      ['Cadmium Orange', '#F28C28'], ['Cinnamon', '#D27D2D'], ['Copper', '#B87333'],
+      ['Coral', '#FF7F50'], ['Coral Pink', '#F88379'], ['Dark Orange', '#8B4000'],
+      ['Desert', '#FAD5A5'], ['Gamboge', '#E49B0F'], ['Golden Yellow', '#FFC000'],
+      ['Goldenrod', '#DAA520'], ['Light Orange', '#FFD580'], ['Mahogany', '#C04000'],
+      ['Mango', '#F4BB44'], ['Navajo White', '#FFDEAD'], ['Neon Orange', '#FF5F1F'],
+      ['Ochre', '#CC7722'], ['Orange', '#FFA500'], ['Pastel Orange', '#FAC898'],
+      ['Peach', '#FFE5B4'], ['Persimmon', '#EC5800'], ['Pink Orange', '#F89880'],
+      ['Poppy', '#E35335'], ['Pumpkin Orange', '#FF7518'], ['Red Orange', '#FF4433'],
+      ['Safety Orange', '#FF5F15'], ['Salmon', '#FA8072'], ['Seashell', '#FFF5EE'],
+      ['Sienna', '#A0522D'], ['Sunset Orange', '#FA5F55'], ['Tangerine', '#F08000'],
+      ['Terra Cotta', '#E3735E'], ['Yellow Orange', '#FFAA33']
+    ]
+  },
+  {
+    id: 'pink',
+    name: 'Shades of Pink',
+    accent: '#F33A6A',
+    colors: [
+      ['Amaranth', '#9F2B68'], ['Bisque', '#F2D2BD'], ['Cerise', '#DE3163'],
+      ['Claret', '#811331'], ['Coral', '#FF7F50'], ['Coral Pink', '#F88379'],
+      ['Crimson', '#DC143C'], ['Dark Pink', '#AA336A'], ['Dusty Rose', '#C9A9A6'],
+      ['Fuchsia', '#FF00FF'], ['Hot Pink', '#FF69B4'], ['Light Pink', '#FFB6C1'],
+      ['Magenta', '#FF00FF'], ['Millennial Pink', '#F3CFC6'], ['Mulberry', '#770737'],
+      ['Neon Pink', '#FF10F0'], ['Orchid', '#DA70D6'], ['Pastel Pink', '#F8C8DC'],
+      ['Pastel Red', '#FAA0A0'], ['Pink', '#FFC0CB'], ['Pink Orange', '#F89880'],
+      ['Plum', '#673147'], ['Puce', '#A95C68'], ['Purple', '#800080'],
+      ['Raspberry', '#E30B5C'], ['Red Purple', '#953553'], ['Rose', '#F33A6A'],
+      ['Rose Gold', '#E0BFB8'], ['Rose Red', '#C21E56'], ['Ruby Red', '#E0115F'],
+      ['Salmon', '#FA8072'], ['Seashell', '#FFF5EE'], ['Thistle', '#D8BFD8'],
+      ['Watermelon Pink', '#E37383']
+    ]
+  },
+  {
+    id: 'purple',
+    name: 'Shades of Purple',
+    accent: '#7F00FF',
+    colors: [
+      ['Amaranth', '#9F2B68'], ['Bright Purple', '#BF40BF'], ['Burgundy', '#800020'],
+      ['Byzantium', '#702963'], ['Dark Pink', '#AA336A'], ['Dark Purple', '#301934'],
+      ['Eggplant', '#483248'], ['Iris', '#5D3FD3'], ['Lavender', '#E6E6FA'],
+      ['Light Purple', '#CBC3E3'], ['Light Violet', '#CF9FFF'], ['Lilac', '#AA98A9'],
+      ['Mauve', '#E0B0FF'], ['Mauve Taupe', '#915F6D'], ['Mulberry', '#770737'],
+      ['Orchid', '#DA70D6'], ['Pastel Purple', '#C3B1E1'], ['Periwinkle', '#CCCCFF'],
+      ['Plum', '#673147'], ['Puce', '#A95C68'], ['Purple', '#800080'],
+      ['Quartz', '#51414F'], ['Red Purple', '#953553'], ['Thistle', '#D8BFD8'],
+      ['Tyrian Purple', '#630330'], ['Violet', '#7F00FF'], ['Wine', '#722F37'],
+      ['Wisteria', '#BDB5D5']
+    ]
+  },
+  {
+    id: 'red',
+    name: 'Shades of Red',
+    accent: '#DC143C',
+    colors: [
+      ['Blood Red', '#880808'], ['Brick Red', '#AA4A44'], ['Bright Red', '#EE4B2B'],
+      ['Brown', '#A52A2A'], ['Burgundy', '#800020'], ['Burnt Umber', '#6E260E'],
+      ['Burnt Orange', '#CC5500'], ['Burnt Sienna', '#E97451'], ['Byzantium', '#702963'],
+      ['Cadmium Red', '#D22B2B'], ['Cardinal Red', '#C41E3A'], ['Carmine', '#D70040'],
+      ['Cerise', '#DE3163'], ['Cherry', '#D2042D'], ['Chestnut', '#954535'],
+      ['Claret', '#811331'], ['Coral Pink', '#F88379'], ['Cordovan', '#814141'],
+      ['Crimson', '#DC143C'], ['Dark Red', '#8B0000'], ['Falu Red', '#7B1818'],
+      ['Garnet', '#9A2A2A'], ['Mahogany', '#C04000'], ['Maroon', '#800000'],
+      ['Marsala', '#986868'], ['Mulberry', '#770737'], ['Neon Red', '#FF3131'],
+      ['Oxblood', '#4A0404'], ['Pastel Red', '#FAA0A0'], ['Persimmon', '#EC5800'],
+      ['Poppy', '#E35335'], ['Puce', '#A95C68'], ['Raspberry', '#E30B5C'],
+      ['Red', '#FF0000'], ['Red Brown', '#A52A2A'], ['Red Ochre', '#913831'],
+      ['Red Orange', '#FF4433'], ['Red Purple', '#953553'], ['Rose Red', '#C21E56'],
+      ['Ruby Red', '#E0115F'], ['Russet', '#80461B'], ['Salmon', '#FA8072'],
+      ['Scarlet', '#FF2400'], ['Sunset Orange', '#FA5F55'], ['Terra Cotta', '#E3735E'],
+      ['Tuscan Red', '#7C3030'], ['Tyrian Purple', '#630330'], ['Venetian Red', '#A42A04'],
+      ['Vermillion', '#E34234'], ['Wine', '#722F37']
+    ]
+  },
+  {
+    id: 'white',
+    name: 'Shades of White',
+    accent: '#E2DFD2',
+    colors: [
+      ['Alabaster', '#EDEADE'], ['Beige', '#F5F5DC'], ['Bone White', '#F9F6EE'],
+      ['Cornsilk', '#FFF8DC'], ['Cream', '#FFFDD0'], ['Eggshell', '#F0EAD6'],
+      ['Ivory', '#FFFFF0'], ['Linen', '#E9DCC9'], ['Navajo White', '#FFDEAD'],
+      ['Off White', '#FAF9F6'], ['Parchment', '#FCF5E5'], ['Peach', '#FFE5B4'],
+      ['Pearl', '#E2DFD2'], ['Seashell', '#FFF5EE'], ['Vanilla', '#F3E5AB'],
+      ['White', '#FFFFFF']
+    ]
+  },
+  {
+    id: 'yellow',
+    name: 'Shades of Yellow',
+    accent: '#FFD700',
+    colors: [
+      ['Almond', '#EADDCA'], ['Amber', '#FFBF00'], ['Apricot', '#FBCEB1'],
+      ['Beige', '#F5F5DC'], ['Brass', '#E1C16E'], ['Bright Yellow', '#FFEA00'],
+      ['Cadmium Yellow', '#FDDA0D'], ['Canary Yellow', '#FFFF8F'], ['Chartreuse', '#DFFF00'],
+      ['Citrine', '#E4D00A'], ['Cornsilk', '#FFF8DC'], ['Cream', '#FFFDD0'],
+      ['Dark Yellow', '#8B8000'], ['Desert', '#FAD5A5'], ['Ecru', '#C2B280'],
+      ['Flax', '#EEDC82'], ['Gamboge', '#E49B0F'], ['Gold', '#FFD700'],
+      ['Golden Yellow', '#FFC000'], ['Goldenrod', '#DAA520'], ['Icterine', '#FCF55F'],
+      ['Ivory', '#FFFFF0'], ['Jasmine', '#F8DE7E'], ['Khaki', '#F0E68C'],
+      ['Lemon Yellow', '#FAFA33'], ['Maize', '#FBEC5D'], ['Mango', '#F4BB44'],
+      ['Mustard Yellow', '#FFDB58'], ['Naples Yellow', '#FADA5E'], ['Navajo White', '#FFDEAD'],
+      ['Nyanza', '#ECFFDC'], ['Pastel Yellow', '#FFFAA0'], ['Peach', '#FFE5B4'],
+      ['Pear', '#C9CC3F'], ['Peridot', '#B4C424'], ['Pistachio', '#93C572'],
+      ['Saffron', '#F4C430'], ['Vanilla', '#F3E5AB'], ['Vegas Gold', '#C4B454'],
+      ['Wheat', '#F5DEB3'], ['Yellow', '#FFFF00'], ['Yellow Orange', '#FFAA33'],
+      ['Marigold', '#EAA221'], ['Dandelion', '#F0E130'], ['Buttercup', '#F3D250'],
+      ['Honey Gold', '#E8AE2E'], ['Pollen', '#F6D55C'], ['Ochre Gold', '#C69214']
+    ]
+  }
+];
+
+export const EXTRA_SOLID_COLORS = [
+  ['Coral Sunset', '#FF6F61'], ['Electric Violet', '#8F00FF'], ['Matcha Green', '#88B04B'],
+  ['Terracotta Rust', '#C85A32'], ['Dusty Lavender', '#B39EB5'], ['Sage Mist', '#A3B899'],
+  ['Deep Plum', '#4E2A4F'], ['Warm Cream', '#FAF3E0'], ['Slate Indigo', '#3D4C63'],
+  ['Mint Frost', '#BDFCC9'], ['Peach Fuzz', '#FFBE98'], ['Digital Lime', '#A4DE02'],
+  ['Cyber Cyan', '#00F0FF'], ['Crimson Velvet', '#9B1B30'], ['Amber Glow', '#FF9F1C'],
+  ['Sea Glass', '#8CD7C6'], ['Mauve Dusk', '#9B728A'], ['Espresso Roast', '#3C281E'],
+  ['Cobalt Ink', '#2447D8'], ['Acid Chartreuse', '#D4FF2B'], ['Porcelain Mist', '#F4F1E9'],
+  ['Signal Vermilion', '#EE4B2B'], ['Botanical Pine', '#1F4E3D'], ['Soft Lilac', '#D6C6E1'],
+  ['Warm Ochre', '#C98A3A'], ['Nordic Slate', '#64748B'], ['Blush Petal', '#F7CAD0'],
+  ['Tangerine Zest', '#FF7B00'], ['Forest Moss', '#3B5E3C'], ['Midnight Ink', '#111827'],
+  ['Sandstone', '#D6C5B3'], ['Neon Magenta', '#FF1DCE'], ['Glacier Blue', '#7EC8E3'],
+  ['Bordeaux', '#5C0120'], ['Apricot Sorbet', '#FDBA74'], ['Pistachio Cream', '#C5E1A5'],
+  ['Studio Gray', '#4B5563'], ['Alabaster Silk', '#F8F7F4'], ['Ruby Wine', '#8D1B3D'],
+  ['Ocean Teal', '#0F766E'], ['Sunburst Gold', '#F59E0B'], ['Periwinkle Mist', '#A5B4FC']
+];
+
+export const PANTONE_COATED_COLORS = [
+  ['Pantone Yellow C', '#FEDD00'],
+  ['Pantone Yellow 012 C', '#FFD700'],
+  ['Pantone Orange 021 C', '#FE5000'],
+  ['Pantone Warm Red C', '#F9423A'],
+  ['Pantone Red 032 C', '#EF3340'],
+  ['Pantone Rubine Red C', '#CE0058'],
+  ['Pantone Rhodamine Red C', '#E10098'],
+  ['Pantone Purple C', '#BB29BB'],
+  ['Pantone Violet C', '#440099'],
+  ['Pantone Blue 072 C', '#10069F'],
+  ['Pantone Reflex Blue C', '#001489'],
+  ['Pantone Process Blue C', '#0085CA'],
+  ['Pantone Green C', '#00AB84'],
+  ['Pantone Black C', '#2D2926'],
+  ['Pantone 100 C', '#F6EB61'],
+  ['Pantone 101 C', '#F7EA48'],
+  ['Pantone 102 C', '#FCE300'],
+  ['Pantone 109 C', '#FFD100'],
+  ['Pantone 116 C', '#FFCD00'],
+  ['Pantone 123 C', '#FFB81C'],
+  ['Pantone 130 C', '#F2A900'],
+  ['Pantone 151 C', '#FF8200'],
+  ['Pantone 158 C', '#E87722'],
+  ['Pantone 165 C', '#FF6600'],
+  ['Pantone 1788 C', '#EE3124'],
+  ['Pantone 185 C', '#E4002B'],
+  ['Pantone 186 C', '#CC0000'],
+  ['Pantone 199 C', '#D50032'],
+  ['Pantone 219 C', '#D80073'],
+  ['Pantone 254 C', '#9A1BBE'],
+  ['Pantone 268 C', '#522398'],
+  ['Pantone 2748 C', '#1A2B4C'],
+  ['Pantone 279 C', '#418FDE'],
+  ['Pantone 285 C', '#0072CE'],
+  ['Pantone 286 C', '#0033A0'],
+  ['Pantone 2925 C', '#009CDE'],
+  ['Pantone 293 C', '#004B87'],
+  ['Pantone 2985 C', '#00B5E2'],
+  ['Pantone 300 C', '#005EB8'],
+  ['Pantone 3125 C', '#00AEC7'],
+  ['Pantone 320 C', '#00A3AD'],
+  ['Pantone 3272 C', '#00B2A9'],
+  ['Pantone 3395 C', '#00C389'],
+  ['Pantone 347 C', '#009B48'],
+  ['Pantone 355 C', '#00B140'],
+  ['Pantone 361 C', '#43B02A'],
+  ['Pantone 368 C', '#78BE20'],
+  ['Pantone 375 C', '#97D700'],
+  ['Pantone 382 C', '#C4D600'],
+  ['Pantone 432 C', '#32373B'],
+  ['Pantone 465 C', '#C49A45'],
+  ['Pantone 469 C', '#602D0E'],
+  ['Pantone 7461 C', '#0082BA'],
+  ['Pantone 7545 C', '#425563'],
+  ['Pantone 7546 C', '#253746'],
+  ['Pantone 7621 C', '#AB2328'],
+  ['Pantone 7687 C', '#1D428A'],
+  ['Pantone 7739 C', '#319B42'],
+  ['Pantone Cool Gray 1 C', '#D9D9D6'],
+  ['Pantone Cool Gray 6 C', '#A7A8AA'],
+  ['Pantone Cool Gray 11 C', '#53565A'],
+  ['Pantone Warm Gray 1 C', '#D7D2CB'],
+  ['Pantone Warm Gray 6 C', '#A59D95'],
+  ['Pantone Warm Gray 11 C', '#6E6259']
+];

@@ -1,0 +1,37 @@
+/* ============================================================
+   LUMICHROME — 3-Mode Generator Styles (Harmony Wheel, Organic, Scale)
+   ============================================================ */
+.gen-mode-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;padding:6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.gen-mode-btn{flex:1 1 160px;min-height:40px;padding:8px 14px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--muted);font:500 14px 'Space Grotesk',sans-serif;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.gen-mode-btn:hover{background:var(--panel);color:var(--ink)}
+.gen-mode-btn.active{background:var(--acid);color:var(--acid-ink);font-weight:600}
+
+.gen-mode-panel.hidden{display:none!important}
+
+/* Interactive Harmony Color Wheel */
+.harmony-wheel-stage{display:grid;place-items:center;padding:14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);margin-bottom:12px}
+#genHarmonyWheel{width:100%;max-width:240px;height:auto;touch-action:none;overflow:visible}
+.hw-handle{cursor:grab}
+.hw-handle:active{cursor:grabbing}
+
+/* Organic Generator Canvas */
+.organic-canvas-wrap{position:relative;width:100%;height:320px;border:1px solid var(--line);border-radius:var(--radius-swatch);overflow:hidden;background:var(--paper);touch-action:none;margin-bottom:14px}
+.organic-canvas-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.organic-anchor-node{position:absolute;width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);transform:translate(-50%,-50%);cursor:grab;z-index:2;padding:0}
+.organic-anchor-node.is-selected{box-shadow:0 0 0 3px var(--acid),0 3px 10px rgba(0,0,0,.4)}
+.organic-anchor-list{display:grid;gap:8px;max-height:220px;overflow-y:auto}
+.organic-anchor-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper)}
+.organic-anchor-row input[type=color]{width:32px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.organic-anchor-row span{font:12px 'DM Mono',monospace;flex:1}
+
+/* Scale Generator Strip */
+.scale-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));border:1px solid var(--line);border-radius:var(--radius-swatch);overflow:hidden;min-height:190px;margin-bottom:16px}
+.scale-step-card{padding:10px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;border:0;text-align:left;cursor:pointer;transition:transform .12s ease}
+.scale-step-card:hover{transform:translateY(-2px);z-index:1}
+.scale-step-card strong{font:600 12px 'DM Mono',monospace}
+.scale-step-card small{font:10px/1.3 'DM Mono',monospace;opacity:.85;word-break:break-word}
+.scale-base-tag{display:inline-block;padding:2px 5px;border-radius:3px;font:9px 'DM Mono',monospace;background:rgba(0,0,0,.22);color:inherit}
+
+@media(max-width:600px){
+  .organic-canvas-wrap{height:250px}
+}

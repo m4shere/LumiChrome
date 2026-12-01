@@ -1,0 +1,116 @@
+/* ============================================================
+   LUMICHROME — Color Blender Studio (08)
+   ============================================================ */
+.blender-header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.blender-art,.directory-blender{height:90px;margin:23px 0 18px;display:grid;place-items:center}
+.directory-blender{height:85px;margin:20px 0}
+.blender-art svg,.directory-blender svg{width:120px;height:100%;display:block}
+#page-blender button svg,.blender-header-actions .button svg,.blender-header-actions .small-button svg,.blend-endpoint-tools button svg,.blend-export-actions svg,.blend-icon-btn svg,.blend-insert-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#blendSwap{display:inline-flex;align-items:center;justify-content:center;min-width:42px}
+
+.blender-mobile-tabs{display:none;gap:8px;margin-bottom:16px}
+.blender-tab-btn{flex:1;border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:12px;font:12px 'DM Mono',monospace;font-weight:600;text-transform:uppercase}
+.blender-tab-btn.active{background:var(--ink);color:var(--paper)}
+
+.blender-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid var(--ink);box-shadow:var(--lumi-shadow);background:var(--paper)}
+.blender-grid.is-collapsed{grid-template-columns:minmax(0,1fr)}
+.blender-grid.is-collapsed .blender-settings{display:none}
+
+.blender-workspace{padding:24px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.blend-endpoint-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.blend-endpoints{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.blend-endpoint{display:flex;align-items:center;gap:8px;border:1px solid var(--ink);background:var(--panel);padding:5px 10px 5px 6px}
+.blend-endpoint label{font:10px 'DM Mono',monospace;color:var(--muted);margin-right:2px}
+.blend-endpoint input[type=color]{width:34px;height:34px;border:1px solid var(--ink);padding:1px;background:#fff;cursor:pointer}
+.blend-endpoint input[type=text]{width:86px;border:0;background:transparent;color:var(--ink);font:13px 'DM Mono',monospace;text-transform:uppercase;outline:none}
+.blend-endpoint-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+
+.blend-strip-wrap{border:1px solid var(--ink);overflow:visible}
+.blend-swatches{display:flex;min-height:320px;align-items:stretch}
+.blend-swatch{position:relative;flex:1 1 0;min-width:0;padding:14px 12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:flex .38s cubic-bezier(.22,1,.36,1),filter .25s ease,outline .15s ease;outline:none}
+.blend-swatch:hover{flex:1.25 1 0}
+.blend-swatch.is-selected{outline:3px solid var(--ink);outline-offset:-3px;z-index:2}
+.blend-swatch.is-dragging{opacity:.4}
+.blend-swatch.drop-target{outline:3px dashed var(--acid);outline-offset:-3px}
+
+.blend-swatch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.blend-stop-num{font:11px 'DM Mono',monospace;opacity:.88;font-weight:600}
+.blend-swatch-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.blend-icon-btn{width:28px;height:28px;border:0;background:rgba(255,255,255,.22);color:inherit;display:grid;place-items:center;cursor:pointer;opacity:.85;transition:.15s}
+.blend-icon-btn:hover,.blend-icon-btn.active{opacity:1;background:rgba(255,255,255,.45)}
+
+.blend-swatch-bottom{display:flex;flex-direction:column;gap:3px;min-width:0}
+.blend-badge{font:9px 'DM Mono',monospace;letter-spacing:.06em;opacity:.85}
+.blend-hex{font:13px 'DM Mono',monospace;font-weight:700;overflow-wrap:anywhere}
+.blend-name{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.blend-insert-btn{position:absolute;right:0;top:50%;transform:translate(50%,-50%);z-index:8;width:28px;height:28px;padding:0;line-height:0;border:2px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);display:grid;place-items:center;opacity:0;cursor:pointer;transition:opacity .2s ease,transform .25s cubic-bezier(.22,1,.36,1),background-color .2s ease}
+.blend-swatch:hover .blend-insert-btn,.blend-insert-btn:focus-visible{opacity:1}
+.blend-insert-btn:hover{transform:translate(50%,-50%) scale(1.12);background:var(--acid)}
+
+.blend-sampling-bar{position:relative;height:28px;border-top:1px solid var(--ink)}
+.sample-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #171717;cursor:pointer;padding:0}
+.sample-dot.is-endpoint{width:14px;height:14px}
+.sample-dot.is-selected{transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 0 2px var(--acid),0 0 0 3px #171717}
+
+.blend-inspector{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);background:var(--panel)}
+.inspector-swatch{width:34px;height:34px;border:1px solid var(--ink);flex-shrink:0}
+.inspector-meta{flex:1;min-width:160px;display:flex;flex-direction:column;gap:2px}
+.inspector-meta strong{font:13px 'DM Mono',monospace}
+.inspector-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.inspector-pos{display:flex;align-items:center;gap:8px;font:10px 'DM Mono',monospace}
+.inspector-pos input{width:90px}
+
+.blend-copy-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.blend-copy-bar>span{font:11px 'DM Mono',monospace;color:var(--muted)}
+.blend-copy-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.blender-settings{padding:22px;border-left:1px solid var(--ink);background:var(--panel);display:flex;flex-direction:column;gap:20px}
+.blend-setting-group{display:flex;flex-direction:column;gap:10px}
+.blend-setting-head{display:flex;justify-content:space-between;align-items:center;font:11px 'DM Mono',monospace}
+.blend-setting-head output{color:var(--coral);font-weight:700}
+
+.blend-space-list{display:grid;gap:8px}
+.blend-space-card{text-align:left;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 12px;display:grid;gap:6px;cursor:pointer;transition:.15s}
+.blend-space-card:hover{border-color:var(--ink)}
+.blend-space-card.active{border:2px solid var(--blue);background:var(--paper)}
+.blend-space-head{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.blend-space-head span{font:10px 'DM Mono',monospace;color:var(--muted)}
+.blend-space-card p{font-size:11px;color:var(--muted);margin:0;line-height:1.4}
+.blend-mini-strip{display:flex;height:12px;border:1px solid rgba(0,0,0,.12)}
+.blend-mini-strip i{flex:1}
+
+.blend-easing-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.blend-easing-card{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center}
+.blend-easing-card:hover{border-color:var(--ink)}
+.blend-easing-card.active{border:2px solid var(--blue)}
+.easing-curve{width:40px;height:32px}
+.blend-easing-card strong{font-size:12px}
+.blend-easing-card small{font:9px 'DM Mono',monospace;color:var(--muted)}
+
+.blender-export-section{margin-top:28px;border:1px solid var(--ink);padding:22px;background:var(--paper);display:grid;gap:16px}
+.blender-export-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.blend-export-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.blend-layout-toggle{display:flex;border:1px solid var(--line)}
+.blend-layout-toggle button{border:0;background:transparent;color:var(--ink);padding:8px 11px;font:11px 'DM Mono',monospace;cursor:pointer}
+.blend-layout-toggle button.active{background:var(--ink);color:var(--paper)}
+
+body.dark .blend-space-card,body.dark .blend-easing-card,body.dark .blender-export-section,body.dark .blender-grid{background:var(--surface);border-color:var(--line)}
+body.dark .blend-space-card.active,body.dark .blend-easing-card.active{border-color:var(--acid);background:var(--panel)}
+body.dark .blend-layout-toggle button.active{background:var(--acid);color:var(--acid-ink)}
+
+@media(max-width:960px){
+  .blender-grid{grid-template-columns:1fr}
+  .blender-settings{border-left:0;border-top:1px solid var(--ink)}
+}
+@media(max-width:700px){
+  .blender-mobile-tabs{display:flex}
+  #page-blender[data-mobile-tab="blend"] .blender-settings{display:none}
+  #page-blender[data-mobile-tab="settings"] .blender-workspace{display:none}
+  #page-blender[data-mobile-tab="settings"] .blender-settings{display:flex;border-top:0}
+  .blend-swatches{flex-direction:column;min-height:auto}
+  .blend-swatch{min-height:84px;flex-direction:row;align-items:center}
+  .blend-swatch-bottom{align-items:flex-end;text-align:right}
+  .blend-insert-btn{opacity:1;right:50%;top:100%;transform:translate(50%,-50%)}
+  #blendTogglePanel{display:none}
+}

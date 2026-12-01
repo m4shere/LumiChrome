@@ -1,0 +1,146 @@
+/* ============================================================
+   LUMICHROME — Duo Archive (Colour Pairings) Styles
+   ============================================================ */
+.pairings-page{padding:0 clamp(20px,5vw,76px) 90px}
+.duo-section{margin-top:38px;padding-top:26px;border-top:1px solid var(--ink)}
+.duo-studio-top{margin-top:18px;padding-top:22px}
+.duo-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.duo-section-head h2{margin:6px 0 4px}
+.duo-section-head p{margin:0;color:var(--muted);font-size:14px;max-width:62ch}
+
+/* Historical Sanzo Wada distinction */
+.duo-wada-section{background:color-mix(in srgb,var(--panel) 78%,transparent);border:1px solid var(--ink);padding:24px;box-shadow:4px 4px 0 var(--ink)}
+.duo-historical-badge{display:inline-block;padding:4px 9px;border:1px solid var(--ink);background:var(--acid);color:#171717;font:10px 'DM Mono',monospace;letter-spacing:.08em}
+.duo-wada-attribution{margin-top:14px;font:11px 'DM Mono',monospace;color:var(--muted)}
+
+/* Explore rows */
+.duo-explore-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.duo-explore-box{border:1px solid var(--line);background:var(--panel);padding:16px;display:grid;gap:10px}
+.duo-explore-chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Pairing Grid & Cards */
+.duo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.duo-card{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.duo-card:hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:var(--shadow-hover)}
+.duo-card.is-historical{border-width:2px}
+.duo-card-visual{cursor:pointer}
+.duo-card-body{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;justify-content:space-between}
+.duo-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.duo-card-meta{font:10px 'DM Mono',monospace;color:var(--muted);display:block;letter-spacing:.04em}
+.duo-card-head h3{font-size:16px;letter-spacing:-.02em;margin:4px 0 0}
+.duo-card-tags{display:flex;flex-wrap:wrap;gap:5px}
+.duo-tag{border:1px solid var(--line);padding:2px 7px;font:10px 'DM Mono',monospace;color:var(--muted)}
+.duo-card-actions{display:flex;gap:6px;flex-wrap:wrap}
+.duo-card-actions .small-button{flex:1;min-height:34px;padding:6px 8px;font-size:11px}
+
+/* Dynamic Preview System */
+.duo-preview{height:210px;position:relative;overflow:hidden;border-bottom:1px solid var(--ink)}
+.duo-preview.is-large{height:auto;min-height:320px;border:1px solid var(--ink);border-radius:12px}
+
+/* 1. Pigment style (circle + split HEX bar) */
+.duo-prev-pigment{display:grid;grid-template-rows:1fr 34px}
+.duo-prev-pigment.is-large{min-height:340px;grid-template-rows:1fr 44px}
+.duo-pigment-field{display:grid;place-items:center;padding:18px}
+.duo-pigment-dot{width:96px;height:96px;border-radius:50%;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.duo-card:hover .duo-pigment-dot{transform:scale(1.08)}
+.duo-prev-pigment.is-large .duo-pigment-dot{width:156px;height:156px}
+.duo-pigment-bar{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(0,0,0,.08)}
+.duo-pigment-bar span{display:grid;place-items:center;font:11px 'DM Mono',monospace;letter-spacing:.04em}
+
+/* 2. 2Colors style (LUMICHROME brand wordmark + BG/FG card) */
+.duo-prev-2colors{display:grid;place-items:center;padding:16px}
+.duo-2c-brand{font:700 28px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em;transition:transform .2s;text-align:center}
+.duo-prev-2colors.is-large .duo-2c-brand{font-size:44px}
+.duo-card:hover .duo-2c-brand{transform:translateY(-10px)}
+.duo-2c-badge{position:absolute;left:12px;right:12px;bottom:10px;background:#fff;color:#171717;border:1px solid #171717;padding:7px 10px;display:flex;justify-content:space-between;font:11px 'DM Mono',monospace;opacity:0;transform:translateY(6px);transition:.18s}
+.duo-card:hover .duo-2c-badge,.duo-prev-2colors.is-large .duo-2c-badge{opacity:1;transform:translateY(0)}
+
+/* Brand logo mark inside previews (transparent BG, tinted to currentColor) */
+.duo-brand-mark{width:20px;height:20px;display:inline-block;flex:0 0 auto;background-color:currentColor;-webkit-mask:url('../assets/lumichrome-mark.svg') center/contain no-repeat;mask:url('../assets/lumichrome-mark.svg') center/contain no-repeat}
+.duo-aa-top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.duo-a4-brand{display:inline-flex;align-items:center;gap:6px}
+
+/* 3. Specimen Aa (dual side-by-side panels) */
+.duo-prev-aa{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:var(--panel)}
+.duo-prev-aa.is-large{padding:16px;gap:14px;min-height:300px}
+.duo-aa-tile{border-radius:10px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:8px;border:1px solid rgba(0,0,0,.1)}
+.duo-aa-glyph{font:700 40px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em}
+.duo-prev-aa.is-large .duo-aa-glyph{font-size:60px}
+.duo-aa-name{font:13px/1.25 'DM Mono',monospace;font-weight:500}
+.duo-aa-pill{padding:6px 12px;border-radius:999px;font:11px/1.1 'DM Mono',monospace;font-weight:500;white-space:nowrap;flex-shrink:0}
+
+/* 4. A4 Poster (210:297 proportion, large readable type) */
+.duo-prev-a4-wrap{display:grid;place-items:center;padding:12px;background:var(--panel);height:320px}
+.duo-prev-a4-wrap.is-large{padding:24px;height:auto;min-height:540px}
+.duo-a4-sheet{aspect-ratio:210 / 297;height:100%;max-height:294px;width:auto;padding:14px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.22)}
+.duo-prev-a4-wrap.is-large .duo-a4-sheet{max-height:none;width:min(410px,100%);padding:24px}
+.duo-a4-head{display:flex;justify-content:space-between;align-items:center;font:10px 'DM Mono',monospace;padding-bottom:7px;border-bottom:1.5px solid}
+.duo-prev-a4-wrap.is-large .duo-a4-head{font-size:12px;padding-bottom:10px}
+.duo-a4-kicker{font:10px 'DM Mono',monospace;letter-spacing:.08em;display:block;margin-bottom:6px;font-weight:500}
+.duo-prev-a4-wrap.is-large .duo-a4-kicker{font-size:12px}
+.duo-a4-hero h4{margin:0;font:700 26px/.95 'Space Grotesk',sans-serif;letter-spacing:-.04em}
+.duo-prev-a4-wrap.is-large .duo-a4-hero h4{font-size:48px}
+.duo-a4-copy{margin:0;font-size:11px;line-height:1.4;font-weight:500}
+.duo-prev-a4-wrap.is-large .duo-a4-copy{font-size:15px;line-height:1.5}
+.duo-a4-foot{display:flex;justify-content:space-between;padding:7px 9px;font:10px 'DM Mono',monospace;font-weight:500}
+.duo-prev-a4-wrap.is-large .duo-a4-foot{padding:10px 12px;font-size:12px}
+
+/* 5. Dynamic Content (multi-element UI test) */
+.duo-prev-dynamic{padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.duo-prev-dynamic.is-large{padding:24px;min-height:320px}
+.duo-dyn-top{display:flex;justify-content:space-between;align-items:center}
+.duo-dyn-badge{padding:4px 9px;font:10px 'DM Mono',monospace;letter-spacing:.08em;border-radius:4px;font-weight:500}
+.duo-dyn-meta{font:11px 'DM Mono',monospace}
+.duo-dyn-title{margin:0;font:700 23px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.duo-prev-dynamic.is-large .duo-dyn-title{font-size:32px}
+.duo-dyn-body{margin:0;font-size:13px;line-height:1.45;max-width:44ch}
+.duo-prev-dynamic.is-large .duo-dyn-body{font-size:15px}
+.duo-dyn-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:10px;border-top:1px solid}
+.duo-dyn-chip{padding:4px 9px;border:1px solid;font:11px 'DM Mono',monospace;border-radius:99px}
+.duo-dyn-cta{margin-left:auto;padding:7px 14px;font:12px 'DM Mono',monospace;border-radius:6px;font-weight:500}
+
+/* 6. Image preview */
+.duo-prev-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15)}
+.duo-img-wash{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.82}
+.duo-img-accent{position:absolute;bottom:10px;left:10px;padding:4px 9px;font:10px 'DM Mono',monospace;border:1px solid var(--ink)}
+
+/* Custom Pairing Studio (overflow-safe) */
+.duo-studio-grid{display:grid;grid-template-columns:minmax(290px,360px) minmax(0,1fr);gap:22px;align-items:start}
+.duo-studio-controls{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--line);background:var(--surface);padding:18px;display:grid;gap:12px;border-radius:var(--radius);box-shadow:var(--shadow)}
+.duo-studio-controls label{font:10px 'DM Mono',monospace;letter-spacing:.08em;color:var(--muted)}
+.duo-studio-pair-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.duo-color-box{display:grid;gap:6px;min-width:0}
+.duo-color-box input[type=color]{box-sizing:border-box;width:100%;height:44px;border:1px solid var(--ink);padding:2px;background:var(--paper);cursor:pointer}
+.duo-color-box input[type=text],.duo-studio-controls input[type=text],.duo-studio-controls select,.duo-contrast-box{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 10px;font:12px 'DM Mono',monospace}
+.duo-contrast-box{border-color:var(--ink)}
+.duo-studio-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Detail Modal Extensions */
+.duo-detail-layouts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.duo-detail-stage{margin-bottom:14px}
+.duo-detail-contrast{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--ink);background:var(--panel);margin-bottom:16px;font:12px 'DM Mono',monospace}
+.duo-dynamics-panel{border:1px solid var(--line);background:var(--panel);padding:14px;margin-bottom:16px;display:grid;gap:10px}
+.duo-dynamics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.duo-dyn-card{border:1px solid var(--line);background:var(--paper);padding:10px}
+.duo-dyn-card b{display:block;font:10px 'DM Mono',monospace;color:var(--muted);text-transform:uppercase}
+.duo-dyn-card strong{display:block;font-size:13px;margin:4px 0}
+.duo-dyn-card p{margin:0;font-size:12px;color:var(--muted);line-height:1.4}
+.duo-detail-meta-row{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;margin-bottom:16px}
+.duo-detail-swatch-top, .lib-detail-swatch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;width:100%}
+.duo-alt-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.duo-alt-row .duo-preview{height:auto;min-height:152px;border:1px solid var(--ink);border-radius:8px}
+.duo-alt-row .duo-aa-tile{padding:10px;gap:6px}
+.duo-alt-row .duo-aa-glyph{font-size:28px}
+.duo-alt-row .duo-aa-name{font-size:11px}
+.duo-alt-row .duo-aa-pill{padding:4px 9px;font-size:10px}
+.duo-related{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.duo-related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.duo-related-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 10px;font:12px 'Space Grotesk',sans-serif;cursor:pointer;text-align:left}
+.duo-rel-chips{display:flex}
+.duo-rel-chips i{width:16px;height:16px;display:block;border:1px solid var(--ink)}
+
+body.dark .duo-color-box input[type=text],body.dark .duo-studio-controls input[type=text],body.dark .duo-studio-controls select,body.dark .duo-dyn-card,body.dark .duo-related-item,body.dark .duo-contrast-box{background:var(--panel);color:var(--ink);border-color:var(--line)}
+body.dark .duo-dynamics-panel,body.dark .duo-detail-contrast{background:var(--surface);border-color:var(--line)}
+
+@media(max-width:1050px){.duo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.duo-explore-grid{grid-template-columns:1fr}.duo-studio-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.duo-grid,.duo-dynamics-grid,.duo-detail-meta-row,.duo-related-grid,.duo-alt-row{grid-template-columns:1fr}}
