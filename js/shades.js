@@ -688,6 +688,32 @@ export function initColorShades({ copy, openSave, onOpenInPicker }) {
     document.getElementById('shadeDetailModal')?.close();
   });
 
+  function renderHomeShadesPreview() {
+    const homeGrid = document.getElementById('homeShadesGrid');
+    if (!homeGrid) return;
+    const countPill = document.getElementById('homeShadesCount');
+    if (countPill) countPill.textContent = `${SPECIMENS.length} named specimens`;
+    const picks = SPECIMENS.filter((_, i) => i % Math.max(1, Math.floor(SPECIMENS.length / 8)) === 0).slice(0, 8);
+    homeGrid.innerHTML = picks.map(c => `
+      <article class="home-mini-card" data-home-shade="${escapeHtml(c.id)}" tabindex="0" role="button" aria-label="View ${escapeHtml(c.name)} (${c.hex})">
+        <div class="home-mini-swatch" style="background:${c.hex};color:${c.ink}">
+          <span>${c.hex}</span>
+        </div>
+        <div class="home-mini-meta">
+          <strong>${escapeHtml(c.name)}</strong>
+          <small>${escapeHtml(c.hueGroup)} · ${escapeHtml(c.temperature)}</small>
+        </div>
+      </article>
+    `).join('');
+    homeGrid.querySelectorAll('[data-home-shade]').forEach(el => {
+      el.addEventListener('click', () => {
+        const spec = SPECIMENS.find(s => s.id === el.dataset.homeShade);
+        if (spec) openDetailModal(spec);
+      });
+    });
+  }
+
   renderAll();
+  renderHomeShadesPreview();
   return { renderShades: renderAll };
 }

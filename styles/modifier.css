@@ -1,0 +1,170 @@
+/* ============================================================
+   LUMICHROME — COLOUR MODIFIER
+   ============================================================ */
+
+.mod-palette-toolbar {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+
+.mod-scope-box {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+
+.mod-card.is-selected {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgba(37, 199, 201, 0.25);
+}
+
+.mod-palette-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mod-strip-compare {
+  display: grid;
+  gap: 6px;
+}
+.mod-strip-row {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+.mod-strip-row span {
+  font: 11px 'DM Mono', monospace;
+  color: var(--muted);
+}
+.mod-strip-track {
+  display: flex;
+  height: 30px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.mod-strip-track div {
+  flex: 1;
+}
+
+.mod-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 14px;
+}
+
+.mod-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  overflow: hidden;
+  display: grid;
+}
+
+.mod-card-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 112px;
+  position: relative;
+}
+
+.mod-card-before,
+.mod-card-after {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 6px 8px;
+}
+
+.mod-card-tag {
+  font: 10px 'DM Mono', monospace;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+
+.mod-card-body {
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.mod-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mod-card-hex {
+  font: 600 13px 'DM Mono', monospace;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.mod-card-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.mod-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+}
+.mod-icon-btn.is-locked {
+  border-color: var(--brand);
+  background: rgba(37, 199, 201, 0.16);
+  color: var(--brand);
+}
+
+.mod-formats {
+  display: grid;
+  gap: 3px;
+  font: 11.5px 'DM Mono', monospace;
+  color: var(--muted);
+}
+.mod-formats button {
+  all: unset;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mod-formats button:hover {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.mod-slider-reset {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: 11px 'DM Mono', monospace;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.mod-slider-reset:hover {
+  color: var(--brand);
+}

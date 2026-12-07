@@ -65,6 +65,27 @@ export function wcagBadge(ratio) {
   return { grade: 'Decorative', label: 'Below 3:1 (Decorative / Graphic)' };
 }
 
+/**
+ * Resolves a pairing's display name across existing fields (`title`, `name`, `label`)
+ * and falls back cleanly to dataset color metadata or 'Untitled Pairing' instead of undefined.
+ */
+export function getPairingTitle(p) {
+  if (!p) return 'Untitled Pairing';
+  const explicit = [p.title, p.name, p.label].find(v => typeof v === 'string' && v.trim().length > 0);
+  if (explicit) return explicit.trim();
+  if (Array.isArray(p.colorNames) && p.colorNames.length) {
+    const cleanNames = p.colorNames.map(n => (typeof n === 'string' ? n.trim() : '')).filter(Boolean);
+    if (cleanNames.length) {
+      return p.number ? `Wada № ${String(p.number).padStart(3, '0')} · ${cleanNames.join(' / ')}` : cleanNames.join(' / ');
+    }
+  }
+  if (Array.isArray(p.colors) && p.colors.length) {
+    const derived = p.colors.map(c => normalizeHex(c)).filter(Boolean).map(c => colorName(c));
+    if (derived.length) return derived.join(' / ');
+  }
+  return 'Untitled Pairing';
+}
+
 export function analyzePairingDynamics([hexA, hexB]) {
   const hslA = rgbToHsl(hexToRgb(hexA));
   const hslB = rgbToHsl(hexToRgb(hexB));
@@ -337,13 +358,14 @@ export function initColourPairings({
       if (!matchesLight(p.colors, state.lightFilter)) return false;
       if (q) {
         const computedNames = p.colors.map(c => colorName(c)).join(' ');
-        const hay = `${p.title} ${p.description || ''} ${p.source || ''} ${(p.categories || []).join(' ')} ${(p.colorNames || []).join(' ')} ${computedNames} ${p.colors.join(' ')}`.toLowerCase();
+        const displayTitle = getPairingTitle(p);
+        const hay = `${displayTitle} ${p.description || ''} ${p.source || ''} ${(p.categories || []).join(' ')} ${(p.colorNames || []).join(' ')} ${computedNames} ${p.colors.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    if (state.sort === 'alpha') return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    if (state.sort === 'alpha') return [...list].sort((a, b) => getPairingTitle(a).localeCompare(getPairingTitle(b)));
     if (state.sort === 'newest') return [...list].sort((a, b) => (b.createdOrder || 0) - (a.createdOrder || 0));
     if (state.sort === 'random') {
       const copyList = [...list];
@@ -359,13 +381,14 @@ export function initColourPairings({
   function cardHtml(p, historicalBadge = false, idx = 0) {
     const colors = effectiveColors(p);
     const names = effectiveNames(p);
+    const displayTitle = getPairingTitle(p);
     const isFav = state.favs.has(p.id);
     const ratio = contrastRatio(colors[0], colors[1]).toFixed(1);
     const tags = (p.categories || []).slice(0, 3);
     const numLabel = p.number ? String(p.number).padStart(2, '0') : String(idx + 1).padStart(2, '0');
     return `
       <article class="duo-card${historicalBadge ? ' is-historical' : ''}${state.viewMode === 'compact' ? ' is-compact' : ''}" data-duo-id="${p.id}">
-        <div class="duo-card-visual" data-duo-open="${p.id}" role="button" tabindex="0" aria-label="Open ${escapeHtml(p.title)}">
+        <div class="duo-card-visual" data-duo-open="${p.id}" role="button" tabindex="0" aria-label="Open ${escapeHtml(displayTitle)}">
           ${renderPairingPreview(colors, state.layout, names, false, numLabel)}
         </div>
         <div class="duo-card-body">
@@ -374,7 +397,7 @@ export function initColourPairings({
               <span class="duo-card-meta">
                 ${p.number ? `WADA № ${String(p.number).padStart(3, '0')} · ` : ''}${colors[0]} + ${colors[1]} · ${ratio}:1
               </span>
-              <h3>${escapeHtml(p.title)}</h3>
+              <h3>${escapeHtml(displayTitle)}</h3>
             </div>
             <button type="button" class="lib-fav-btn${isFav ? ' active' : ''}" data-duo-fav="${p.id}" aria-label="Favorite">${isFav ? '♥' : '♡'}</button>
           </div>
@@ -522,11 +545,12 @@ export function initColourPairings({
       .filter(x => x.id !== p.id && (x.categories || []).some(c => (p.categories || []).includes(c)))
       .slice(0, 4);
 
+    const displayTitle = getPairingTitle(p);
     body.innerHTML = `
       <div class="lib-detail-head">
         <div>
           <span class="micro-label">${p.sourceType === 'historical' ? `HISTORICAL ARCHIVE · WADA № ${String(p.number).padStart(3, '0')}` : escapeHtml(p.source || 'DUO ARCHIVE')}</span>
-          <h2>${escapeHtml(p.title)}</h2>
+          <h2>${escapeHtml(displayTitle)}</h2>
           <p>${escapeHtml(p.description || '')}</p>
         </div>
         <div class="lib-detail-head-actions">
@@ -616,7 +640,7 @@ export function initColourPairings({
       ${p.attribution ? `<div class="lib-detail-attribution"><span>Attribution: ${escapeHtml(p.attribution)}</span><span class="lib-badge">${escapeHtml(p.license || 'Open')}</span></div>` : ''}
 
       <div class="lib-detail-actions">
-        <button type="button" class="button button-dark" id="duoDetailBlend">Send to Blender ↗</button>
+        <button type="button" class="button button-dark" id="duoDetailBlend">Send to Colour Mixer ↗</button>
         <button type="button" class="button button-dark" id="duoDetailGrad">Send to Gradient ↗</button>
         <button type="button" class="button button-outline" id="duoDetailGen">Open in Generator ↗</button>
         <button type="button" class="small-button" id="duoDetailCopyBoth">Copy both HEX</button>
@@ -637,7 +661,7 @@ export function initColourPairings({
             ${related.map(r => `
               <button type="button" class="duo-related-item" data-duo-rel="${r.id}">
                 <span class="duo-rel-chips"><i style="background:${r.colors[0]}"></i><i style="background:${r.colors[1]}"></i></span>
-                <span>${escapeHtml(r.title)}</span>
+                <span>${escapeHtml(getPairingTitle(r))}</span>
               </button>
             `).join('')}
           </div>
@@ -661,36 +685,36 @@ export function initColourPairings({
     document.getElementById('duoDetailSwap')?.addEventListener('click', () => swapPairing(id));
     document.getElementById('duoDetailFav')?.addEventListener('click', () => toggleFav(id));
     document.getElementById('duoDetailCopyBoth')?.addEventListener('click', () => copy(`${colors[0]}\n${colors[1]}`));
-    document.getElementById('duoDetailShare')?.addEventListener('click', () => copy(buildShareUrl(colors, p.title)));
-    document.getElementById('duoDetailAI')?.addEventListener('click', () => copy(palettePrompt(colors, p.title)));
+    document.getElementById('duoDetailShare')?.addEventListener('click', () => copy(buildShareUrl(colors, displayTitle)));
+    document.getElementById('duoDetailAI')?.addEventListener('click', () => copy(palettePrompt(colors, displayTitle)));
     document.getElementById('duoDetailSaveCab')?.addEventListener('click', () => {
       modal.close();
       openSave({
         type: 'palette',
         colors: [...colors],
         method: 'duo-archive',
-        defaultName: p.title,
+        defaultName: displayTitle,
         source: p.sourceType
       });
     });
     document.getElementById('duoDetailBlend')?.addEventListener('click', () => {
       modal.close();
-      onLoadToBlender?.([...colors], p.title);
+      onLoadToBlender?.([...colors], displayTitle);
     });
     document.getElementById('duoDetailGrad')?.addEventListener('click', () => {
       modal.close();
-      onLoadToGradient?.([...colors], p.title);
+      onLoadToGradient?.([...colors], displayTitle);
     });
     document.getElementById('duoDetailGen')?.addEventListener('click', () => {
       modal.close();
-      onLoadToGenerator?.([...colors], p.title);
+      onLoadToGenerator?.([...colors], displayTitle);
     });
     document.getElementById('duoDetailAllExports')?.addEventListener('click', () => {
       modal.close();
       openExportModal([...colors]);
     });
     body.querySelectorAll('[data-duo-exp]').forEach(b => b.addEventListener('click', async () => {
-      const asset = buildExportAsset(b.dataset.duoExp, colors, p.title);
+      const asset = buildExportAsset(b.dataset.duoExp, colors, displayTitle);
       if (!asset) return;
       const blob = await asset.getBlob();
       downloadBlob(blob, asset.filename);
@@ -839,8 +863,41 @@ export function initColourPairings({
     renderStudio();
   }
 
+  function renderHomePairingsPreview() {
+    const homeGrid = document.getElementById('homePairingsGrid');
+    if (!homeGrid) return;
+    const countPill = document.getElementById('homePairingsCount');
+    if (countPill) countPill.textContent = `${ALL_PAIRINGS.length} pairings`;
+    const picks = ALL_PAIRINGS.slice(0, 8);
+    homeGrid.innerHTML = picks.map(p => {
+      const pairTitle = getPairingTitle(p);
+      return `
+      <article class="home-mini-card" data-home-pair="${escapeHtml(p.id)}" tabindex="0" role="button" aria-label="Inspect ${escapeHtml(pairTitle)}">
+        <div class="home-mini-split">
+          <i style="background:${p.colors[0]}"></i>
+          <i style="background:${p.colors[1]}"></i>
+        </div>
+        <div class="home-mini-meta">
+          <strong title="${escapeHtml(pairTitle)}">${escapeHtml(pairTitle)}</strong>
+          <small>${p.colors[0]} · ${p.colors[1]}</small>
+        </div>
+      </article>
+    `;
+    }).join('');
+    homeGrid.querySelectorAll('[data-home-pair]').forEach(el => {
+      el.addEventListener('click', () => openDetailModal(el.dataset.homePair));
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openDetailModal(el.dataset.homePair);
+        }
+      });
+    });
+  }
+
   renderCategoryFilters();
   renderAll();
+  renderHomePairingsPreview();
 
   return { renderAll, restoreFromHash, openDetailModal, randomizeStudio };
 }

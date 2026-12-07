@@ -46,7 +46,7 @@ export function initHomeExperience() {
     });
   }
 
-  // Scroll-evolving atmosphere (--scroll-hue) + floating topbar state
+  // Gentle scroll atmosphere (--scroll-hue) + floating topbar state (no continuous pointermove RAF loop)
   let scrollRaf = 0;
   function syncScrollState() {
     scrollRaf = 0;
@@ -55,7 +55,7 @@ export function initHomeExperience() {
     }
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    document.documentElement.style.setProperty('--scroll-hue', (progress * 100).toFixed(1));
+    document.documentElement.style.setProperty('--scroll-hue', (progress * 72).toFixed(1));
   }
 
   window.addEventListener('scroll', () => {
@@ -64,44 +64,22 @@ export function initHomeExperience() {
   window.addEventListener('hashchange', syncScrollState);
   syncScrollState();
 
-  // Responsive cursor-reactive Aura gradient across entire landing page
-  if (homePage && !reducedMotion) {
-    let curX = window.innerWidth * 0.5;
-    let curY = window.innerHeight * 0.38;
-    let targetX = curX;
-    let targetY = curY;
-    let pointerRaf = 0;
-
-    function tickPointer() {
-      curX += (targetX - curX) * 0.52;
-      curY += (targetY - curY) * 0.52;
-      homePage.style.setProperty('--pointer-x', `${curX.toFixed(1)}px`);
-      homePage.style.setProperty('--pointer-y', `${curY.toFixed(1)}px`);
-
-      if (Math.abs(targetX - curX) > 0.5 || Math.abs(targetY - curY) > 0.5) {
-        pointerRaf = requestAnimationFrame(tickPointer);
-      } else {
-        pointerRaf = 0;
-      }
-    }
-
-    window.addEventListener('pointermove', event => {
-      if (!homePage.classList.contains('active')) return;
-      targetX = event.clientX;
-      targetY = event.clientY;
-      if (!pointerRaf) pointerRaf = requestAnimationFrame(tickPointer);
-    }, { passive: true });
-  }
-
-  // Library & Tools cascading dropdowns
+  // Library & Tools cascading dropdowns (desktop + mobile touch safe)
   function bindDropdown(wrapId, btnId) {
     const wrap = document.getElementById(wrapId);
     const btn = document.getElementById(btnId);
     if (!wrap || !btn) return;
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      const open = wrap.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', String(open));
+      const willOpen = !wrap.classList.contains('is-open');
+      document.querySelectorAll('.nav-dropdown.is-open').forEach(other => {
+        if (other !== wrap) {
+          other.classList.remove('is-open');
+          other.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+        }
+      });
+      wrap.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
     });
     document.addEventListener('click', e => {
       if (!wrap.contains(e.target)) {
@@ -112,11 +90,20 @@ export function initHomeExperience() {
   }
   bindDropdown('navLibraryWrap', 'navLibraryBtn');
   bindDropdown('navToolsWrap', 'navToolsBtn');
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.nav-dropdown.is-open').forEach(d => {
+        d.classList.remove('is-open');
+        d.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+      });
+    }
+  });
 
   const megaLabels = {
     gen: 'CREATION & GENERATION',
     util: 'UTILITY & EXPERIMENTS',
-    theory: 'THEORY & LEARNING'
+    theory: 'THEORY & LEARNING',
+    painter: "PAINTER'S LAB"
   };
   document.querySelectorAll('#navToolsWrap [data-mega-cat]').forEach(catBtn => {
     const activate = () => {

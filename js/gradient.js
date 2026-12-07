@@ -1,6 +1,7 @@
 import { clamp, normalizeHex, rgbToHex, colorFormats, colorName, randomHex } from './color.js';
 import { escapeHtml, downloadBlob } from './export.js';
 import { UI_ICONS } from './assets.js';
+import { decodeImageFile, IMAGE_ACCEPT_ATTR } from './image-upload.js';
 import { DEFAULT_GRADIENT_PRESETS } from './gradient-presets.js';
 import {
   ARCHIVE_GRADIENTS,
@@ -832,21 +833,26 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
     toast(`Imported "${item.name}" into Gradient Studio.`);
   });
 
+  const gradUpload = $('#gradImageUpload');
+  if (gradUpload) gradUpload.accept = IMAGE_ACCEPT_ATTR;
   $('#gradExtractBtn')?.addEventListener('click', () => $('#gradImageUpload')?.click());
-  $('#gradImageUpload')?.addEventListener('change', e => {
+  gradUpload?.addEventListener('change', async e => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const img = new Image();
-    img.onload = () => {
-      const cols = extractImageColorsSimple(img, 5);
+    try {
+      const decoded = await decodeImageFile(file);
+      const cols = extractImageColorsSimple(decoded.img, 5);
       if (cols.length) {
         state.stops = cols.map((hex, i, a) => ({ hex, pos: Math.round((i / Math.max(1, a.length - 1)) * 100), alpha: 100, locked: false }));
         state.points = cols.map((hex, i, a) => ({ x: 0.16 + (i / Math.max(1, a.length - 1)) * 0.68, y: i % 2 === 0 ? 0.3 : 0.7, hex, alpha: 100, radius: 0.55, strength: 1 }));
         pushHistory(); renderAll(false);
-        toast('Extracted image colors into gradient.');
+        toast(`Extracted image colors into gradient (${decoded.width}×${decoded.height}).`);
       }
-    };
-    img.src = URL.createObjectURL(file);
+    } catch (err) {
+      toast(err?.message || 'Unable to decode image file.');
+    } finally {
+      e.target.value = '';
+    }
   });
 
   // Toolbar actions
@@ -983,7 +989,37 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
     renderAll(false);
   }
 
+  function renderHomeGradientsPreview() {
+    const homeGrid = document.getElementById('homeGradientsGrid');
+    if (!homeGrid) return;
+    const countPill = document.getElementById('homeGradientsCount');
+    if (countPill) countPill.textContent = `${ARCHIVE_GRADIENTS.length} gradients`;
+    const picks = sortGradients(ARCHIVE_GRADIENTS, 'recommended').slice(0, 8);
+    homeGrid.innerHTML = picks.map(g => {
+      const bg = buildCssGradient({ ...state, ...g, bgColor: '#171717' });
+      return `
+        <article class="home-mini-card" data-home-grad="${escapeHtml(g.id)}" tabindex="0" role="button" aria-label="Edit ${escapeHtml(g.name)} in Gradient Studio">
+          <div class="home-mini-swatch" style="background:${bg}"></div>
+          <div class="home-mini-meta">
+            <strong>${escapeHtml(g.name)}</strong>
+            <small>${escapeHtml(g.category)} · ${g.colorCount} stops</small>
+          </div>
+        </article>
+      `;
+    }).join('');
+    homeGrid.querySelectorAll('[data-home-grad]').forEach(el => {
+      el.addEventListener('click', () => {
+        const found = ARCHIVE_GRADIENTS.find(x => x.id === el.dataset.homeGrad);
+        if (found) {
+          applyArchiveGradient(found);
+          onOpenInStudio?.();
+        }
+      });
+    });
+  }
+
   renderPresets();
+  renderHomeGradientsPreview();
   if (!restoreFromHash(location.hash)) randomizeBaseColors();
 
   return { renderAll, restoreFromHash, syncCabinetImport, loadPalette, randomizeBaseColors };

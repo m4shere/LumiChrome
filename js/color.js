@@ -22,7 +22,37 @@ const NAMED_COLOR_LIST = (() => {
 })();
 
 export const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v));
-export function normalizeHex(hex){let h=String(hex||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(h))h=h.split('').map(x=>x+x).join('');if(/^[0-9a-f]{6}$/i.test(h))return '#'+h.toUpperCase();return null}
+export function parseHexColor(raw){
+  if(raw==null)return null;
+  const trimmed=String(raw).trim();
+  if(!trimmed)return null;
+  const body=trimmed.replace(/^#+/,'');
+  if(!body||!/^[0-9a-f]+$/i.test(body))return null;
+  if(body.length!==3&&body.length!==4&&body.length!==6&&body.length!==8)return null;
+  const full=body.length<=4?body.split('').map(x=>x+x).join(''):body;
+  const hasAlpha=body.length===4||body.length===8;
+  const upper=full.toUpperCase();
+  const r=parseInt(upper.slice(0,2),16);
+  const g=parseInt(upper.slice(2,4),16);
+  const b=parseInt(upper.slice(4,6),16);
+  const aByte=hasAlpha?parseInt(upper.slice(6,8),16):255;
+  const alpha=Math.round((aByte/255)*1000)/1000;
+  const hex6='#'+upper.slice(0,6);
+  const alphaHex=aByte.toString(16).padStart(2,'0').toUpperCase();
+  const hex8=hex6+alphaHex;
+  const hex=hasAlpha&&aByte<255?hex8:hex6;
+  const css=hasAlpha&&aByte<255?`rgba(${r}, ${g}, ${b}, ${Number(alpha.toFixed(3))})`:hex6;
+  return {valid:true,r,g,b,a:alpha,alpha255:aByte,hasAlpha,alphaHex,hex6,hex8,hex,css};
+}
+export function normalizeHex(hex){const p=parseHexColor(hex);return p?p.hex6:null}
+export function normalizeHexAlpha(hex){const p=parseHexColor(hex);return p?p.hex8:null}
+export function hexToRgba(hex){const p=parseHexColor(hex);return p?{r:p.r,g:p.g,b:p.b,a:p.a}:null}
+export function rgbaToHex({r,g,b,a=1}){
+  const base=rgbToHex({r,g,b});
+  const alpha=clamp(Number.isFinite(Number(a))?Number(a):1,0,1);
+  if(alpha>=0.998)return base;
+  return base+Math.round(alpha*255).toString(16).padStart(2,'0').toUpperCase();
+}
 export function hexToRgb(hex){const h=normalizeHex(hex);if(!h)return null;return {r:parseInt(h.slice(1,3),16),g:parseInt(h.slice(3,5),16),b:parseInt(h.slice(5,7),16)}}
 export function rgbToHex({r,g,b}){return '#'+[r,g,b].map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('').toUpperCase()}
 export function rgbToHsl({r,g,b}){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0,s=0,l=(max+min)/2;if(d){s=d/(1-Math.abs(2*l-1));switch(max){case r:h=((g-b)/d)%6;break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4}h*=60;if(h<0)h+=360}return {h,s:s*100,l:l*100}}

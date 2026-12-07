@@ -9,6 +9,9 @@ import {
   hslString,
   rgbString,
   contrastRatio,
+  relativeLuminance,
+  parseHexColor,
+  rgbaToHex,
   colorName,
   rgbToOklch,
   simulateCvd,
@@ -30,8 +33,12 @@ import { generateOrganicPalette } from './generator/organic-engine.js';
 import { generateColorScale, exportScaleCode } from './generator/scale-engine.js';
 import { initColorIntelligence } from './intelligence/intelligence.js';
 import { initColorLearningLab } from './learning.js';
+import { initKnowledgeBase } from './knowledge.js';
+import { initPaintersLab, PAINTER_ROUTES } from './painter/painter.js';
 import { initHomeExperience } from './home.js';
-import { hydrateIcons, iconSlot } from './icons.js';
+import { hydrateIcons, iconSlot, observeIcons, preloadIcons } from './icons.js';
+import { mountPaletteInputWidget } from './palette-input.js';
+import { bindImageDropzone, decodeImageFile, IMAGE_ACCEPT_ATTR } from './image-upload.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -111,6 +118,8 @@ let gradientApi = null;
 let pairingsApi = null;
 let intelApi = null;
 let learningApi = null;
+let knowledgeApi = null;
+let painterLabApi = null;
 let skipNextToolRandomize = false;
 
 function randomizeToolEntry(page) {
@@ -153,26 +162,35 @@ function randomizeToolEntry(page) {
   if (page === 'blender') { blenderApi?.randomizePair?.(); return true; }
   if (page === 'gradient') { gradientApi?.randomizeBaseColors?.(); gradientApi?.syncCabinetImport?.(); return true; }
   if (page === 'pairings') { pairingsApi?.randomizeStudio?.(); return true; }
-  if (page === 'intelligence') { intelApi?.randomizeColor?.(); return true; }
+  if (page === 'intelligence') {
+    const rawRoute = (location.hash || '#home').slice(1).split('?')[0];
+    intelApi?.randomizeColor?.(rawRoute === 'brand-archive' ? 'archive' : 'analysis');
+    return true;
+  }
   if (page === 'learning') { learningApi?.randomizeBaseColors?.(); return true; }
+  if (PAINTER_ROUTES.includes(page)) { painterLabApi?.onRouteEnter?.(page, location.hash); return true; }
   return false;
 }
 
 function navigate() {
-  const route = (location.hash || '#home').slice(1).split('?')[0];
-  const toolRoutes = ['generator', 'picker', 'extractor', 'wheel', 'contrast', 'converter', 'science', 'blender', 'gradient', 'shades', 'pairings', 'intelligence', 'learning'];
+  let route = (location.hash || '#home').slice(1).split('?')[0];
+  const isBrandArchiveRoute = route === 'brand-archive';
+  if (route === 'colour-mixer') route = 'blender';
+  if (isBrandArchiveRoute) route = 'intelligence';
+  const toolRoutes = ['generator', 'picker', 'extractor', 'wheel', 'contrast', 'converter', 'science', 'blender', 'gradient', 'shades', 'pairings', 'intelligence', 'learning', ...PAINTER_ROUTES];
   const libraryRoutes = ['library', 'shades', 'pairings', 'gradient-library'];
-  const valid = ['home', 'library', 'tools', 'cabinet', 'about', 'gradient-library', ...toolRoutes];
+  const valid = ['home', 'library', 'tools', 'cabinet', 'about', 'gradient-library', 'knowledge', ...toolRoutes];
   const page = valid.includes(route) ? route : 'home';
   const hasQuery = location.hash.includes('?');
-  const shouldRandomize = toolRoutes.includes(page) && !skipNextToolRandomize && !hasQuery;
+  const shouldRandomize = toolRoutes.includes(page) && !skipNextToolRandomize && !hasQuery && !isBrandArchiveRoute;
   skipNextToolRandomize = false;
 
   $$('.page').forEach(p => p.classList.toggle('active', p.dataset.route === page));
   $$('.nav-link').forEach(a => a.classList.toggle('active',
     a.dataset.page === page ||
+    (isBrandArchiveRoute && a.dataset.page === 'library') ||
     (libraryRoutes.includes(page) && a.dataset.page === 'library') ||
-    (toolRoutes.includes(page) && !libraryRoutes.includes(page) && a.dataset.page === 'tools')
+    (toolRoutes.includes(page) && !libraryRoutes.includes(page) && !isBrandArchiveRoute && a.dataset.page === 'tools')
   ));
   $('#navLibraryWrap')?.classList.remove('is-open');
   $('#navLibraryBtn')?.setAttribute('aria-expanded', 'false');
@@ -192,8 +210,10 @@ function navigate() {
     if (page === 'blender') blenderApi?.restoreFromHash(location.hash);
     if (page === 'gradient') { gradientApi?.restoreFromHash(location.hash); gradientApi?.syncCabinetImport(); }
     if (page === 'pairings') pairingsApi?.restoreFromHash(location.hash);
-    if (page === 'intelligence') intelApi?.restoreFromHash(location.hash);
+    if (page === 'intelligence') intelApi?.onEnter?.(isBrandArchiveRoute ? 'archive' : 'analysis', location.hash);
+    if (PAINTER_ROUTES.includes(page)) painterLabApi?.onRouteEnter?.(page, location.hash);
   }
+  if (page === 'knowledge') knowledgeApi?.restoreFromHash(location.hash);
   if (page === 'cabinet') renderCabinet();
   syncJumpTopButton();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -202,7 +222,8 @@ function navigate() {
 function syncJumpTopButton() {
   const btn = $('#libraryJumpTop');
   if (!btn) return;
-  const route = (location.hash || '#home').slice(1).split('?')[0];
+  let route = (location.hash || '#home').slice(1).split('?')[0];
+  if (route === 'colour-mixer') route = 'blender';
   const isLibrary = ['shades', 'library', 'pairings', 'gradient-library'].includes(route);
   btn.classList.toggle('hidden', !isLibrary || window.scrollY < 320);
 }
@@ -355,6 +376,14 @@ function pushGenHistory(palette) {
 }
 
 const VISUAL_HARMONIES = [
+  {
+    id: 'golden',
+    label: 'Golden Angle · 137.508°',
+    badge: 'EXPERIMENTAL DEFAULT',
+    desc: 'Phyllotaxis hue dispersion around the base color',
+    featured: true,
+    angles: [0, 137.508, 275.016, 52.524]
+  },
   { id: 'monochromatic', label: 'Mono', angles: [0] },
   { id: 'analogous', label: 'Analogous', angles: [-28, 0, 28] },
   { id: 'complementary', label: 'Complement', angles: [0, 180] },
@@ -424,37 +453,92 @@ function renderGenHarmonyWheel() {
 }
 
 function renderVisualHarmonyGrid() {
+  const goldenSlot = $('#genGoldenSlot');
   const grid = $('#harmonyVisualGrid');
-  if (!grid) return;
+  if (!grid && !goldenSlot) return;
   const s = currentSettings();
   const baseHsl = rgbToHsl(hexToRgb(s.base));
-  grid.innerHTML = VISUAL_HARMONIES.map(h => {
-    const active = s.method === h.id;
-    const dots = h.angles.map(off => {
-      const ang = ((baseHsl.h + off - 90) * Math.PI) / 180;
-      const x = 17 + 11 * Math.cos(ang);
-      const y = 17 + 11 * Math.sin(ang);
-      const c = rgbToHex(hslToRgb({ h: (baseHsl.h + off + 360) % 360, s: Math.max(40, baseHsl.s), l: 55 }));
-      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${c}" stroke="#191919" stroke-width="1"/>`;
-    }).join('');
-    const mini = generateOklchPalette({ baseHex: s.base, method: h.id, size: 4, spread: s.angle }).palette;
-    return `
-      <button type="button" class="harmony-card${active ? ' active' : ''}" data-vharmony="${h.id}" role="radio" aria-checked="${active}">
-        <svg class="harmony-wheel" viewBox="0 0 34 34" aria-hidden="true">
-          <circle cx="17" cy="17" r="11" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/>
-          ${dots}
-        </svg>
-        <span>${h.label}</span>
+
+  const renderDots = angles => angles.map(off => {
+    const ang = ((baseHsl.h + off - 90) * Math.PI) / 180;
+    const x = 17 + 11 * Math.cos(ang);
+    const y = 17 + 11 * Math.sin(ang);
+    const c = rgbToHex(hslToRgb({ h: (baseHsl.h + off + 360) % 360, s: Math.max(40, baseHsl.s), l: 55 }));
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${c}" stroke="#191919" stroke-width="1"/>`;
+  }).join('');
+
+  if (goldenSlot) {
+    const golden = VISUAL_HARMONIES[0];
+    const active = s.method === golden.id;
+    const mini = generateOklchPalette({ baseHex: s.base, method: golden.id, size: 5, spread: s.angle }).palette;
+    goldenSlot.innerHTML = `
+      <button type="button" class="harmony-card is-golden${active ? ' active' : ''}" data-vharmony="golden" aria-pressed="${active}">
+        <div class="harmony-golden-top">
+          <svg class="harmony-wheel" viewBox="0 0 34 34" aria-hidden="true">
+            <circle cx="17" cy="17" r="11" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>
+            ${renderDots(golden.angles)}
+          </svg>
+          <div class="harmony-golden-copy">
+            <span class="harmony-golden-badge">${escapeHtml(golden.badge)}</span>
+            <strong>${escapeHtml(golden.label)}</strong>
+            <small>${escapeHtml(golden.desc)}</small>
+          </div>
+        </div>
         <span class="harmony-mini-strip">${mini.map(m => `<i style="background:${m.hex}"></i>`).join('')}</span>
       </button>
     `;
-  }).join('');
+  }
 
-  grid.querySelectorAll('[data-vharmony]').forEach(btn => btn.addEventListener('click', () => {
+  if (grid) {
+    grid.innerHTML = VISUAL_HARMONIES.filter(h => !h.featured).map(h => {
+      const active = s.method === h.id;
+      const mini = generateOklchPalette({ baseHex: s.base, method: h.id, size: 4, spread: s.angle }).palette;
+      return `
+        <button type="button" class="harmony-card${active ? ' active' : ''}" data-vharmony="${h.id}" role="radio" aria-checked="${active}">
+          <svg class="harmony-wheel" viewBox="0 0 34 34" aria-hidden="true">
+            <circle cx="17" cy="17" r="11" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/>
+            ${renderDots(h.angles)}
+          </svg>
+          <span>${h.label}</span>
+          <span class="harmony-mini-strip">${mini.map(m => `<i style="background:${m.hex}"></i>`).join('')}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  $$('[data-vharmony]').forEach(btn => btn.addEventListener('click', () => {
     $('#generationMethod').value = btn.dataset.vharmony;
     $('#angleControl').style.display = btn.dataset.vharmony === 'analogous' ? 'block' : 'none';
     generate(true);
   }));
+}
+
+function syncGenMethodBadge() {
+  const badge = $('#genMethodBadge');
+  if (!badge) return;
+  if (activeGenMode === 'organic') {
+    badge.textContent = `Organic · ${$('#organicDistSelect')?.value || 'Sinusoidal'}`;
+    return;
+  }
+  if (activeGenMode === 'scale') {
+    badge.textContent = `Perceptual Scale · ${$('#scaleStepsRange')?.value || 9} steps`;
+    return;
+  }
+  const method = $('#generationMethod')?.value || 'golden';
+  const labels = {
+    golden: 'Golden Angle · 137.508°',
+    analogous: 'Analogous',
+    complementary: 'Complementary',
+    split: 'Split Complementary',
+    triadic: 'Triadic',
+    tetradic: 'Tetradic',
+    square: 'Square',
+    compound: 'Compound',
+    shades: 'Shades',
+    monochromatic: 'Monochromatic',
+    custom: 'Custom Manual'
+  };
+  badge.textContent = labels[method] || method;
 }
 
 function syncBaseSliders(hex) {
@@ -605,6 +689,7 @@ function generate(preserve = false, advanceSeed = false) {
   renderPalette(res.clippedCount);
   renderGenHarmonyWheel();
   renderVisualHarmonyGrid();
+  syncGenMethodBadge();
   syncBaseSliders(s.base);
   const [f, d] = formulaInfo(s.method, s.angle);
   $('#formulaText').textContent = f;
@@ -617,14 +702,21 @@ function renderPalette(clippedCount = 0) {
   if (!wrap) return;
   wrap.innerHTML = '';
   state.palette.forEach((c, i) => {
-    const shownHex = state.cvd === 'normal' ? c.hex : simulateCvd(c.hex, state.cvd);
+    const parsed = parseHexColor(c.hex) || { hex: '#808080', hex6: '#808080', css: '#808080', hasAlpha: false, a: 1 };
+    const shownHex = state.cvd === 'normal' ? parsed.hex6 : simulateCvd(parsed.hex6, state.cvd);
+    const shownParsed = parseHexColor(shownHex);
+    const bgCss = state.cvd === 'normal' && parsed.hasAlpha && parsed.a < 0.998
+      ? parsed.css
+      : shownHex;
     const el = document.createElement('article');
     el.className = 'palette-swatch';
-    el.style.background = shownHex;
+    el.style.background = bgCss;
     el.style.color = rgbToHsl(hexToRgb(shownHex)).l < 56 ? '#fff' : '#171717';
     el.draggable = true;
     el.dataset.index = i;
-    const fVal = formatColorValue(c.hex, state.paletteFormat);
+    const fVal = state.paletteFormat === 'HEX' && parsed.hasAlpha && parsed.a < 0.998
+      ? parsed.hex
+      : formatColorValue(parsed.hex6, state.paletteFormat);
     el.innerHTML = `
       <div class="swatch-tools">
         <button class="lock-button ${c.locked ? 'is-locked' : ''}" type="button" title="${c.locked ? 'Unlock' : 'Lock'} color" aria-label="${c.locked ? 'Unlock' : 'Lock'} color">
@@ -638,20 +730,21 @@ function renderPalette(clippedCount = 0) {
         </button>
       </div>
       <div class="swatch-value">
-        <span>${escapeHtml(fVal)}${state.cvd !== 'normal' ? `<small class="cvd-tag">${shownHex}</small>` : ''}</span>
+        <span>${escapeHtml(fVal)}${state.cvd !== 'normal' ? `<small class="cvd-tag">${shownParsed?.hex || shownHex}</small>` : ''}</span>
         <button class="copy-swatch" type="button" title="Copy ${state.paletteFormat}" aria-label="Copy ${state.paletteFormat}">
           ${iconSlot('copy', 'sm')}
         </button>
       </div>
       <button class="insert-color" type="button" data-insert-after="${i}" title="Insert a color after this swatch" aria-label="Insert color after swatch ${i + 1}">${iconSlot('plus', 'sm')}</button>
     `;
-    el.querySelector('.lock-button').addEventListener('click', e => { e.stopPropagation(); c.locked = !c.locked; renderPalette(); });
+    el.querySelector('.lock-button').addEventListener('click', e => { e.stopPropagation(); c.locked = !c.locked; pushGenHistory(state.palette); renderPalette(); });
     el.querySelector('.edit-swatch').addEventListener('click', e => {
       e.stopPropagation();
       const input = document.createElement('input');
       input.type = 'color';
-      input.value = c.hex;
+      input.value = parsed.hex6;
       input.addEventListener('input', () => { c.hex = input.value.toUpperCase(); renderPalette(); });
+      input.addEventListener('change', () => pushGenHistory(state.palette));
       input.click();
     });
     el.querySelector('.tints-swatch').addEventListener('click', e => {
@@ -659,7 +752,7 @@ function renderPalette(clippedCount = 0) {
       const existing = el.querySelector('.tint-stack');
       if (existing) { existing.remove(); return; }
       $$('.tint-stack').forEach(s => s.remove());
-      const hsl = rgbToHsl(hexToRgb(c.hex));
+      const hsl = rgbToHsl(hexToRgb(parsed.hex6));
       const steps = [92, 82, 70, 58, 46, 34, 22, 12];
       const stack = document.createElement('div');
       stack.className = 'tint-stack';
@@ -671,6 +764,7 @@ function renderPalette(clippedCount = 0) {
       stack.addEventListener('click', ev => ev.stopPropagation());
       stack.querySelectorAll('[data-tint-hex]').forEach(btn => btn.addEventListener('click', () => {
         c.hex = btn.dataset.tintHex;
+        pushGenHistory(state.palette);
         renderPalette();
       }));
       el.append(stack);
@@ -689,11 +783,17 @@ function renderPalette(clippedCount = 0) {
       if (from == null || from === to) return;
       const [moved] = state.palette.splice(from, 1);
       state.palette.splice(to, 0, moved);
+      pushGenHistory(state.palette);
       renderPalette();
     });
     wrap.append(el);
   });
-  $('#miniSequence').innerHTML = state.palette.map(c => `<i style="background:${state.cvd === 'normal' ? c.hex : simulateCvd(c.hex, state.cvd)}"></i>`).join('');
+  $('#miniSequence').innerHTML = state.palette.map(c => {
+    const p = parseHexColor(c.hex);
+    const hex6 = p ? p.hex6 : '#808080';
+    const bg = state.cvd === 'normal' ? (p?.css || hex6) : simulateCvd(hex6, state.cvd);
+    return `<i style="background:${bg}"></i>`;
+  }).join('');
   renderPaletteQuality(clippedCount);
   renderCodePreview();
   hydrateIcons(wrap);
@@ -746,15 +846,74 @@ function insertPaletteColor(index) {
   const next = state.palette[index + 1];
   const hex = next ? mixHex(state.palette[index].hex, next.hex) : state.palette[index].hex;
   state.palette.splice(index + 1, 0, { hex, locked: false });
+  pushGenHistory(state.palette);
   renderPalette();
   toast('Color inserted. Edit it or drag it into position.');
 }
 $('#addPaletteColor')?.addEventListener('click', () => {
   const base = state.palette.at(-1)?.hex || '#808080';
   state.palette.push({ hex: base, locked: false });
+  pushGenHistory(state.palette);
   renderPalette();
   toast('New color added to the palette.');
 });
+
+if ($('#genPaletteInputHost')) {
+  mountPaletteInputWidget($('#genPaletteInputHost'), {
+    placeholder: 'Paste HEXs (#FF0089, #0AB0C680, 15D77A)...',
+    addLabel: 'Add HEXs',
+    showImportButton: true,
+    importLabel: 'Cabinet / Presets',
+    preserveAlpha: true,
+    onAddColors(entries) {
+      const additions = entries.map(e => ({ hex: e.hex, locked: false }));
+      state.palette = [...state.palette, ...additions].slice(0, 16);
+      pushGenHistory(state.palette);
+      renderPalette();
+      toast(`Added ${additions.length} color${additions.length === 1 ? '' : 's'} to palette.`);
+    },
+    onImportClick() {
+      const host = $('#genCabinetImportHost');
+      if (!host) return;
+      const wasOpen = !host.classList.contains('hidden');
+      if (wasOpen) { host.classList.add('hidden'); return; }
+      const savedPalettes = state.cabinet.filter(x => x.type === 'palette' && Array.isArray(x.colors) && x.colors.length);
+      const sourceList = [
+        ...savedPalettes.map(p => ({ name: p.name, colors: p.colors, source: 'Cabinet' })),
+        ...LUMI_PRESETS.slice(0, 6).map(p => ({ name: p.name, colors: p.colors, source: 'Preset' }))
+      ];
+      host.innerHTML = `
+        <div class="gen-cabinet-head">
+          <span class="micro-label">LOAD PALETTE INTO WORKSPACE</span>
+          <button type="button" class="tiny-action" id="genCloseCabinetPicker">Close</button>
+        </div>
+        <div class="gen-cabinet-list">
+          ${sourceList.map((p, idx) => `
+            <button type="button" class="gen-cabinet-item" data-gen-import="${idx}">
+              <span class="gen-cabinet-swatches">${p.colors.slice(0, 6).map(c => `<i style="background:${c}"></i>`).join('')}</span>
+              <span class="gen-cabinet-meta"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.source)} · ${p.colors.length} colors</small></span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      host.classList.remove('hidden');
+      host.querySelector('#genCloseCabinetPicker')?.addEventListener('click', () => host.classList.add('hidden'));
+      host.querySelectorAll('[data-gen-import]').forEach(btn => btn.addEventListener('click', () => {
+        const chosen = sourceList[Number(btn.dataset.genImport)];
+        if (!chosen) return;
+        state.palette = chosen.colors.map(hex => ({ hex, locked: false }));
+        const base6 = normalizeHex(chosen.colors[0]);
+        if (base6 && $('#baseColor')) $('#baseColor').value = base6;
+        if (base6 && $('#baseHex')) $('#baseHex').value = base6;
+        pushGenHistory(state.palette);
+        renderPalette();
+        syncGenMethodBadge();
+        host.classList.add('hidden');
+        toast(`Loaded "${chosen.name}".`);
+      }));
+    }
+  });
+}
 
 $$('.cvd-pill').forEach(btn => btn.addEventListener('click', () => {
   $$('.cvd-pill').forEach(x => x.classList.toggle('active', x === btn));
@@ -849,10 +1008,15 @@ const bindOklchSlider = (sliderId, numId) => {
 bindOklchSlider('#genOkLSlider', '#genOkLNum');
 bindOklchSlider('#genOkCSlider', '#genOkCNum');
 bindOklchSlider('#genOkHSlider', '#genOkHNum');
-$('#copyPaletteButton').addEventListener('click', () => copy(state.palette.map(c => formatColorValue(c.hex, state.paletteFormat)).join('\n')));
+$('#copyPaletteButton').addEventListener('click', () => copy(state.palette.map(c => {
+  const p = parseHexColor(c.hex);
+  if (state.paletteFormat === 'HEX' && p?.hasAlpha && p.a < 0.998) return p.hex;
+  return formatColorValue(p?.hex6 || c.hex, state.paletteFormat);
+}).join('\n')));
 $('#paletteFormat')?.addEventListener('change', e => {
   state.paletteFormat = e.target.value;
-  $('#copyPaletteButton').textContent = `Copy ${state.paletteFormat}`;
+  const label = $('#copyPaletteButton span:last-child');
+  if (label) label.textContent = `Copy ${state.paletteFormat}`;
   renderPalette();
 });
 
@@ -1188,22 +1352,31 @@ $('#pickerEyedropper')?.addEventListener('click', async () => {
   } catch { /* cancelled */ }
 });
 
+const drawPickerImage = decoded => {
+  const img = decoded?.img;
+  const canvas = $('#pickerImageCanvas');
+  if (!img || !canvas) return;
+  const natW = Math.max(1, decoded.width || img.naturalWidth || img.width || 1);
+  const natH = Math.max(1, decoded.height || img.naturalHeight || img.height || 1);
+  const scale = Math.min(1, 640 / natW);
+  canvas.width = Math.max(1, Math.round(natW * scale));
+  canvas.height = Math.max(1, Math.round(natH * scale));
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  $('#pickerImageBox')?.classList.remove('hidden');
+  toast(`Image ready (${natW}×${natH}). Click any pixel to sample.`);
+};
+
+if ($('#pickerImageUpload')) $('#pickerImageUpload').accept = IMAGE_ACCEPT_ATTR;
 $('#pickerImageBtn')?.addEventListener('click', () => $('#pickerImageUpload')?.click());
 $('#closePickerImage')?.addEventListener('click', () => $('#pickerImageBox')?.classList.add('hidden'));
-$('#pickerImageUpload')?.addEventListener('change', e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const img = new Image();
-  img.onload = () => {
-    const canvas = $('#pickerImageCanvas');
-    const scale = Math.min(1, 640 / img.naturalWidth);
-    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-    canvas.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, canvas.width, canvas.height);
-    $('#pickerImageBox').classList.remove('hidden');
-    toast('Click anywhere on the image to pick a color.');
-  };
-  img.src = URL.createObjectURL(file);
+bindImageDropzone({
+  zoneEl: $('#pickerImageBox'),
+  inputEl: $('#pickerImageUpload'),
+  acceptPastes: false,
+  onImage: drawPickerImage,
+  onError: msg => toast(msg || 'Unsupported image file.')
 });
 $('#pickerImageCanvas')?.addEventListener('click', e => {
   const canvas = e.currentTarget;
@@ -1259,23 +1432,75 @@ $('#pickerCopy').addEventListener('click', () => copy($('#pickerHex').value));
 
 // 03 / Image Extractor + Pixel Eyedropper
 const upload = $('#imageUpload');
-upload.addEventListener('change', () => {
-  const file = upload.files?.[0];
-  if (!file) return;
-  if (!file.type.startsWith('image/')) return toast('Choose a supported image.');
-  const url = URL.createObjectURL(file);
-  $('#sourceImage').src = url;
-  $('#imagePreviewWrap').classList.remove('hidden');
-  $('#uploadZone').classList.add('hidden');
-  $('#extractButton').disabled = false;
-  state.image = new Image();
-  state.image.onload = () => toast('Image ready. Extract palette or click image to sample.');
-  state.image.src = url;
+if (upload) upload.accept = IMAGE_ACCEPT_ATTR;
+
+function showExtractError(message) {
+  const errEl = $('#extractError');
+  if (errEl) {
+    errEl.textContent = message;
+    errEl.classList.remove('hidden');
+  }
+  toast(message);
+}
+
+function clearExtractError() {
+  const errEl = $('#extractError');
+  if (errEl) {
+    errEl.textContent = '';
+    errEl.classList.add('hidden');
+  }
+}
+
+function runImageExtraction(showToast = true) {
+  if (!state.image) return;
+  const count = Number($('#extractCount')?.value || 5);
+  const mood = $('#extractMood')?.value || 'colorful';
+  const res = extractColors(state.image, count, mood);
+  if (Array.isArray(res) && !res.length) {
+    state.extractPalette = [];
+    state.extractProportions = [];
+    renderExtractedSwatches();
+    return showExtractError('No opaque pixels found in this image.');
+  }
+  state.extractPalette = res.colors || [];
+  state.extractProportions = res.proportions || [];
+  renderExtractedSwatches();
+  if (showToast && state.extractPalette.length) toast('Color extraction complete.');
+}
+
+function handleExtractedImage(decoded) {
+  clearExtractError();
+  state.image = decoded.img;
+  state.imageMeta = decoded;
+  $('#sourceImage').src = decoded.src;
+  $('#imagePreviewWrap')?.classList.remove('hidden');
+  $('#uploadZone')?.classList.add('hidden');
+  if ($('#extractButton')) $('#extractButton').disabled = false;
+  runImageExtraction(false);
+  toast(`Image ready (${decoded.width}×${decoded.height}${decoded.note ? ' · ' + decoded.note : ''}).`);
+}
+
+bindImageDropzone({
+  zoneEl: $('#uploadZone'),
+  inputEl: upload,
+  acceptPastes: false,
+  onImage: handleExtractedImage,
+  onError: showExtractError
+});
+
+bindImageDropzone({
+  zoneEl: $('#imagePreviewWrap'),
+  inputEl: null,
+  acceptPastes: false,
+  onImage: handleExtractedImage,
+  onError: showExtractError
 });
 
 $('#removeImage').addEventListener('click', () => {
   state.image = null;
-  upload.value = '';
+  state.imageMeta = null;
+  if (upload) upload.value = '';
+  clearExtractError();
   $('#imagePreviewWrap').classList.add('hidden');
   $('#uploadZone').classList.remove('hidden');
   $('#extractButton').disabled = true;
@@ -1286,6 +1511,12 @@ $('#removeImage').addEventListener('click', () => {
   $('#extractedProportions')?.classList.add('hidden');
   state.extractProportions = [];
   $('#extractStatus').textContent = 'WAITING FOR IMAGE';
+});
+
+['extractCount', 'extractMood'].forEach(id => {
+  $('#' + id)?.addEventListener('change', () => {
+    if (state.image) runImageExtraction(false);
+  });
 });
 
 function renderExtractedSwatches() {
@@ -1322,22 +1553,24 @@ $('#extractFormat')?.addEventListener('change', e => {
 });
 
 $('#sourceImage')?.addEventListener('click', e => {
-  if (!state.image || !state.image.naturalWidth) return;
+  const natW = state.image?.naturalWidth || state.imageMeta?.width || state.image?.width || 0;
+  const natH = state.image?.naturalHeight || state.imageMeta?.height || state.image?.height || 0;
+  if (!state.image || !natW || !natH) return;
   const img = e.currentTarget;
   const rect = img.getBoundingClientRect();
-  const ratio = Math.min(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
-  const dispW = img.naturalWidth * ratio;
-  const dispH = img.naturalHeight * ratio;
+  const ratio = Math.min(rect.width / natW, rect.height / natH);
+  const dispW = natW * ratio;
+  const dispH = natH * ratio;
   const offX = (rect.width - dispW) / 2;
   const offY = (rect.height - dispH) / 2;
-  const px = Math.floor(((e.clientX - rect.left - offX) / dispW) * img.naturalWidth);
-  const py = Math.floor(((e.clientY - rect.top - offY) / dispH) * img.naturalHeight);
-  if (px < 0 || py < 0 || px >= img.naturalWidth || py >= img.naturalHeight) return;
+  const px = Math.floor(((e.clientX - rect.left - offX) / dispW) * natW);
+  const py = Math.floor(((e.clientY - rect.top - offY) / dispH) * natH);
+  if (px < 0 || py < 0 || px >= natW || py >= natH) return;
   const canvas = document.createElement('canvas');
-  canvas.width = img.naturalWidth;
-  canvas.height = img.naturalHeight;
+  canvas.width = natW;
+  canvas.height = natH;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(state.image, 0, 0);
+  ctx.drawImage(state.image, 0, 0, natW, natH);
   const d = ctx.getImageData(px, py, 1, 1).data;
   const hex = rgbToHex({ r: d[0], g: d[1], b: d[2] });
   if (!state.extractPalette.includes(hex)) {
@@ -1349,10 +1582,12 @@ $('#sourceImage')?.addEventListener('click', e => {
 });
 
 function extractColors(img, k, mood) {
+  const natW = Math.max(1, img.naturalWidth || img.width || 120);
+  const natH = Math.max(1, img.naturalHeight || img.height || 120);
   const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
-  const scale = Math.min(1, 120 / Math.max(img.naturalWidth, img.naturalHeight));
-  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  const scale = Math.min(1, 120 / Math.max(natW, natH));
+  canvas.width = Math.max(1, Math.round(natW * scale));
+  canvas.height = Math.max(1, Math.round(natH * scale));
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
   const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data, pixels = [];
   for (let i = 0; i < data.length; i += 4 * 2) {
@@ -1394,11 +1629,7 @@ function extractColors(img, k, mood) {
 
 $('#extractButton').addEventListener('click', () => {
   if (!state.image) return;
-  const res = extractColors(state.image, Number($('#extractCount').value), $('#extractMood').value);
-  state.extractPalette = res.colors;
-  state.extractProportions = res.proportions;
-  renderExtractedSwatches();
-  toast('Color extraction complete.');
+  runImageExtraction(true);
 });
 $('#copyExtracted').addEventListener('click', () => copy(state.extractPalette.map(c => formatColorValue(c, state.extractFormat)).join('\n')));
 
@@ -1632,24 +1863,50 @@ function renderContrastFormats() {
 }
 
 function updateContrast() {
-  const rawFg = $('#foregroundColor').value, rawBg = $('#backgroundColor').value;
+  const rawFg = ($('#foregroundColor')?.value || '#171717').toUpperCase();
+  const rawBg = ($('#backgroundColor')?.value || '#F2C400').toUpperCase();
   const cvd = $('#contrastCvd')?.value || 'normal';
   const fg = cvd === 'normal' ? rawFg : simulateCvd(rawFg, cvd);
   const bg = cvd === 'normal' ? rawBg : simulateCvd(rawBg, cvd);
+  const lFg = relativeLuminance(fg);
+  const lBg = relativeLuminance(bg);
+  const l1 = Math.max(lFg, lBg);
+  const l2 = Math.min(lFg, lBg);
   const ratio = contrastRatio(fg, bg);
-  $('#contrastPreview').style.color = fg;
-  $('#contrastPreview').style.background = bg;
-  $('#foregroundHex').textContent = rawFg.toUpperCase();
-  $('#backgroundHex').textContent = rawBg.toUpperCase();
-  $('#contrastRatio').textContent = ratio.toFixed(2) + ':1';
+  const preview = $('#contrastPreview');
+  if (preview) {
+    preview.style.color = fg;
+    preview.style.background = bg;
+    preview.style.backgroundColor = bg;
+  }
+  if ($('#foregroundHex')) $('#foregroundHex').textContent = rawFg;
+  if ($('#backgroundHex')) $('#backgroundHex').textContent = rawBg;
+  const fgInput = $('#foregroundHexInput');
+  const bgInput = $('#backgroundHexInput');
+  if (fgInput && document.activeElement !== fgInput) {
+    fgInput.value = rawFg;
+    fgInput.classList.remove('is-invalid');
+  }
+  if (bgInput && document.activeElement !== bgInput) {
+    bgInput.value = rawBg;
+    bgInput.classList.remove('is-invalid');
+  }
+  if ($('#contrastRatio')) $('#contrastRatio').textContent = ratio.toFixed(2) + ':1';
+  const formulaEl = $('#contrastFormulaBreakdown');
+  if (formulaEl) {
+    formulaEl.innerHTML = `<span class="formula-label">WCAG 2.x FORMULA</span><code>L₁ = ${l1.toFixed(3)}, L₂ = ${l2.toFixed(3)} → (${l1.toFixed(3)} + 0.05) / (${l2.toFixed(3)} + 0.05) = ${ratio.toFixed(2)}:1</code>${cvd !== 'normal' ? ` <span class="contrast-cvd-pill">${escapeHtml(cvd)}</span>` : ''}`;
+  }
   [['aaNormal', 4.5], ['aaLarge', 3], ['aaaNormal', 7], ['aaaLarge', 4.5]].forEach(([id, req]) => {
-    const el = $('#' + id), pass = ratio >= req;
+    const el = $('#' + id);
+    if (!el) return;
+    const pass = ratio >= req;
     el.classList.toggle('pass', pass);
     el.classList.toggle('fail', !pass);
-    el.querySelector('strong').textContent = pass ? 'PASS' : 'FAIL';
+    const badge = el.querySelector('strong');
+    if (badge) badge.textContent = pass ? 'PASS' : 'FAIL';
   });
   renderContrastFormats();
-  renderToolCodePanel('contrastCodePanel', [rawFg.toUpperCase(), rawBg.toUpperCase()], 'HEX');
+  renderToolCodePanel('contrastCodePanel', [rawFg, rawBg], 'HEX');
 }
 
 function fixContrastFor(targetRatio) {
@@ -1669,11 +1926,40 @@ function fixContrastFor(targetRatio) {
     if (step === 100) best = dir < 0 ? '#000000' : '#FFFFFF';
   }
   $('#foregroundColor').value = best;
+  if ($('#foregroundHexInput')) $('#foregroundHexInput').value = best.toUpperCase();
   updateContrast();
   toast(`Foreground adjusted to ${best} for ${targetRatio}:1.`);
 }
 
+const bindContrastHexField = (textId, pickerId) => {
+  const textEl = $(textId);
+  const pickerEl = $(pickerId);
+  if (!textEl || !pickerEl) return;
+  const apply = commit => {
+    const parsed = parseHexColor(textEl.value.trim());
+    if (parsed) {
+      textEl.classList.remove('is-invalid');
+      pickerEl.value = parsed.hex6;
+      if (commit) textEl.value = parsed.hex6;
+      updateContrast();
+      return true;
+    }
+    textEl.classList.add('is-invalid');
+    if (commit) {
+      textEl.value = pickerEl.value.toUpperCase();
+      textEl.classList.remove('is-invalid');
+      toast('Enter a valid HEX color (e.g. #171717).');
+    }
+    return false;
+  };
+  textEl.addEventListener('input', () => apply(false));
+  textEl.addEventListener('change', () => apply(true));
+  textEl.addEventListener('blur', () => apply(true));
+};
+
 ['foregroundColor', 'backgroundColor'].forEach(id => $('#' + id).addEventListener('input', updateContrast));
+bindContrastHexField('#foregroundHexInput', '#foregroundColor');
+bindContrastHexField('#backgroundHexInput', '#backgroundColor');
 $('#contrastCvd')?.addEventListener('change', updateContrast);
 $('#fixAaButton')?.addEventListener('click', () => fixContrastFor(4.5));
 $('#fixAaaButton')?.addEventListener('click', () => fixContrastFor(7));
@@ -2043,7 +2329,7 @@ scienceApi = initScienceLab({
   onSaveColor: (hex, title) => openSave({ type: 'color', colors: [hex], defaultName: title })
 });
 
-// Color Blender Studio initialization
+// Colour Mixer Studio initialization
 blenderApi = initColorBlender({
   openSave,
   openExportModal,
@@ -2157,6 +2443,7 @@ intelApi = initColorIntelligence({
 
 // Color Learning Lab initialization
 learningApi = initColorLearningLab({ copy, toast });
+knowledgeApi = initKnowledgeBase();
 
 // 3-Mode Generator Switcher + Organic & Scale Mode Controllers
 const organicState = {
@@ -2267,7 +2554,9 @@ function runOrganicMode() {
   }
 
   state.palette = res.colors.map(hex => ({ hex, locked: false }));
+  pushGenHistory(state.palette);
   renderPalette();
+  syncGenMethodBadge();
   $('#formulaText').textContent = `Poline-inspired OKLCH (${distribution})`;
   $('#formulaDescription').textContent = 'Spatial anchor interpolation across polar OKLCH coordinates.';
 }
@@ -2282,7 +2571,9 @@ function runScaleMode() {
   const lightCurve = Number($('#scaleLightCurve')?.value || 0) / 100;
   const { scale } = generateColorScale({ baseHex: s.base, steps, lightestL, darkestL, hueShift, satCurve, lightCurve });
   state.palette = scale.map(item => ({ hex: item.hex, locked: item.isBase }));
+  pushGenHistory(state.palette);
   renderPalette();
+  syncGenMethodBadge();
   $('#formulaText').textContent = `Perceptual Scale (${steps} steps · base preserved)`;
   $('#formulaDescription').textContent = 'Smooth OKLCH lightness & chroma ramp anchored on your exact base colour.';
 }
@@ -2352,6 +2643,30 @@ $('#copyScaleExportBtn')?.addEventListener('click', () => {
 });
 
 // Initial state (randomized base colors on boot; navigate() also randomizes on tool entry)
+painterLabApi = initPaintersLab({
+  copy,
+  toast,
+  openSave,
+  openExportModal,
+  getToolPalettes: () => {
+    const out = [];
+    if (state.palette?.length) out.push({ name: 'Current Palette Generator', source: 'Palette Generator', colors: state.palette.map(c => c.hex) });
+    if (state.extractPalette?.length) out.push({ name: 'Extracted Image Palette', source: 'Image Extractor', colors: [...state.extractPalette] });
+    if (state.wheelPalette?.length) out.push({ name: 'Current Color Wheel Study', source: 'Color Wheel', colors: [...state.wheelPalette] });
+    if (state.cabinet?.length) {
+      for (const item of state.cabinet) {
+        if (Array.isArray(item.colors) && item.colors.length) {
+          out.push({ name: item.name || 'Saved Study', source: 'Specimen Cabinet', colors: [...item.colors] });
+        }
+      }
+    }
+    return out;
+  },
+  navigateTo: hash => {
+    skipNextToolRandomize = true;
+    location.hash = hash;
+  }
+});
 applyToolThumbnails();
 renderCuratedPalettes();
 randomizeToolEntry('generator');
@@ -2364,3 +2679,5 @@ scienceApi?.randomize?.();
 initHomeExperience({ copy });
 navigate();
 hydrateIcons();
+observeIcons();
+preloadIcons();

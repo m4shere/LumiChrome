@@ -662,7 +662,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   overflow:hidden;
   box-shadow:var(--lumi-shadow)!important;
 }
-.control-panel,.palette-workspace,.picker-main,.picker-preview,.extractor-input,.extractor-results,.wheel-controls,.wheel-main,.contrast-controls,.contrast-preview,.converter-source,.conversion-list{
+.control-panel,.palette-workspace,.picker-main,.picker-preview,.extractor-input,.extractor-results,.wheel-controls,.wheel-main,.contrast-controls,.converter-source,.conversion-list{
   background:var(--surface)!important;
   border:0!important;
   border-radius:0!important;
@@ -715,7 +715,7 @@ body.dark .topbar{background:color-mix(in srgb,var(--paper) 92%,transparent)!imp
 body.dark .main-nav.open{background:var(--surface)!important;border-bottom:1px solid var(--line)}
 body.dark .modal{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
 body.dark .modal::backdrop{background:rgba(0,0,0,.68)}
-body.dark .formula-note,body.dark .psychology-card,body.dark .wcag-result,body.dark .conversion-item,body.dark .upload-zone{background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink)!important}
+body.dark .formula-note,body.dark .psychology-card,body.dark .conversion-item,body.dark .upload-zone{background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink)!important}
 body.dark .code-export-box,body.dark .export-options button,body.dark .export-direct{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
 body.dark .export-options button:hover,body.dark .export-direct:hover{background:var(--acid)!important;color:var(--acid-ink)!important}
 body.dark .swatch-tools button,body.dark .insert-color{background:rgba(22,22,20,.78)!important;color:#f2efe8!important;border-color:rgba(255,255,255,.2)!important}
@@ -901,8 +901,7 @@ select{
 
 /* Tool Grids Spacing, Clean Outer Frame & Hover Focus */
 .tool-grid,.directory-grid{border:0!important;gap:var(--sp-4)!important;padding:0!important}
-.tool-card,.directory-card{transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s ease,border-color .18s ease,background-color .18s ease,opacity .18s ease!important}
-.tool-grid:hover .tool-card:not(:hover),.directory-grid:hover .directory-card:not(:hover){opacity:.76}
+.tool-card,.directory-card{transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s ease,border-color .18s ease,background-color .18s ease!important}
 .tool-card:hover,.directory-card:hover,body.dark .tool-card:hover,body.dark .directory-card:hover{
   transform:translateY(-4px)!important;
   border-color:var(--acid)!important;
@@ -910,3 +909,475 @@ select{
   box-shadow:var(--shadow-hover)!important;
   opacity:1!important;
 }
+
+/* Delta-E Calculator in Science & Psychology Lab */
+.delta-pick-label{display:inline-flex;align-items:center;gap:6px;font:11px 'DM Mono',monospace;color:var(--muted)}
+.delta-pick-label input[type=color]{width:34px;height:34px;padding:2px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper)}
+.delta-pick-label input[type=text]{width:98px;padding:6px 8px;font:12px 'DM Mono',monospace}
+.delta-results-wrap{display:grid;gap:14px}
+.delta-split-swatch{display:grid;grid-template-columns:1fr 1fr;height:86px;border-radius:var(--radius-swatch);overflow:hidden;border:1px solid var(--line)}
+.delta-split-swatch button{border:0;border-radius:0!important;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;cursor:pointer;text-align:left}
+.delta-split-swatch span{font:10px 'DM Mono',monospace;opacity:.85}
+.delta-split-swatch strong{font:600 14px 'DM Mono',monospace}
+.delta-metrics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.delta-metric-card{padding:14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);display:grid;gap:4px}
+.delta-metric-card.is-primary{border-color:var(--brand);background:rgba(37,199,201,.08)}
+.delta-metric-card strong{font:700 26px 'DM Mono',monospace;color:var(--ink)}
+.delta-metric-card small{font-size:12px;color:var(--muted)}
+.delta-verdict-note{margin:0;font:12.5px 'DM Mono',monospace;color:var(--muted)}
+.delta-scale-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.delta-scale-step{padding:10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);display:grid;gap:2px}
+.delta-scale-step strong{font:600 12px 'DM Mono',monospace;color:var(--ink)}
+.delta-scale-step span{font-size:11px;color:var(--muted)}
+.delta-scale-step.active{border-color:var(--brand);background:rgba(37,199,201,.16)}
+@media(max-width:720px){
+  .delta-metrics-grid{grid-template-columns:1fr}
+  .delta-scale-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ============================================================
+   LUMICHROME — Phase B Contrast Checker Precision & Responsive Layout
+   ============================================================ */
+.contrast-preview-wrap{
+  padding:20px;
+  background:var(--surface);
+  display:flex;
+  align-items:stretch;
+  min-width:0;
+}
+.contrast-preview{
+  flex:1;
+  min-width:0;
+  min-height:280px;
+  padding:28px;
+  border:1px solid var(--line-strong)!important;
+  border-radius:var(--radius-swatch)!important;
+  box-shadow:inset 0 0 0 1px rgba(127,127,127,.12);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.contrast-preview .micro-label,
+.contrast-preview .preview-small,
+.contrast-preview .preview-large,
+.contrast-preview h2,
+.contrast-preview p{
+  color:inherit!important;
+}
+.contrast-preview .micro-label,
+.contrast-preview .preview-small{
+  opacity:.86;
+}
+.contrast-input-group{
+  display:grid;
+  gap:6px;
+}
+.contrast-color-row{
+  display:grid;
+  grid-template-columns:52px minmax(0,1fr);
+  gap:8px;
+  margin-bottom:0;
+  align-items:center;
+}
+.contrast-color-row input[type=color]{
+  width:52px!important;
+  height:40px!important;
+}
+.contrast-color-row input[type=text]{
+  width:100%!important;
+  min-width:0;
+  height:40px;
+  font:600 13px var(--font-mono,'DM Mono',monospace)!important;
+  text-transform:uppercase;
+}
+.contrast-color-row input[type=text].is-invalid{
+  border-color:#dc2626!important;
+  box-shadow:0 0 0 2px rgba(220,38,38,.2)!important;
+}
+.contrast-select-field{
+  display:grid!important;
+  gap:6px;
+  align-items:stretch!important;
+}
+.contrast-select-field select{
+  width:100%!important;
+  min-width:0!important;
+}
+.contrast-formula-breakdown{
+  margin-top:10px;
+  padding:10px 14px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--panel);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 12px;
+  font:12px var(--font-mono,'DM Mono',monospace);
+  color:var(--ink);
+}
+.contrast-formula-breakdown .formula-label{
+  font-size:10px;
+  letter-spacing:.06em;
+  color:var(--muted);
+  font-weight:700;
+}
+.contrast-formula-breakdown code{
+  font-family:var(--font-mono,'DM Mono',monospace);
+  font-size:12px;
+  word-break:break-word;
+}
+.contrast-cvd-pill{
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--acid);
+  color:var(--acid-ink);
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+}
+.wcag-result{
+  border-radius:var(--radius-sm)!important;
+  border:1px solid var(--line);
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.wcag-result b{
+  font:700 11px var(--font-mono,'DM Mono',monospace);
+  letter-spacing:.03em;
+}
+.wcag-result span{
+  font-size:12px!important;
+  opacity:.86;
+}
+.wcag-result strong{
+  align-self:flex-start;
+  margin-top:4px;
+  padding:4px 10px;
+  border-radius:999px;
+  font:700 11px var(--font-mono,'DM Mono',monospace);
+  letter-spacing:.06em;
+}
+.wcag-result.pass{
+  background:#e7f7ed!important;
+  border-color:#2e8555!important;
+  color:#114226!important;
+}
+.wcag-result.pass strong{
+  background:#1f6f43;
+  color:#ffffff;
+}
+.wcag-result.fail{
+  background:#fdeaea!important;
+  border-color:#c94c4c!important;
+  color:#6b1919!important;
+}
+.wcag-result.fail strong{
+  background:#b42318;
+  color:#ffffff;
+}
+body.dark .wcag-result.pass{
+  background:#133523!important;
+  border-color:#34a867!important;
+  color:#d9fbe5!important;
+}
+body.dark .wcag-result.pass strong{
+  background:#2fb36c;
+  color:#072013;
+}
+body.dark .wcag-result.fail{
+  background:#3e1b1b!important;
+  border-color:#d95c5c!important;
+  color:#ffe0e0!important;
+}
+body.dark .wcag-result.fail strong{
+  background:#e25555;
+  color:#1a0707;
+}
+@media(max-width:900px){
+  .contrast-layout{grid-template-columns:1fr!important}
+  .contrast-controls{
+    border-right:0!important;
+    border-bottom:1px solid var(--line)!important;
+  }
+  .contrast-preview-wrap{padding:14px}
+  .contrast-preview{min-height:220px;padding:20px}
+  .wcag-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:380px){
+  .wcag-grid{grid-template-columns:1fr!important}
+}
+
+/* ============================================================
+   LUMICHROME — Phase B Palette Generator Layout, Golden Angle & Mobile Grid
+   ============================================================ */
+.gen-golden-slot{
+  margin-bottom:10px;
+}
+.harmony-card.is-golden{
+  width:100%;
+  align-items:stretch;
+  text-align:left;
+  padding:11px 12px;
+  gap:8px;
+  border-color:color-mix(in srgb,var(--brand) 48%,var(--line));
+  background:color-mix(in srgb,var(--brand) 6%,var(--paper));
+}
+.harmony-card.is-golden:hover{
+  border-color:var(--brand);
+}
+.harmony-card.is-golden.active{
+  background:var(--acid);
+  color:var(--acid-ink);
+  border-color:var(--ink);
+}
+.harmony-golden-top{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.harmony-golden-copy{
+  display:grid;
+  gap:2px;
+  min-width:0;
+}
+.harmony-golden-badge{
+  display:inline-flex;
+  align-self:start;
+  width:max-content;
+  font:700 9px var(--font-mono,'DM Mono',monospace);
+  letter-spacing:.06em;
+  padding:2px 6px;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--ink) 12%,transparent);
+}
+.harmony-card.is-golden.active .harmony-golden-badge{
+  background:rgba(0,0,0,.14);
+}
+.harmony-golden-copy strong{
+  font-size:13px;
+  line-height:1.2;
+}
+.harmony-golden-copy small{
+  font-size:11px;
+  opacity:.8;
+  line-height:1.3;
+}
+
+.workspace-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 14px;
+}
+.toolbar-meta{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  min-width:0;
+}
+.toolbar-specimen{
+  font:600 12px var(--font-mono,'DM Mono',monospace);
+  color:var(--muted);
+  white-space:nowrap;
+}
+.toolbar-specimen b{
+  color:var(--ink);
+  margin-left:4px;
+}
+.toolbar-method-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--ink);
+  font:600 11px var(--font-mono,'DM Mono',monospace);
+  white-space:nowrap;
+}
+.toolbar-actions{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 10px;
+}
+.toolbar-group{
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.toolbar-cta-group{
+  margin-left:auto;
+}
+
+.palette-add-row{
+  display:flex;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+}
+.palette-add-controls{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.palette-add-controls>span{
+  font:11px var(--font-mono,'DM Mono',monospace);
+  color:var(--muted);
+}
+.palette-multi-host{
+  width:100%;
+}
+.gen-cabinet-picker{
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--panel);
+  display:grid;
+  gap:10px;
+}
+.gen-cabinet-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.gen-cabinet-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:8px;
+}
+.gen-cabinet-item{
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--paper);
+  color:var(--ink);
+  padding:8px;
+  display:grid;
+  gap:6px;
+  text-align:left;
+  cursor:pointer;
+}
+.gen-cabinet-item:hover{
+  border-color:var(--brand);
+}
+.gen-cabinet-swatches{
+  display:flex;
+  height:18px;
+  border-radius:4px;
+  overflow:hidden;
+}
+.gen-cabinet-swatches i{
+  flex:1;
+  display:block;
+}
+.gen-cabinet-meta{
+  display:grid;
+  gap:1px;
+}
+.gen-cabinet-meta strong{font-size:12px}
+.gen-cabinet-meta small{font-size:11px;color:var(--muted)}
+
+@media(min-width:721px) and (max-width:1080px){
+  #page-generator .palette-swatches{
+    flex-wrap:wrap!important;
+    min-height:280px!important;
+    overflow:visible!important;
+  }
+  #page-generator .palette-swatch{
+    flex:1 1 125px!important;
+    min-height:175px!important;
+  }
+}
+@media(max-width:720px){
+  #page-generator .palette-swatches{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+    min-height:auto!important;
+    gap:8px!important;
+    overflow:visible!important;
+    border-radius:0!important;
+    border:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+  }
+  #page-generator .palette-swatch{
+    flex:none!important;
+    min-height:150px!important;
+    padding:10px!important;
+    border-radius:var(--radius-sm)!important;
+  }
+  #page-generator .palette-swatch:first-child,
+  #page-generator .palette-swatch:last-child,
+  #page-generator .palette-swatch:only-child{
+    border-radius:var(--radius-sm)!important;
+  }
+  #page-generator .swatch-value span{
+    font-size:11px!important;
+  }
+  #page-generator .insert-color{
+    display:none!important;
+  }
+  .toolbar-actions,.toolbar-cta-group{
+    width:100%;
+    margin-left:0;
+  }
+  .workspace-toolbar .toolbar-cta-group .button{
+    flex:1;
+  }
+}
+
+/* ============================================================
+   LUMICHROME — Phase B Image Dropzone Highlight & Preview Drop Support
+   ============================================================ */
+.upload-zone.is-dragover,
+body.dark .upload-zone.is-dragover,
+.image-preview-wrap.is-dragover,
+.picker-image-box.is-dragover{
+  border:2px dashed var(--brand)!important;
+  background:rgba(37,199,201,.10)!important;
+}
+#extractError{
+  margin-top:8px;
+}
+#page-generator .swatch-tools{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+}
+#page-generator .swatch-tools button{
+  width:26px!important;
+  height:26px!important;
+}
+.about-pillars-section{padding:12px 0 84px;border-top:1px solid var(--line)}
+.about-pillars-head{display:grid;gap:6px;margin-bottom:22px}
+.about-pillars-head h2{margin:0;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em}
+.about-pillars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.about-pillar-card{
+  display:grid;
+  gap:8px;
+  align-content:start;
+  padding:20px;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:var(--surface);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.about-pillar-card:hover{
+  transform:translateY(-2px);
+  border-color:var(--brand);
+  box-shadow:var(--shadow);
+}
+.about-pillar-card h3{margin:0;font-size:18px;letter-spacing:-.015em}
+.about-pillar-card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}

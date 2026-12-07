@@ -1,8 +1,10 @@
 /* ============================================================
    LUMICHROME — Color Intelligence Page Controller
-   Deep color inspection, variations, harmonies, real-world
-   context scenes, Machado (2009) CVD simulation, WCAG contrast,
-   OKLab similarity, and brand color comparison.
+   Organized workspace with persistent active colour toolbar:
+     1. Color Analysis (overview, variations, harmonies, context/CVD,
+        contrast, perceptual library similarity)
+     2. Similar Brand Colors (multi-metric OKLab ΔE brand matcher)
+     3. Brand Color Archive (lazy-loaded documented brand archive)
    ============================================================ */
 
 import {
@@ -24,7 +26,7 @@ import {
 import { escapeHtml } from '../export.js';
 import { generateOklchPalette, gamutMapOklch } from '../generator-engine.js';
 import { hydrateIcons, iconSlot } from '../icons.js';
-import { findSimilarBrands } from './brand-data.js';
+import { findSimilarBrands, isBrandArchiveLoaded, loadBrandArchiveData } from './brand-data.js';
 import { findSimilarLibraryColors } from './similarity-engine.js';
 import { simulateVision } from './vision-engine.js';
 import { CONTEXT_SCENES, INTERIOR_PRESETS, exportScenePng, renderContextScene } from './visualization.js';
@@ -63,6 +65,8 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
 
   const state = {
     hex: randomHex(),
+    activeTab: 'analysis', // 'analysis' | 'brands' | 'archive'
+    brandScope: 'all', // 'all' | 'primary' | 'palette'
     steps: 7,
     scene: 'car',
     carFinish: 'glossy',
@@ -71,14 +75,85 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
     uiDark: false,
     cvdType: 'normal',
     cvdSeverity: 1,
-    customFg: '#FFFFFF'
+    customFg: '#FFFFFF',
+    pendingBrandId: null
   };
+
+  let brandArchiveApi = null;
+  let archiveMountPromise = null;
+
+  async function ensureBrandModules() {
+    if (brandArchiveApi && isBrandArchiveLoaded()) return brandArchiveApi;
+    if (!archiveMountPromise) {
+      archiveMountPromise = Promise.all([
+        loadBrandArchiveData(),
+        import('./brand-archive.js')
+      ]).then(([, uiMod]) => {
+        const archMount = document.getElementById('intelBrandArchiveRoot');
+        if (archMount && !brandArchiveApi) {
+          brandArchiveApi = uiMod.initBrandArchiveUI({
+            mount: archMount,
+            getActiveHex: () => state.hex,
+            copy,
+            toast,
+            openSave,
+            onInspectInIntelligence: hex => {
+              setSection('analysis');
+              setColor(hex);
+              toast(`Inspecting ${hex} in Color Intelligence.`);
+            }
+          });
+        }
+        renderBrands();
+        if (state.pendingBrandId && brandArchiveApi) {
+          brandArchiveApi.focusBrand(state.pendingBrandId);
+          state.pendingBrandId = null;
+        }
+        return brandArchiveApi;
+      }).catch(err => {
+        archiveMountPromise = null;
+        throw err;
+      });
+    }
+    return archiveMountPromise;
+  }
 
   function setColor(nextHex) {
     const clean = normalizeHex(nextHex);
     if (!clean) return;
     state.hex = clean;
     render();
+  }
+
+  function setSection(tabName) {
+    const allowed = ['analysis', 'brands', 'archive'];
+    const next = allowed.includes(tabName) ? tabName : 'analysis';
+    state.activeTab = next;
+
+    root.querySelectorAll('[data-intel-tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.intelTab === next);
+      btn.setAttribute('aria-selected', String(btn.dataset.intelTab === next));
+    });
+    root.querySelectorAll('[data-intel-panel]').forEach(panel => {
+      panel.classList.toggle('hidden', panel.dataset.intelPanel !== next);
+    });
+
+    if (next === 'brands' || next === 'archive') {
+      ensureBrandModules().then(api => {
+        if (next === 'archive' && api) api.render();
+      });
+    }
+  }
+
+  function openBrandInArchive(brandId) {
+    state.pendingBrandId = brandId;
+    setSection('archive');
+    if (brandArchiveApi) {
+      brandArchiveApi.focusBrand(brandId);
+      state.pendingBrandId = null;
+    } else {
+      ensureBrandModules();
+    }
   }
 
   function renderOverview() {
@@ -88,7 +163,6 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
     const rgb = hexToRgb(hex);
     const hsl = rgbToHsl(rgb);
     const hsv = rgbToHsv(rgb);
-    const ok = rgbToOklch(rgb);
     const f = colorFormats(hex);
     const lum = relativeLuminance(hex);
     const brightness = Math.round(((rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 2550) * 10);
@@ -270,6 +344,63 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
     }
   }
 
+  function renderBrands() {
+    const bHost = document.getElementById('intelBrandsGrid');
+    if (!bHost) return;
+    if (!isBrandArchiveLoaded()) {
+      bHost.innerHTML = `<div class="intel-brand-loading">Loading verified Brand Color Archive…</div>`;
+      return;
+    }
+
+    const activeHarmony = generateOklchPalette({ baseHex: state.hex, method: 'triadic', size: 4 }).palette.map(x => x.hex);
+    const brands = findSimilarBrands(state.hex, {
+      scope: state.brandScope,
+      refPalette: state.brandScope === 'palette' ? activeHarmony : null,
+      limit: 9
+    });
+
+    bHost.innerHTML = brands.map(b => {
+      const ink = rgbToHsl(hexToRgb(b.matchHex)).l < 54 ? '#FFFFFF' : '#171717';
+      return `
+        <article class="intel-brand-card" style="--card-hue:${b.hue || 215}">
+          <div class="intel-brand-head">
+            <div>
+              <strong>${escapeHtml(b.brand)}</strong>
+              <span class="micro-label">${escapeHtml(b.category)} · ${b.sourceType === 'official' ? 'Official' : 'Secondary Ref'}</span>
+            </div>
+            <span class="brand-dist-pill ${b.isExactMatch ? 'is-exact' : ''}">
+              ${b.isExactMatch ? 'Exact Match ΔE 0.0' : `ΔE ${b.deltaE} · ${escapeHtml(b.label)}`}
+            </span>
+          </div>
+
+          <div class="intel-brand-match-row">
+            <span class="intel-brand-match-swatch" style="background:${b.matchHex};color:${ink}">${b.matchHex}</span>
+            <div class="intel-brand-match-meta">
+              <strong>${escapeHtml(b.matchName)} (${escapeHtml(b.matchRole)})</strong>
+              <small>${escapeHtml(b.comparisonNote)}</small>
+            </div>
+          </div>
+
+          <div class="intel-brand-strip">
+            ${b.colors.map(c => `<button type="button" style="background:${c.hex}" data-intel-pick="${c.hex}" title="${escapeHtml(c.name)} (${escapeHtml(c.role)}): ${c.hex}"></button>`).join('')}
+          </div>
+
+          <div class="intel-brand-footer">
+            <button type="button" class="small-button" data-intel-pick="${b.matchHex}">Inspect ${b.matchHex}</button>
+            <button type="button" class="small-button button-dark" data-intel-open-brand="${escapeHtml(b.id)}">Open in Archive ↗</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    bHost.querySelectorAll('[data-intel-pick]').forEach(b => {
+      b.addEventListener('click', () => setColor(b.dataset.intelPick));
+    });
+    bHost.querySelectorAll('[data-intel-open-brand]').forEach(b => {
+      b.addEventListener('click', () => openBrandInArchive(b.dataset.intelOpenBrand));
+    });
+  }
+
   function renderContrastAndSimilarity() {
     const cHost = document.getElementById('intelContrastGrid');
     if (cHost) {
@@ -319,25 +450,7 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
       sHost.querySelectorAll('[data-intel-pick]').forEach(b => b.addEventListener('click', () => setColor(b.dataset.intelPick)));
     }
 
-    const bHost = document.getElementById('intelBrandsGrid');
-    if (bHost) {
-      const brands = findSimilarBrands(state.hex, 6);
-      bHost.innerHTML = brands.map(b => `
-        <div class="intel-brand-card">
-          <div class="intel-brand-head">
-            <div>
-              <strong>${escapeHtml(b.brand)}</strong>
-              <span class="micro-label">${escapeHtml(b.category)} · ΔE ${b.deltaE} (${b.label})</span>
-            </div>
-            <button type="button" class="small-button" data-intel-pick="${b.matchHex}">${b.matchHex}</button>
-          </div>
-          <div class="intel-brand-strip">
-            ${b.palette.map(c => `<button type="button" style="background:${c}" data-intel-pick="${c}" title="Inspect ${c}"></button>`).join('')}
-          </div>
-        </div>
-      `).join('');
-      bHost.querySelectorAll('[data-intel-pick]').forEach(b => b.addEventListener('click', () => setColor(b.dataset.intelPick)));
-    }
+    if (isBrandArchiveLoaded()) renderBrands();
   }
 
   function render() {
@@ -351,8 +464,29 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
     renderHarmonies();
     renderContextAndVision();
     renderContrastAndSimilarity();
+    if (brandArchiveApi && state.activeTab === 'archive') {
+      brandArchiveApi.render();
+    }
     hydrateIcons(root);
   }
+
+  // Bind workspace tabs & shortcut jumps
+  root.querySelectorAll('[data-intel-tab]').forEach(btn => {
+    btn.addEventListener('click', () => setSection(btn.dataset.intelTab));
+  });
+  root.querySelectorAll('[data-intel-jump]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setSection(btn.dataset.intelJump);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  root.querySelectorAll('[data-brand-scope]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.brandScope = btn.dataset.brandScope;
+      root.querySelectorAll('[data-brand-scope]').forEach(x => x.classList.toggle('active', x === btn));
+      renderBrands();
+    });
+  });
 
   // Bind controls
   document.getElementById('intelColorInput')?.addEventListener('input', e => setColor(e.target.value));
@@ -432,20 +566,38 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
     }
   });
 
-  function restoreFromHash(hashStr) {
+  function onEnter(defaultTab = null, hashStr = '') {
     const idx = String(hashStr || '').indexOf('?');
+    let tab = defaultTab;
     if (idx !== -1) {
       const q = new URLSearchParams(hashStr.slice(idx + 1));
       const c = normalizeHex(q.get('color'));
       if (c) state.hex = c;
+      const b = q.get('brand');
+      if (b) {
+        state.pendingBrandId = b;
+        tab = 'archive';
+      }
+      const reqTab = q.get('tab');
+      if (reqTab) tab = reqTab;
     }
+    if (tab) setSection(tab);
     render();
+    ensureBrandModules();
   }
 
-  function randomizeColor() {
-    setColor(randomHex());
+  function restoreFromHash(hashStr) {
+    onEnter(null, hashStr);
   }
 
+  function randomizeColor(tab = 'analysis') {
+    state.hex = randomHex();
+    setSection(tab);
+    render();
+    ensureBrandModules();
+  }
+
+  // Initial lightweight render of Analysis panels (no brand-archive-data fetch on startup)
   render();
-  return { setColor, restoreFromHash, render, randomizeColor };
+  return { setColor, setSection, onEnter, restoreFromHash, render, randomizeColor, openBrandInArchive };
 }

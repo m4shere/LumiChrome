@@ -4,6 +4,7 @@ import {
   hexToRgb,
   rgbToHex,
   rgbToHsl,
+  relativeLuminance,
   colorName,
   colorFormats,
   randomHex
@@ -13,8 +14,11 @@ import {
   BLENDER_MAX_STEPS,
   EASINGS,
   INTERPOLATION_SPACES,
+  BLEND_MODES,
+  BLEND_MODE_MAP,
   interpolateColor,
   buildBlendedStops,
+  blendColors,
   encodeBlenderShareUrl,
   decodeBlenderShareUrl
 } from './blender-math.js';
@@ -22,11 +26,16 @@ import { escapeHtml, generateCodeSnippet, downloadBlob } from './export.js';
 import { UI_ICONS as ICONS } from './assets.js';
 
 const DEFAULT_CONFIG = {
+  activeTab: 'mix',
   start: '#C0844A',
   end: '#2DA6A2',
   steps: 5,
   space: 'oklab',
-  easing: 'linear'
+  easing: 'linear',
+  blendBase: '#C0844A',
+  blendTop: '#2DA6A2',
+  blendMode: 'multiply',
+  blendOpacity: 100
 };
 
 export function initColorBlender({ openSave, openExportModal, toast, copy }) {
@@ -37,6 +46,7 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
   const $$ = sel => [...root.querySelectorAll(sel)];
 
   const state = {
+    activeTab: DEFAULT_CONFIG.activeTab,
     start: DEFAULT_CONFIG.start,
     end: DEFAULT_CONFIG.end,
     steps: DEFAULT_CONFIG.steps,
@@ -49,7 +59,11 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
     exportLayout: 'labelled',
     panelCollapsed: sessionStorage.getItem('lumichrome-blender-collapsed') === '1',
     mobileTab: 'blend',
-    dragIndex: null
+    dragIndex: null,
+    blendBase: DEFAULT_CONFIG.blendBase,
+    blendTop: DEFAULT_CONFIG.blendTop,
+    blendMode: DEFAULT_CONFIG.blendMode,
+    blendOpacity: DEFAULT_CONFIG.blendOpacity
   };
 
   function formatStopValue(hex) {
@@ -419,6 +433,16 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
   }
 
   function applyLayoutState() {
+    const mixPane = $('#mixerModeMix');
+    const blendPane = $('#mixerModeBlend');
+    if (mixPane) mixPane.classList.toggle('hidden', state.activeTab !== 'mix');
+    if (blendPane) blendPane.classList.toggle('hidden', state.activeTab !== 'blend');
+    $$('[data-mixer-mode]').forEach(btn => {
+      const on = btn.dataset.mixerMode === state.activeTab;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+
     const layoutGrid = $('#blenderGrid');
     const toggleBtn = $('#blendTogglePanel');
     if (layoutGrid) layoutGrid.classList.toggle('is-collapsed', state.panelCollapsed);
@@ -430,11 +454,125 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
     $$('[data-blender-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.blenderTab === state.mobileTab));
   }
 
+  function ensureBlendModeSelectOptions() {
+    const sel = $('#blendOpModeSelect');
+    if (!sel || sel.options.length === BLEND_MODES.length) return;
+    sel.innerHTML = BLEND_MODES.map(m => `<option value="${m.id}">${escapeHtml(m.label)} (${escapeHtml(m.group)})</option>`).join('');
+  }
+
+  function renderBlendMode() {
+    ensureBlendModeSelectOptions();
+    const res = blendColors(state.blendBase, state.blendTop, state.blendMode, state.blendOpacity);
+    const modeInfo = BLEND_MODE_MAP[res.mode] || BLEND_MODES[0];
+
+    if ($('#blendOpBaseColor')) $('#blendOpBaseColor').value = res.baseHex;
+    if ($('#blendOpBaseHex')) $('#blendOpBaseHex').value = res.baseHex;
+    if ($('#blendOpTopColor')) $('#blendOpTopColor').value = res.blendHex;
+    if ($('#blendOpTopHex')) $('#blendOpTopHex').value = res.blendHex;
+    if ($('#blendOpOpacity')) $('#blendOpOpacity').value = String(res.opacity);
+    if ($('#blendOpOpacityOut')) $('#blendOpOpacityOut').textContent = `${res.opacity}%`;
+    if ($('#blendOpModeSelect')) $('#blendOpModeSelect').value = res.mode;
+
+    const textOn = hex => (relativeLuminance(hex) > 0.179 ? '#171717' : '#FFFFFF');
+
+    const stage = $('#blendOpPreviewStage');
+    if (stage) {
+      stage.innerHTML = `
+        <div class="blend-op-card" style="background:${res.baseHex};color:${textOn(res.baseHex)}">
+          <span class="blend-op-card-tag">BASE LAYER</span>
+          <div class="blend-op-card-foot">
+            <strong>${res.baseHex}</strong>
+            <small>${escapeHtml(colorName(res.baseHex))}</small>
+          </div>
+        </div>
+        <div class="blend-op-card blend-op-card-result" style="background:${res.hex};color:${textOn(res.hex)}">
+          <span class="blend-op-card-tag">${escapeHtml(modeInfo.label.toUpperCase())} · ${res.opacity}%</span>
+          <div class="blend-op-card-foot">
+            <strong>${res.hex}</strong>
+            <small>${escapeHtml(colorName(res.hex))}${res.opacity < 100 ? ` · Opaque mix: ${res.blendedOpaqueHex}` : ''}</small>
+          </div>
+        </div>
+        <div class="blend-op-card" style="background:${res.blendHex};color:${textOn(res.blendHex)}">
+          <span class="blend-op-card-tag">BLEND LAYER</span>
+          <div class="blend-op-card-foot">
+            <strong>${res.blendHex}</strong>
+            <small>${escapeHtml(colorName(res.blendHex))}</small>
+          </div>
+        </div>
+      `;
+    }
+
+    const metricsEl = $('#blendOpMetrics');
+    if (metricsEl) {
+      const fmts = colorFormats(res.hex);
+      const yVal = relativeLuminance(res.hex).toFixed(3);
+      const items = [
+        ['HEX', fmts.HEX],
+        ['RGB', fmts.RGB],
+        ['HSL', fmts.HSL],
+        ['OKLCH', fmts.OKLCH],
+        ['REL. LUMINANCE (Y)', yVal]
+      ];
+      metricsEl.innerHTML = items.map(([lbl, val]) => `
+        <button type="button" class="blend-op-metric-btn" data-op-copy="${escapeHtml(val)}" title="Click to copy ${escapeHtml(lbl)}">
+          <span>${lbl}</span>
+          <strong>${escapeHtml(val)}</strong>
+        </button>
+      `).join('');
+      metricsEl.querySelectorAll('[data-op-copy]').forEach(b => {
+        b.addEventListener('click', () => copy(b.dataset.opCopy));
+      });
+    }
+
+    const explainEl = $('#blendOpExplain');
+    if (explainEl) {
+      explainEl.innerHTML = `
+        <div><strong>${escapeHtml(modeInfo.label)} Blend Mode</strong> (<code>${escapeHtml(modeInfo.kind)}</code> · <code>${escapeHtml(modeInfo.formula)}</code>): ${escapeHtml(modeInfo.summary)}</div>
+        <div class="muted" style="font-size:12px;">${res.opacity === 100
+          ? 'At 100% opacity, the result equals pure opaque B(Base, Blend). Lower Blend Layer Opacity to composite partially transparently over the Base layer via Cr = (1 − α)·Base + α·B(Base, Blend).'
+          : `Semi-transparent layer (${res.opacity}% α): pure opaque ${modeInfo.label} yields ${res.blendedOpaqueHex}, composited over ${res.baseHex} via (1 − ${(res.opacity / 100).toFixed(2)})·Base + ${(res.opacity / 100).toFixed(2)}·B to produce ${res.hex}.`
+        }</div>
+      `;
+    }
+
+    const gridEl = $('#blendOpModeGrid');
+    if (gridEl) {
+      const groups = ['Basic', 'Darken', 'Lighten', 'Contrast', 'Comparative', 'Component'];
+      gridEl.innerHTML = groups.map(grp => {
+        const list = BLEND_MODES.filter(m => m.group === grp);
+        return `
+          <div>
+            <span class="blend-op-group-title">${grp.toUpperCase()}</span>
+            <div class="blend-op-pills">
+              ${list.map(m => {
+                const dotHex = blendColors(state.blendBase, state.blendTop, m.id, state.blendOpacity).hex;
+                const active = m.id === res.mode;
+                return `
+                  <button type="button" class="blend-op-mode-btn${active ? ' active' : ''}" data-op-mode="${m.id}" aria-pressed="${active}">
+                    <span class="blend-op-dot" style="background:${dotHex}"></span>
+                    <span>${escapeHtml(m.label)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      gridEl.querySelectorAll('[data-op-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.blendMode = btn.dataset.opMode;
+          renderBlendMode();
+        });
+      });
+    }
+  }
+
   function renderAll() {
     syncEndpointInputs();
     renderSpaceCards();
     renderEasingCards();
     renderWorkspace();
+    renderBlendMode();
     applyLayoutState();
   }
 
@@ -489,7 +627,7 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
     state.easing = DEFAULT_CONFIG.easing;
     rebuildStops(false);
     renderAll();
-    toast('Color Blender reset.');
+    toast('Colour Mixer reset.');
   });
 
   $('#blendSteps')?.addEventListener('input', e => {
@@ -516,6 +654,10 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
   });
 
   $('#blendCopyCss')?.addEventListener('click', () => {
+    if (state.activeTab === 'blend') {
+      $('#blendOpCopyCss')?.click();
+      return;
+    }
     const css = generateCodeSnippet('css', state.stops.map(s => s.hex), state.format, 'lumichrome-blend');
     copy(css);
   });
@@ -569,10 +711,84 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
     const url = encodeBlenderShareUrl(state);
     history.replaceState(null, '', '#blender' + url.slice(url.indexOf('?')));
     copy(url);
-    toast('Shareable Color Blender link copied.');
+    toast('Shareable Colour Mixer link copied.');
   }
   $('#blendShareLink')?.addEventListener('click', shareBlenderLink);
   $('#blendShareBottom')?.addEventListener('click', shareBlenderLink);
+  $('#blendOpShareBtn')?.addEventListener('click', shareBlenderLink);
+
+  $$('[data-mixer-mode]').forEach(btn => btn.addEventListener('click', () => {
+    state.activeTab = btn.dataset.mixerMode === 'blend' ? 'blend' : 'mix';
+    applyLayoutState();
+  }));
+
+  $('#blendOpBaseColor')?.addEventListener('input', e => {
+    state.blendBase = e.target.value.toUpperCase();
+    renderBlendMode();
+  });
+  $('#blendOpBaseHex')?.addEventListener('change', e => {
+    const hex = normalizeHex(e.target.value);
+    if (!hex) { toast('Enter a valid Base HEX color.'); e.target.value = state.blendBase; return; }
+    state.blendBase = hex;
+    renderBlendMode();
+  });
+  $('#blendOpTopColor')?.addEventListener('input', e => {
+    state.blendTop = e.target.value.toUpperCase();
+    renderBlendMode();
+  });
+  $('#blendOpTopHex')?.addEventListener('change', e => {
+    const hex = normalizeHex(e.target.value);
+    if (!hex) { toast('Enter a valid Blend HEX color.'); e.target.value = state.blendTop; return; }
+    state.blendTop = hex;
+    renderBlendMode();
+  });
+  $('#blendOpSwap')?.addEventListener('click', () => {
+    [state.blendBase, state.blendTop] = [state.blendTop, state.blendBase];
+    renderBlendMode();
+  });
+  $('#blendOpRandom')?.addEventListener('click', () => {
+    state.blendBase = randomHex();
+    state.blendTop = randomHex();
+    renderBlendMode();
+  });
+  $('#blendOpReset')?.addEventListener('click', () => {
+    state.blendBase = DEFAULT_CONFIG.blendBase;
+    state.blendTop = DEFAULT_CONFIG.blendTop;
+    state.blendMode = DEFAULT_CONFIG.blendMode;
+    state.blendOpacity = DEFAULT_CONFIG.blendOpacity;
+    renderBlendMode();
+    toast('Blend settings reset.');
+  });
+  $('#blendOpModeSelect')?.addEventListener('change', e => {
+    state.blendMode = e.target.value;
+    renderBlendMode();
+  });
+  $('#blendOpOpacity')?.addEventListener('input', e => {
+    state.blendOpacity = clamp(Number(e.target.value), 0, 100);
+    renderBlendMode();
+  });
+  $('#blendOpCopyResult')?.addEventListener('click', () => {
+    const res = blendColors(state.blendBase, state.blendTop, state.blendMode, state.blendOpacity);
+    copy(res.hex);
+  });
+  $('#blendOpCopyCss')?.addEventListener('click', () => {
+    const res = blendColors(state.blendBase, state.blendTop, state.blendMode, state.blendOpacity);
+    copy(`/* Colour Mixer Blend (${res.mode} @ ${res.opacity}%) */\nbackground-color: ${res.baseHex};\nmix-blend-mode: ${res.mode};\n/* Composite result: ${res.hex} */\n--blend-result: ${res.hex};`);
+  });
+  $('#blendOpSaveBtn')?.addEventListener('click', () => {
+    const res = blendColors(state.blendBase, state.blendTop, state.blendMode, state.blendOpacity);
+    const label = BLEND_MODE_MAP[res.mode]?.label || res.mode;
+    openSave({
+      type: 'palette',
+      colors: [res.baseHex, res.hex, res.blendHex],
+      method: `blend-${res.mode}-${res.opacity}%`,
+      defaultName: `${label} Blend (${res.baseHex} + ${res.blendHex})`
+    });
+  });
+  $('#blendOpExportBtn')?.addEventListener('click', () => {
+    const res = blendColors(state.blendBase, state.blendTop, state.blendMode, state.blendOpacity);
+    openExportModal([res.baseHex, res.hex, res.blendHex]);
+  });
 
   $('#blendTogglePanel')?.addEventListener('click', () => {
     state.panelCollapsed = !state.panelCollapsed;
@@ -588,6 +804,17 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
   function restoreFromHash(hashStr) {
     const decoded = decodeBlenderShareUrl(hashStr);
     if (!decoded) return false;
+    if (decoded.activeTab === 'blend') {
+      state.activeTab = 'blend';
+      state.blendBase = decoded.blendBase;
+      state.blendTop = decoded.blendTop;
+      state.blendMode = decoded.blendMode;
+      state.blendOpacity = decoded.blendOpacity;
+      if (!state.stops.length) rebuildStops(false);
+      renderAll();
+      return true;
+    }
+    state.activeTab = 'mix';
     state.start = decoded.start;
     state.end = decoded.end;
     state.steps = decoded.steps;
@@ -604,14 +831,17 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
 
   function loadPalette(colors, name = 'Library palette') {
     const hasCustom = state.stops.some(st => st.manual || st.locked);
-    if (hasCustom && !confirm('Replace your current Color Blender stops with this library palette?')) {
+    if (hasCustom && !confirm('Replace your current Colour Mixer stops with this library palette?')) {
       return false;
     }
     const clean = (colors || []).map(c => normalizeHex(c)).filter(Boolean).slice(0, BLENDER_MAX_STEPS);
     if (clean.length < 2) return false;
+    state.activeTab = 'mix';
     state.start = clean[0];
     state.end = clean[clean.length - 1];
     state.steps = clean.length;
+    state.blendBase = clean[0];
+    state.blendTop = clean[clean.length - 1];
     state.stops = clean.map((hex, idx) => ({
       hex,
       t: idx / (clean.length - 1),
@@ -621,13 +851,15 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
     }));
     state.selectedIndex = 0;
     renderAll();
-    toast(`Loaded "${name}" into Color Blender.`);
+    toast(`Loaded "${name}" into Colour Mixer.`);
     return true;
   }
 
   function randomizePair() {
     state.start = randomHex();
     state.end = randomHex();
+    state.blendBase = state.start;
+    state.blendTop = state.end;
     rebuildStops(false);
     renderAll();
   }

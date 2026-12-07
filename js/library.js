@@ -294,6 +294,8 @@ export function initPaletteLibrary({
 
   function renderFeaturedLibrary() {
     if (!homeGrid) return;
+    const countPill = document.getElementById('homeLibraryCount');
+    if (countPill) countPill.textContent = `${LIBRARY_PALETTES.length} palettes total`;
     const featured = LIBRARY_PALETTES.filter(p => p.featured).slice(0, 8);
     homeGrid.innerHTML = featured.map(paletteCardHtml).join('');
     homeGrid.querySelectorAll('.lib-card').forEach(c => c.classList.add('reveal-item'));
@@ -371,7 +373,7 @@ export function initPaletteLibrary({
         </div>
       ` : ''}
       <div class="lib-detail-actions">
-        <button type="button" class="button button-dark" id="detailBlendBtn">Send to Color Blender ↗</button>
+        <button type="button" class="button button-dark" id="detailBlendBtn">Send to Colour Mixer ↗</button>
         <button type="button" class="button button-dark" id="detailGradientBtn">Send to Gradient Studio ↗</button>
         <button type="button" class="button button-outline" id="detailGenBtn">Open in Generator ↗</button>
         <button type="button" class="small-button" id="detailCopyAll">Copy all (${state.format})</button>

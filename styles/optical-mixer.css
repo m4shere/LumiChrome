@@ -1,0 +1,94 @@
+/* ============================================================
+   LUMICHROME — OPTICAL MIXING STUDIO
+   ============================================================ */
+
+.opt-view-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.opt-result-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.opt-perceived-swatch {
+  height: 92px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: flex-end;
+  padding: 10px;
+}
+
+.opt-distance-box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+.opt-distance-box canvas {
+  width: 100%;
+  height: auto;
+  max-height: 112px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.opt-ref-strip {
+  display: flex;
+  gap: 6px;
+  height: 40px;
+}
+.opt-ref-chip {
+  flex: 1;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: flex-end;
+  padding: 4px 6px;
+  font: 10px 'DM Mono', monospace;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.opt-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.opt-color-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font: 12px 'DM Mono', monospace;
+}
+.opt-color-pill input[type="color"] {
+  width: 22px;
+  height: 22px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (max-width: 780px) {
+  .opt-view-grid {
+    grid-template-columns: 1fr;
+  }
+}

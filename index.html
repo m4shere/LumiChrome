@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/lumichrome-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="styles/blender.css">
   <link rel="stylesheet" href="styles/library.css">
@@ -19,7 +19,16 @@
   <link rel="stylesheet" href="styles/generator-modes.css">
   <link rel="stylesheet" href="styles/intelligence.css">
   <link rel="stylesheet" href="styles/learning.css">
+  <link rel="stylesheet" href="styles/knowledge.css">
+  <link rel="stylesheet" href="styles/painter.css">
+  <link rel="stylesheet" href="styles/modifier.css">
+  <link rel="stylesheet" href="styles/value-checker.css">
+  <link rel="stylesheet" href="styles/optical-mixer.css">
+  <link rel="stylesheet" href="styles/layering-lab.css">
+  <link rel="stylesheet" href="styles/pigment-mixer.css">
+  <link rel="stylesheet" href="styles/lighting-lab.css">
   <link rel="stylesheet" href="styles/home.css">
+  <link rel="stylesheet" href="styles/shared-foundations.css">
 </head>
 <body>
   <div class="lumi-splash" id="lumiSplash" aria-hidden="true">
@@ -53,6 +62,7 @@
               <button type="button" class="mega-cat-btn active" data-mega-cat="gen" role="tab" aria-selected="true"><span>Creation &amp; Generation</span><span aria-hidden="true">›</span></button>
               <button type="button" class="mega-cat-btn" data-mega-cat="util" role="tab" aria-selected="false"><span>Utility &amp; Experiments</span><span aria-hidden="true">›</span></button>
               <button type="button" class="mega-cat-btn" data-mega-cat="theory" role="tab" aria-selected="false"><span>Theory &amp; Learning</span><span aria-hidden="true">›</span></button>
+              <button type="button" class="mega-cat-btn" data-mega-cat="painter" role="tab" aria-selected="false"><span>Painter's Lab</span><span aria-hidden="true">›</span></button>
               <a href="#tools" class="mega-all-link">All Color Tools ↗</a>
             </div>
             <div class="mega-col mega-items">
@@ -61,9 +71,9 @@
                 <a href="#generator" role="menuitem">Palette Generator</a>
                 <a href="#picker" role="menuitem">Color Picker</a>
                 <a href="#extractor" role="menuitem">Image Extractor</a>
-                <a href="#blender" role="menuitem">Color Blender</a>
+                <a href="#blender" role="menuitem">Colour Mixer</a>
                 <a href="#gradient" role="menuitem">Gradient Studio</a>
-                <a href="#pairings" role="menuitem">Duo Archive</a>
+                <a href="#pairings" role="menuitem">Color Pairing</a>
               </div>
               <div class="mega-panel" data-mega-panel="util">
                 <a href="#wheel" role="menuitem">Color Wheel</a>
@@ -73,8 +83,11 @@
               <div class="mega-panel" data-mega-panel="theory">
                 <a href="#science" role="menuitem">Science &amp; Psychology</a>
                 <a href="#intelligence" role="menuitem">Color Intelligence</a>
+                <a href="#brand-archive" role="menuitem">Brand Color Archive</a>
                 <a href="#learning" role="menuitem">Color Learning Lab</a>
+                <a href="#knowledge" role="menuitem">Reference &amp; Guides</a>
               </div>
+              <div class="mega-panel" data-mega-panel="painter" id="megaPainterPanel"></div>
             </div>
           </div>
         </div>
@@ -89,6 +102,7 @@
             <a href="#pairings" role="menuitem">Duo Archive</a>
             <a href="#library" role="menuitem">Palette Library</a>
             <a href="#gradient-library" role="menuitem">Gradient Library</a>
+            <a href="#brand-archive" role="menuitem">Brand Color Archive</a>
           </div>
         </div>
         <a href="#about" class="nav-link" data-page="about"><span class="lumi-icon lumi-icon-sm" data-icon="about" aria-hidden="true"></span><span>About</span></a>
@@ -121,30 +135,118 @@
           </div>
         </section>
         <section class="section-wrap tool-intro" id="tools-preview">
-          <div class="section-heading"><div><p class="eyebrow">THE WORKBENCH / 13 TOOLS</p><h2>Find your <em>color instrument.</em></h2></div><a class="text-link" href="#tools">View all tools ↗</a></div>
+          <div class="section-heading"><div><p class="eyebrow">THE WORKBENCH / 12 COLOUR INSTRUMENTS</p><h2>Find your <em>color instrument.</em></h2></div><a class="text-link" href="#tools">View all tools ↗</a></div>
           <div class="tool-grid">
             <a class="tool-card reveal-on-scroll" style="--card-hue:225" href="#generator" data-open-tool="generator"><div data-tool-thumb="generator"></div><h3>Palette generator</h3></a>
             <a class="tool-card reveal-on-scroll" style="--card-hue:195" href="#picker" data-open-tool="picker"><div data-tool-thumb="picker"></div><h3>Color picker</h3></a>
             <a class="tool-card reveal-on-scroll" style="--card-hue:28" href="#extractor" data-open-tool="extractor"><div data-tool-thumb="extractor"></div><h3>Image extractor</h3></a>
-            <a class="tool-card reveal-on-scroll" style="--card-hue:172" href="#blender" data-open-tool="blender"><div data-tool-thumb="blender"></div><h3>Color blender</h3></a>
+            <a class="tool-card reveal-on-scroll" style="--card-hue:172" href="#blender" data-open-tool="blender"><div data-tool-thumb="blender"></div><h3>Colour mixer</h3></a>
             <a class="tool-card reveal-on-scroll" style="--card-hue:254" href="#gradient" data-open-tool="gradient"><div data-tool-thumb="gradient"></div><h3>Gradient studio</h3></a>
-            <a class="tool-card reveal-on-scroll" style="--card-hue:312" href="#pairings" data-open-tool="pairings"><div data-tool-thumb="pairings"></div><h3>Duo Archive</h3></a>
+            <a class="tool-card reveal-on-scroll" style="--card-hue:312" href="#pairings" data-open-tool="pairings"><div data-tool-thumb="pairings"></div><h3>Color pairing</h3></a>
             <a class="tool-card reveal-on-scroll" style="--card-hue:272" href="#wheel" data-open-tool="wheel"><div data-tool-thumb="wheel"></div><h3>Color wheel</h3></a>
             <a class="tool-card reveal-on-scroll" style="--card-hue:152" href="#contrast" data-open-tool="contrast"><div data-tool-thumb="contrast"></div><h3>Contrast checker</h3></a>
             <a class="tool-card reveal-on-scroll" style="--card-hue:44" href="#converter" data-open-tool="converter"><div data-tool-thumb="converter"></div><h3>Color converter</h3></a>
             <a class="tool-card reveal-on-scroll" style="--card-hue:335" href="#science" data-open-tool="science"><div data-tool-thumb="science"></div><h3>Science &amp; psychology</h3></a>
             <a class="tool-card reveal-on-scroll" style="--card-hue:210" href="#intelligence" data-open-tool="intelligence"><div data-tool-thumb="intelligence"></div><h3>Color intelligence</h3></a>
             <a class="tool-card reveal-on-scroll" style="--card-hue:136" href="#learning" data-open-tool="learning"><div data-tool-thumb="learning"></div><h3>Color learning lab</h3></a>
-            <a class="tool-card reveal-on-scroll" style="--card-hue:12" href="#shades" data-open-tool="shades"><div data-tool-thumb="shades"></div><h3>Color library</h3></a>
+          </div>
+        </section>
+        <section class="section-wrap tool-intro" id="painters-lab-preview">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">PAINTER'S LAB / 8 TRADITIONAL ART TOOLS</p>
+              <h2>Colour for <em>traditional artists.</em></h2>
+              <p class="section-subtitle">Mix commercial sets and physical pigments, inspect true tonal values, simulate studio light, glaze watercolour washes, and study optical mixing.</p>
+            </div>
+            <a class="text-link" href="#tools">View all Painter's Lab tools ↗</a>
+          </div>
+          <div class="tool-grid" id="homePainterGrid">
+            <a class="tool-card reveal-on-scroll" style="--card-hue:16" href="#pigment-mixer" data-open-tool="pigment-mixer"><div data-tool-thumb="pigment-mixer"></div><h3>Pigment mixer</h3></a>
+            <a class="tool-card reveal-on-scroll" style="--card-hue:40" href="#lighting-lab" data-open-tool="lighting-lab"><div data-tool-thumb="lighting-lab"></div><h3>Light &amp; atmosphere simulator</h3></a>
+            <a class="tool-card reveal-on-scroll" style="--card-hue:224" href="#modifier" data-open-tool="modifier"><div data-tool-thumb="modifier"></div><h3>Colour modifier</h3></a>
+            <a class="tool-card reveal-on-scroll" style="--card-hue:262" href="#value-checker" data-open-tool="value-checker"><div data-tool-thumb="value-checker"></div><h3>Value &amp; tonal checker</h3></a>
+            <a class="tool-card reveal-on-scroll" style="--card-hue:316" href="#optical-mixer" data-open-tool="optical-mixer"><div data-tool-thumb="optical-mixer"></div><h3>Optical mixing studio</h3></a>
+            <a class="tool-card reveal-on-scroll" style="--card-hue:174" href="#layering-lab" data-open-tool="layering-lab"><div data-tool-thumb="layering-lab"></div><h3>Watercolour layering lab</h3></a>
+            <a class="tool-card reveal-on-scroll" style="--card-hue:344" href="#limited-palette" data-open-tool="limited-palette"><div data-tool-thumb="limited-palette"></div><h3>Limited palette generator</h3></a>
+            <a class="tool-card reveal-on-scroll" style="--card-hue:136" href="#pigment-encyclopedia" data-open-tool="pigment-encyclopedia"><div data-tool-thumb="pigment-encyclopedia"></div><h3>Pigment encyclopedia</h3></a>
           </div>
         </section>
         <section class="section-wrap archive-featured" id="homeArchiveSection">
-          <div class="section-heading"><div><p class="eyebrow">THE COLOR ARCHIVE / PALETTE LIBRARY</p><h2>Explore the <em>Color Archive.</em></h2><p class="section-subtitle">Find inspiration through curated palettes, seasonal colors and artistic references.</p></div><a class="text-link" href="#library">Explore All Palettes ↗</a></div>
-          <div class="library-grid" id="homeLibraryGrid"></div>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">THE COLOR ARCHIVE / 4 FULL LIBRARIES</p>
+              <h2>Explore the <em>Libraries.</em></h2>
+              <p class="section-subtitle">Each panel below shows <strong>only 8 featured preview cards</strong> — open any library to browse and filter the complete multi-hundred-entry catalogue.</p>
+            </div>
+          </div>
+
+          <div class="home-libs-stack">
+            <div class="home-lib-section">
+              <div class="home-lib-head">
+                <div>
+                  <span class="micro-label">PALETTE LIBRARY</span>
+                  <h3>Curated Palettes <span class="home-lib-count-pill" id="homeLibraryCount">Loading count…</span></h3>
+                  <p class="home-lib-preview-note">Previewing 8 featured palettes below</p>
+                </div>
+                <a class="button button-dark home-explore-btn" href="#library">Explore All Palettes ↗</a>
+              </div>
+              <div class="home-lib-grid" id="homeLibraryGrid"></div>
+            </div>
+
+            <div class="home-lib-section">
+              <div class="home-lib-head">
+                <div>
+                  <span class="micro-label">COLOR LIBRARY</span>
+                  <h3>Named Colors &amp; Pantone Coated <span class="home-lib-count-pill" id="homeShadesCount">Loading count…</span></h3>
+                  <p class="home-lib-preview-note">Previewing 8 sample specimens across hue families</p>
+                </div>
+                <a class="button button-dark home-explore-btn" href="#shades">Explore All Colors ↗</a>
+              </div>
+              <div class="home-lib-grid" id="homeShadesGrid"></div>
+            </div>
+
+            <div class="home-lib-section">
+              <div class="home-lib-head">
+                <div>
+                  <span class="micro-label">DUO ARCHIVE</span>
+                  <h3>Two-Color Pairings &amp; Sanzo Wada <span class="home-lib-count-pill" id="homePairingsCount">Loading count…</span></h3>
+                  <p class="home-lib-preview-note">Previewing 8 curated duo combinations</p>
+                </div>
+                <a class="button button-dark home-explore-btn" href="#pairings">Explore All Duo Pairings ↗</a>
+              </div>
+              <div class="home-lib-grid" id="homePairingsGrid"></div>
+            </div>
+
+            <div class="home-lib-section">
+              <div class="home-lib-head">
+                <div>
+                  <span class="micro-label">GRADIENT LIBRARY</span>
+                  <h3>Balanced Gradient Archive <span class="home-lib-count-pill" id="homeGradientsCount">Loading count…</span></h3>
+                  <p class="home-lib-preview-note">Previewing 8 recommended gradients across linear, radial &amp; mesh styles</p>
+                </div>
+                <a class="button button-dark home-explore-btn" href="#gradient-library">Explore All Gradients ↗</a>
+              </div>
+              <div class="home-lib-grid" id="homeGradientsGrid"></div>
+            </div>
+          </div>
         </section>
         <section class="cabinet-banner section-wrap">
           <div><p class="eyebrow">YOUR PERSONAL COLOR ARCHIVE</p><h2>The Specimen<br><em>Cabinet.</em></h2><p>Keep the colors worth remembering. Save palettes, single colors and experiments in one growing collection.</p><a class="button button-light" href="#cabinet">Open your cabinet <span>↗</span></a></div>
           <div class="cabinet-stack"><div class="specimen specimen-back">LC / 003<br><b>CHROMATIC<br>STUDY</b></div><div class="specimen specimen-mid">LC / 002<br><div class="specimen-colors"><i></i><i></i><i></i></div></div><div class="specimen specimen-front"><span>SPECIMEN № 001</span><div class="specimen-big-colors"><i></i><i></i><i></i><i></i></div><b>FIELD NOTES<br>IN COLOR</b></div></div>
+        </section>
+        <section class="section-wrap home-about-section" id="homeAboutSection">
+          <div class="home-about-card">
+            <div class="home-about-copy">
+              <p class="eyebrow">ABOUT LUMICHROME</p>
+              <h2>Between eye, pigment &amp; perceptual science.</h2>
+              <p>LUMICHROME unites digital colour tools, mathematical palette generation (Golden Angle &amp; OKLCH), gradient exploration, Color Intelligence, colour inspiration references, a documented Brand Color Archive, interactive learning guides, and the 8-tool Painter's Lab for pigment mixing, glazing, and tonal study.</p>
+            </div>
+            <div class="home-about-actions">
+              <a class="button button-dark" href="#about">Read more about LUMICHROME ↗</a>
+              <a class="button button-outline" href="#brand-archive">Explore Brand Archive</a>
+              <a class="button button-outline" href="#knowledge">Browse Reference Guides</a>
+            </div>
+          </div>
         </section>
       </section>
 
@@ -157,9 +259,9 @@
             <a class="directory-card" href="#generator" data-open-tool="generator"><b>01</b><div data-tool-thumb="generator"></div><h2>Palette generator ↗</h2><p>Generate color systems using harmony rules and mathematical experiments.</p><span>GENERATE / EXPLORE</span></a>
             <a class="directory-card" href="#picker" data-open-tool="picker"><b>02</b><div data-tool-thumb="picker"></div><h2>Color picker ↗</h2><p>Pick and fine-tune a color using visual and numerical controls.</p><span>SELECT / REFINE</span></a>
             <a class="directory-card" href="#extractor" data-open-tool="extractor"><b>03</b><div data-tool-thumb="extractor"></div><h2>Image extractor ↗</h2><p>Extract dominant colors and create mood-led palettes from images.</p><span>EXTRACT / COLLECT</span></a>
-            <a class="directory-card" href="#blender" data-open-tool="blender"><b>04</b><div data-tool-thumb="blender"></div><h2>Color blender ↗</h2><p>Blend two colors into a smooth palette with easing curves and editable stops.</p><span>BLEND / INTERPOLATE</span></a>
+            <a class="directory-card" href="#blender" data-open-tool="blender"><b>04</b><div data-tool-thumb="blender"></div><h2>Colour mixer ↗</h2><p>Interpolate multi-step sequences between two colours (Mix) or composite layers with 16 digital blend modes (Blend).</p><span>MIX / BLEND</span></a>
             <a class="directory-card" href="#gradient" data-open-tool="gradient"><b>05</b><div data-tool-thumb="gradient"></div><h2>Gradient studio ↗</h2><p>Build interactive Linear, Radial, Conic, Organic Warp and Multi-Point Mesh gradients.</p><span>GRADIENT / WARP / MESH</span></a>
-            <a class="directory-card" href="#pairings" data-open-tool="pairings"><b>06</b><div data-tool-thumb="pairings"></div><h2>Duo Archive ↗</h2><p>Explore curated two-colour combinations, Sanzo Wada Vol. 1 and Pairing Dynamics.</p><span>DUO / PAIRINGS</span></a>
+            <a class="directory-card" href="#pairings" data-open-tool="pairings"><b>06</b><div data-tool-thumb="pairings"></div><h2>Color pairing ↗</h2><p>Explore curated two-colour combinations, Sanzo Wada Vol. 1 and Pairing Dynamics.</p><span>DUO / PAIRINGS</span></a>
           </div>
         </div>
 
@@ -183,6 +285,12 @@
             <a class="directory-card" href="#gradient-library" data-open-tool="gradient-library"><b>15</b><div data-tool-thumb="gradient"></div><h2>Gradient library ↗</h2><p>Explore 500+ perceptually balanced gradients across 12 collections and 9 types.</p><span>GRADIENT / ARCHIVE</span></a>
           </div>
         </div>
+
+        <div class="tool-group-block">
+          <p class="eyebrow tool-group-label">04 / PAINTER'S LAB — TRADITIONAL ART &amp; PIGMENT SCIENCE</p>
+          <p class="muted" style="margin:-4px 0 14px;max-width:66ch;">Explore pigments, light, tonal relationships and the science of traditional colour mixing.</p>
+          <div class="directory-grid" id="painterToolsGrid"></div>
+        </div>
       </section>
 
       <!-- GENERATOR -->
@@ -190,14 +298,14 @@
         <div class="tool-topline"><a href="#tools">← All color tools</a><span>COLOR STUDIO / 01</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
         <div class="tool-title-row"><div><p class="eyebrow">GENERATE / EXPERIMENT</p><h1>Palette <em>generator.</em></h1><p>Start with one color. Switch between Harmony Wheel, Organic Anchors and Perceptual Scale modes.</p></div><div class="tool-stamp">OKLCH<br>MULTI-MODE<br><b>STUDIO</b></div></div>
         <div class="gen-mode-bar" id="genModeBar" role="tablist" aria-label="Generator modes">
-          <button type="button" class="gen-mode-btn active" data-gen-mode="harmony" role="tab" aria-selected="true">1. Harmony Generator</button>
-          <button type="button" class="gen-mode-btn" data-gen-mode="organic" role="tab" aria-selected="false">2. Organic Generator</button>
-          <button type="button" class="gen-mode-btn" data-gen-mode="scale" role="tab" aria-selected="false">3. Scale Generator</button>
+          <button type="button" class="gen-mode-btn active" data-gen-mode="harmony" role="tab" aria-selected="true">Harmony Generator</button>
+          <button type="button" class="gen-mode-btn" data-gen-mode="organic" role="tab" aria-selected="false">Organic Generator</button>
+          <button type="button" class="gen-mode-btn" data-gen-mode="scale" role="tab" aria-selected="false">Scale Generator</button>
         </div>
         <div class="generator-layout">
           <aside class="control-panel">
             <div class="control-section">
-              <div class="control-heading"><span>01 / BASE COLOR</span><button class="tiny-action" id="randomBase" type="button"><span class="lumi-icon lumi-icon-sm" data-icon="shuffle" aria-hidden="true"></span><span>Random</span></button></div>
+              <div class="control-heading"><span>Base Color</span><button class="tiny-action" id="randomBase" type="button"><span class="lumi-icon lumi-icon-sm" data-icon="shuffle" aria-hidden="true"></span><span>Random</span></button></div>
               <div class="base-control"><input type="color" id="baseColor" value="#3157d5" aria-label="Choose base color"><input type="text" id="baseHex" value="#3157D5" maxlength="9" aria-label="Base HEX value"></div>
               <div class="color-slider-group" aria-label="Base colour HSL adjustments">
                 <div class="color-slider-row">
@@ -217,15 +325,19 @@
             </div>
 
             <div class="control-section gen-mode-panel" id="genModeHarmony">
-              <div class="control-heading"><span>02 / COLOR HARMONY</span></div>
+              <div class="control-heading"><span>Harmony &amp; Formula</span></div>
+              <div id="genGoldenSlot" class="gen-golden-slot" role="region" aria-label="Default experimental golden angle formula"></div>
               <div class="harmony-wheel-stage">
                 <svg id="genHarmonyWheel" viewBox="0 0 240 240" aria-label="Interactive harmony color wheel"></svg>
               </div>
-              <div class="harmony-grid" id="harmonyVisualGrid" role="radiogroup" aria-label="Visual harmony selector"></div>
+              <div class="harmony-grid" id="harmonyVisualGrid" role="radiogroup" aria-label="Color wheel harmony selector"></div>
               <label class="field-label" for="generationMethod" style="margin-top:10px">All harmony &amp; formula modes</label>
               <select id="generationMethod" class="wide-select">
+                <optgroup label="Experimental formula">
+                  <option value="golden" selected>Golden Angle · 137.508°</option>
+                </optgroup>
                 <optgroup label="Color harmonies">
-                  <option value="analogous" selected>Analogous</option>
+                  <option value="analogous">Analogous</option>
                   <option value="complementary">Complementary</option>
                   <option value="split">Split complementary</option>
                   <option value="triadic">Triadic</option>
@@ -235,9 +347,6 @@
                   <option value="shades">Shades</option>
                   <option value="monochromatic">Monochromatic</option>
                   <option value="custom">Custom (Manual)</option>
-                </optgroup>
-                <optgroup label="Experimental formula">
-                  <option value="golden">Golden Angle · 137.508°</option>
                 </optgroup>
               </select>
 
@@ -270,7 +379,7 @@
 
             <!-- Organic Generator Mode (Poline-inspired) -->
             <div class="control-section gen-mode-panel hidden" id="genModeOrganic">
-              <div class="control-heading"><span>02 / ORGANIC ANCHORS</span><button type="button" class="tiny-action" id="organicAddAnchor">+ Anchor</button></div>
+              <div class="control-heading"><span>Organic Anchors</span><button type="button" class="tiny-action" id="organicAddAnchor">+ Anchor</button></div>
               <div class="organic-canvas-wrap" id="organicCanvasWrap">
                 <canvas class="organic-canvas-bg" id="organicCanvasBg" width="320" height="320"></canvas>
                 <div id="organicAnchorsLayer"></div>
@@ -296,7 +405,7 @@
 
             <!-- Scale Generator Mode (hihayk Scale-inspired) -->
             <div class="control-section gen-mode-panel hidden" id="genModeScale">
-              <div class="control-heading"><span>02 / PERCEPTUAL SCALE</span></div>
+              <div class="control-heading"><span>Perceptual Scale</span></div>
               <div class="range-control"><div><label for="scaleStepsRange">Scale steps</label><output id="scaleStepsOut">9</output></div><input type="range" id="scaleStepsRange" min="5" max="15" value="9"></div>
               <div class="range-control"><div><label for="scaleLightestRange">Lightest endpoint</label><output id="scaleLightestOut">96%</output></div><input type="range" id="scaleLightestRange" min="75" max="99" value="96"></div>
               <div class="range-control"><div><label for="scaleDarkestRange">Darkest endpoint</label><output id="scaleDarkestOut">16%</output></div><input type="range" id="scaleDarkestRange" min="5" max="40" value="16"></div>
@@ -318,7 +427,40 @@
             <div class="control-section formula-note"><span class="micro-label">FORMULA / CURRENT METHOD</span><div id="formulaText">Hᵢ = H₀ ± k × 28° (OKLCH)</div><p id="formulaDescription">Neighbouring hues around the base colour with balanced lightness and chroma hierarchy.</p></div>
             <button class="button button-dark full-button cta-primary" id="generateButton"><span class="lumi-icon lumi-icon-sm" data-icon="generate" aria-hidden="true"></span><span>Generate palette</span></button>
           </aside>
-          <section class="palette-workspace"><div class="workspace-toolbar"><span>GENERATED SPECIMEN <b id="specimenId">LC / 001</b></span><div class="toolbar-actions"><button type="button" class="icon-button" id="genUndoBtn" title="Undo" aria-label="Undo" disabled><span class="lumi-icon lumi-icon-sm" data-icon="undo" aria-hidden="true"></span></button><button type="button" class="icon-button" id="genRedoBtn" title="Redo" aria-label="Redo" disabled><span class="lumi-icon lumi-icon-sm" data-icon="redo" aria-hidden="true"></span></button><select id="paletteFormat" class="format-select" aria-label="Color format"><option value="HEX" selected>HEX</option><option value="RGB">RGB</option><option value="HSL">HSL</option><option value="OKLCH">OKLCH</option><option value="OKLAB">OKLAB</option><option value="CMYK">CMYK</option></select><button class="button button-dark" id="shuffleButton"><span class="lumi-icon lumi-icon-sm" data-icon="shuffle" aria-hidden="true"></span><span>Regenerate</span></button><button class="small-button" id="savePaletteButton"><span class="lumi-icon lumi-icon-sm" data-icon="save" aria-hidden="true"></span><span>Save</span></button></div></div><div class="cvd-bar" role="group" aria-label="Color vision simulation"><span class="micro-label">VISION / CVD</span><div class="cvd-pills"><button type="button" class="cvd-pill active" data-cvd="normal">Normal</button><button type="button" class="cvd-pill" data-cvd="protanopia">Protanopia</button><button type="button" class="cvd-pill" data-cvd="deuteranopia">Deuteranopia</button><button type="button" class="cvd-pill" data-cvd="tritanopia">Tritanopia</button><button type="button" class="cvd-pill" data-cvd="achromatopsia">Achromatopsia</button></div></div><div class="palette-swatches" id="paletteSwatches" aria-live="polite"></div><div class="palette-quality-bar" id="paletteQualityBar" aria-live="polite"></div><div class="palette-add-row"><button class="small-button" id="addPaletteColor" type="button"><span class="lumi-icon lumi-icon-sm" data-icon="add-color" aria-hidden="true"></span><span>Add color</span></button><span>Drag swatches to reorder · Lock swatches to preserve on regenerate</span></div><div class="palette-footer"><div class="palette-summary"><span class="micro-label">COLOR SEQUENCE</span><div class="mini-sequence" id="miniSequence"></div></div><div class="export-actions"><button class="small-button" id="copyPaletteButton"><span class="lumi-icon lumi-icon-sm" data-icon="copy" aria-hidden="true"></span><span>Copy HEX</span></button><button class="small-button" id="exportPaletteButton"><span class="lumi-icon lumi-icon-sm" data-icon="download" aria-hidden="true"></span><span>Export</span></button></div></div><div class="code-export-panel"><div class="code-export-head"><div class="code-tabs" role="tablist" aria-label="Code export format"><button type="button" class="code-tab active" data-code-tab="css">CSS</button><button type="button" class="code-tab" data-code-tab="tailwind4">Tailwind v4</button><button type="button" class="code-tab" data-code-tab="tailwind3">Tailwind v3</button><button type="button" class="code-tab" data-code-tab="scss">SCSS</button><button type="button" class="code-tab" data-code-tab="json">JSON</button><button type="button" class="code-tab" data-code-tab="tokens">Tokens</button></div><button type="button" class="small-button" id="copyCodeExport"><span class="lumi-icon lumi-icon-sm" data-icon="copy" aria-hidden="true"></span><span>Copy code</span></button></div><pre class="code-export-box"><code id="paletteCodePreview"></code></pre></div><div class="workspace-hint">TIP / LOCK COLORS YOU WANT TO KEEP, THEN REGENERATE THE REST.</div></section>
+          <section class="palette-workspace">
+            <div class="workspace-toolbar">
+              <div class="toolbar-meta">
+                <span class="toolbar-specimen">SPECIMEN <b id="specimenId">LC / 001</b></span>
+                <span class="toolbar-method-badge" id="genMethodBadge">Golden Angle · 137.508°</span>
+              </div>
+              <div class="toolbar-actions">
+                <div class="toolbar-group" role="group" aria-label="History and format">
+                  <button type="button" class="icon-button" id="genUndoBtn" title="Undo" aria-label="Undo" disabled><span class="lumi-icon lumi-icon-sm" data-icon="undo" aria-hidden="true"></span></button>
+                  <button type="button" class="icon-button" id="genRedoBtn" title="Redo" aria-label="Redo" disabled><span class="lumi-icon lumi-icon-sm" data-icon="redo" aria-hidden="true"></span></button>
+                  <select id="paletteFormat" class="format-select" aria-label="Color format"><option value="HEX" selected>HEX</option><option value="RGB">RGB</option><option value="HSL">HSL</option><option value="OKLCH">OKLCH</option><option value="OKLAB">OKLAB</option><option value="CMYK">CMYK</option></select>
+                </div>
+                <div class="toolbar-group toolbar-cta-group">
+                  <a class="small-button" href="#library">Browse Library ↗</a>
+                  <button class="small-button" id="savePaletteButton" type="button"><span class="lumi-icon lumi-icon-sm" data-icon="save" aria-hidden="true"></span><span>Save</span></button>
+                  <button class="button button-dark" id="shuffleButton" type="button"><span class="lumi-icon lumi-icon-sm" data-icon="shuffle" aria-hidden="true"></span><span>Regenerate</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="cvd-bar" role="group" aria-label="Color vision simulation"><span class="micro-label">VISION / CVD</span><div class="cvd-pills"><button type="button" class="cvd-pill active" data-cvd="normal">Normal</button><button type="button" class="cvd-pill" data-cvd="protanopia">Protanopia</button><button type="button" class="cvd-pill" data-cvd="deuteranopia">Deuteranopia</button><button type="button" class="cvd-pill" data-cvd="tritanopia">Tritanopia</button><button type="button" class="cvd-pill" data-cvd="achromatopsia">Achromatopsia</button></div></div>
+            <div class="palette-swatches" id="paletteSwatches" aria-live="polite"></div>
+            <div class="palette-quality-bar" id="paletteQualityBar" aria-live="polite"></div>
+            <div class="palette-add-row">
+              <div class="palette-add-controls">
+                <button class="small-button" id="addPaletteColor" type="button"><span class="lumi-icon lumi-icon-sm" data-icon="add-color" aria-hidden="true"></span><span>Add color</span></button>
+                <span>Drag swatches to reorder · Lock swatches to preserve on regenerate</span>
+              </div>
+              <div id="genPaletteInputHost" class="palette-multi-host"></div>
+              <div id="genCabinetImportHost" class="gen-cabinet-picker hidden" aria-live="polite"></div>
+            </div>
+            <div class="palette-footer"><div class="palette-summary"><span class="micro-label">COLOR SEQUENCE</span><div class="mini-sequence" id="miniSequence"></div></div><div class="export-actions"><button class="small-button" id="copyPaletteButton" type="button"><span class="lumi-icon lumi-icon-sm" data-icon="copy" aria-hidden="true"></span><span>Copy HEX</span></button><button class="small-button" id="exportPaletteButton" type="button"><span class="lumi-icon lumi-icon-sm" data-icon="download" aria-hidden="true"></span><span>Export</span></button></div></div>
+            <div class="code-export-panel"><div class="code-export-head"><div class="code-tabs" role="tablist" aria-label="Code export format"><button type="button" class="code-tab active" data-code-tab="css">CSS</button><button type="button" class="code-tab" data-code-tab="tailwind4">Tailwind v4</button><button type="button" class="code-tab" data-code-tab="tailwind3">Tailwind v3</button><button type="button" class="code-tab" data-code-tab="scss">SCSS</button><button type="button" class="code-tab" data-code-tab="json">JSON</button><button type="button" class="code-tab" data-code-tab="tokens">Tokens</button></div><button type="button" class="small-button" id="copyCodeExport"><span class="lumi-icon lumi-icon-sm" data-icon="copy" aria-hidden="true"></span><span>Copy code</span></button></div><pre class="code-export-box"><code id="paletteCodePreview"></code></pre></div>
+            <div class="workspace-hint">TIP / LOCK COLORS YOU WANT TO KEEP, THEN REGENERATE THE REST.</div>
+          </section>
         </div>
       </section>
 
@@ -326,14 +468,14 @@
       <section class="page tool-page" id="page-picker" data-route="picker">
         <div class="tool-topline"><a href="#tools">← All color tools</a><span>COLOR STUDIO / 02</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
         <div class="tool-title-row"><div><p class="eyebrow">SELECT / REFINE</p><h1>Color <em>picker.</em></h1><p>Choose a color visually or enter its exact value. Every color model stays in sync.</p></div><div class="tool-stamp">PICK<br>AND<br><b>REFINE</b></div></div>
-        <div class="picker-layout"><div class="picker-main"><div class="picker-sv-wrap"><canvas id="pickerCanvas" width="720" height="440" aria-label="Saturation and lightness color selection area"></canvas><div class="picker-crosshair" id="pickerCrosshair"></div></div><div class="hue-control"><label for="pickerHue">HUE</label><input type="range" id="pickerHue" min="0" max="359" value="225"><output id="pickerHueOutput">225°</output></div><div class="picker-numbers"><label>HEX<input id="pickerHex" value="#3157D5"></label><label>RGB<input id="pickerRgb" value="49, 87, 213"></label><label>HSL<input id="pickerHsl" value="229, 66%, 51%"></label></div><div class="picker-actions"><button class="button button-dark cta-primary" id="pickerCopy">Copy HEX</button><button class="button button-outline" id="pickerEyedropper" type="button">Eyedropper</button><button class="button button-outline" id="pickerImageBtn" type="button">Import image</button><input id="pickerImageUpload" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="button button-outline" id="pickerSave">Save specimen</button><button class="button button-outline" id="pickerExport">Export color</button></div><div class="picker-image-box hidden" id="pickerImageBox"><div class="picker-image-head"><span class="micro-label">IMAGE SAMPLER · CLICK ANY PIXEL</span><button type="button" class="small-button" id="closePickerImage">Close ×</button></div><canvas id="pickerImageCanvas"></canvas></div><div class="format-copy-row" id="pickerFormats"></div><div id="pickerSuggestions" class="picker-suggestions"></div><div id="pickerCodePanel" class="tool-code-slot"></div></div><aside class="picker-preview"><span class="micro-label">CURRENT SPECIMEN</span><div class="picker-large-swatch" id="pickerLargeSwatch"></div><h2 id="pickerColorName">Electric Blue</h2><p id="pickerColorValue">#3157D5</p><div class="fancy-card-section"><div class="fancy-card-head"><span class="micro-label">FANCY COLOR CARD</span><div class="fancy-card-controls"><select id="fancyCardLayout" class="format-select" aria-label="Card layout"><option value="specimen" selected>Specimen</option><option value="poster">Poster (Vertical)</option><option value="polaroid">Polaroid</option><option value="vertical">Minimal Vertical</option></select><button type="button" class="small-button" id="downloadFancyCard">Download PNG ↓</button></div></div><div id="fancyCardPreview" class="fancy-card-preview"></div></div><div class="psychology-card" id="pickerPsychology"></div><div class="picker-history-title">RECENT COLORS</div><div class="recent-colors" id="recentColors"></div><div class="picker-note">Use the large field to adjust saturation and lightness. The hue slider changes the color family.</div></aside></div>
+        <div class="picker-layout"><div class="picker-main"><div class="picker-sv-wrap"><canvas id="pickerCanvas" width="720" height="440" aria-label="Saturation and lightness color selection area"></canvas><div class="picker-crosshair" id="pickerCrosshair"></div></div><div class="hue-control"><label for="pickerHue">HUE</label><input type="range" id="pickerHue" min="0" max="359" value="225"><output id="pickerHueOutput">225°</output></div><div class="picker-numbers"><label>HEX<input id="pickerHex" value="#3157D5"></label><label>RGB<input id="pickerRgb" value="49, 87, 213"></label><label>HSL<input id="pickerHsl" value="229, 66%, 51%"></label></div><div class="picker-actions"><button class="button button-dark cta-primary" id="pickerCopy">Copy HEX</button><button class="button button-outline" id="pickerEyedropper" type="button">Eyedropper</button><button class="button button-outline" id="pickerImageBtn" type="button">Import image</button><input id="pickerImageUpload" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden><button class="button button-outline" id="pickerSave">Save specimen</button><button class="button button-outline" id="pickerExport">Export color</button></div><div class="picker-image-box hidden" id="pickerImageBox"><div class="picker-image-head"><span class="micro-label">IMAGE SAMPLER · CLICK ANY PIXEL</span><button type="button" class="small-button" id="closePickerImage">Close ×</button></div><canvas id="pickerImageCanvas"></canvas></div><div class="format-copy-row" id="pickerFormats"></div><div id="pickerSuggestions" class="picker-suggestions"></div><div id="pickerCodePanel" class="tool-code-slot"></div></div><aside class="picker-preview"><span class="micro-label">CURRENT SPECIMEN</span><div class="picker-large-swatch" id="pickerLargeSwatch"></div><h2 id="pickerColorName">Electric Blue</h2><p id="pickerColorValue">#3157D5</p><div class="fancy-card-section"><div class="fancy-card-head"><span class="micro-label">FANCY COLOR CARD</span><div class="fancy-card-controls"><select id="fancyCardLayout" class="format-select" aria-label="Card layout"><option value="specimen" selected>Specimen</option><option value="poster">Poster (Vertical)</option><option value="polaroid">Polaroid</option><option value="vertical">Minimal Vertical</option></select><button type="button" class="small-button" id="downloadFancyCard">Download PNG ↓</button></div></div><div id="fancyCardPreview" class="fancy-card-preview"></div></div><div class="psychology-card" id="pickerPsychology"></div><div class="picker-history-title">RECENT COLORS</div><div class="recent-colors" id="recentColors"></div><div class="picker-note">Use the large field to adjust saturation and lightness. The hue slider changes the color family.</div></aside></div>
       </section>
 
       <!-- EXTRACTOR -->
       <section class="page tool-page" id="page-extractor" data-route="extractor">
         <div class="tool-topline"><a href="#tools">← All color tools</a><span>COLOR STUDIO / 03</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
         <div class="tool-title-row"><div><p class="eyebrow">EXTRACT / COLLECT</p><h1>Image <em>extractor.</em></h1><p>Bring an image reference. Find its color language and build a palette from it.</p></div><div class="tool-stamp">IMAGE<br>TO<br><b>COLOR</b></div></div>
-        <div class="extractor-layout"><div class="extractor-input"><label class="upload-zone" id="uploadZone" for="imageUpload"><input type="file" id="imageUpload" accept="image/png,image/jpeg,image/webp"><span class="button button-dark cta-primary">Choose an image ↑</span><b>or drop an image here</b><span>PNG, JPG, WEBP</span></label><div class="image-preview-wrap hidden" id="imagePreviewWrap"><img id="sourceImage" alt="Uploaded image preview"><button class="small-button remove-image" id="removeImage">Remove image ×</button></div><div class="extract-settings"><label>NUMBER OF COLORS<select id="extractCount"><option>3</option><option selected>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select></label><label>COLOR MOOD<select id="extractMood"><option value="colorful">Colorful</option><option value="bright">Bright</option><option value="muted">Muted</option><option value="deep">Deep</option><option value="dark">Dark</option><option value="none">None · natural extraction</option></select></label></div><button class="button button-dark full-button cta-primary" id="extractButton" disabled>Extract palette <span>↗</span></button></div><div class="extractor-results"><div class="results-heading"><span class="micro-label">EXTRACTED SPECIMEN</span><div class="results-meta"><span id="extractStatus">WAITING FOR IMAGE</span><select id="extractFormat" class="format-select" aria-label="Extracted color format"><option value="HEX" selected>HEX</option><option value="RGB">RGB</option><option value="HSL">HSL</option><option value="OKLCH">OKLCH</option><option value="OKLAB">OKLAB</option><option value="CMYK">CMYK</option></select></div></div><div class="extracted-swatches" id="extractedSwatches"><div class="empty-extract">Your extracted colors will appear here.</div></div><div class="extracted-proportions hidden" id="extractedProportions" aria-label="Color proportions in image"></div><div class="extract-result-actions"><button class="small-button" id="saveExtracted" disabled>＋ Save palette</button><button class="small-button" id="copyExtracted" disabled>Copy HEX</button><button class="small-button" id="exportExtracted" disabled>Export</button></div><div id="extractorCodePanel" class="tool-code-slot"></div><p class="technical-note">METHOD NOTE / Color groups are estimated from image pixels using clustering. Mood settings filter and rank the extracted colors.</p></div></div>
+        <div class="extractor-layout"><div class="extractor-input"><label class="upload-zone" id="uploadZone" for="imageUpload"><input type="file" id="imageUpload" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,image/png,image/jpeg,image/webp,image/gif,image/svg+xml"><span class="button button-dark cta-primary">Choose an image ↑</span><b>or drag &amp; drop an image here</b><span>PNG, JPG, WebP, GIF or safe SVG</span></label><div class="lumi-drop-error hidden" id="extractError" role="alert"></div><div class="image-preview-wrap hidden" id="imagePreviewWrap"><img id="sourceImage" alt="Uploaded image preview"><button class="small-button remove-image" id="removeImage" type="button">Remove image ×</button></div><div class="extract-settings"><label>NUMBER OF COLORS<select id="extractCount"><option>3</option><option selected>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select></label><label>COLOR MOOD<select id="extractMood"><option value="colorful">Colorful</option><option value="bright">Bright</option><option value="muted">Muted</option><option value="deep">Deep</option><option value="dark">Dark</option><option value="none">None · natural extraction</option></select></label></div><button class="button button-dark full-button cta-primary" id="extractButton" disabled>Extract palette <span>↗</span></button></div><div class="extractor-results"><div class="results-heading"><span class="micro-label">EXTRACTED SPECIMEN</span><div class="results-meta"><span id="extractStatus">WAITING FOR IMAGE</span><select id="extractFormat" class="format-select" aria-label="Extracted color format"><option value="HEX" selected>HEX</option><option value="RGB">RGB</option><option value="HSL">HSL</option><option value="OKLCH">OKLCH</option><option value="OKLAB">OKLAB</option><option value="CMYK">CMYK</option></select></div></div><div class="extracted-swatches" id="extractedSwatches"><div class="empty-extract">Your extracted colors will appear here.</div></div><div class="extracted-proportions hidden" id="extractedProportions" aria-label="Color proportions in image"></div><div class="extract-result-actions"><button class="small-button" id="saveExtracted" disabled>＋ Save palette</button><button class="small-button" id="copyExtracted" disabled>Copy HEX</button><button class="small-button" id="exportExtracted" disabled>Export</button></div><div id="extractorCodePanel" class="tool-code-slot"></div><p class="technical-note">METHOD NOTE / Color groups are estimated from image pixels using clustering. Mood settings filter and rank the extracted colors.</p></div></div>
       </section>
 
       <!-- WHEEL -->
@@ -347,7 +489,51 @@
       <section class="page tool-page" id="page-contrast" data-route="contrast">
         <div class="tool-topline"><a href="#tools">← All color tools</a><span>COLOR STUDIO / 05</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
         <div class="tool-title-row"><div><p class="eyebrow">TEST / ACCESSIBILITY</p><h1>Contrast <em>checker.</em></h1><p>Check whether foreground and background colors provide readable contrast.</p></div><div class="tool-stamp">READ<br>WITH<br><b>CARE</b></div></div>
-        <div class="contrast-layout"><div class="contrast-controls"><label>TEXT / FOREGROUND<input type="color" id="foregroundColor" value="#171717"></label><label>BACKGROUND<input type="color" id="backgroundColor" value="#F2C400"></label><label>VISION SIMULATION<select id="contrastCvd"><option value="normal">Normal vision</option><option value="protanopia">Protanopia (red-weak)</option><option value="deuteranopia">Deuteranopia (green-weak)</option><option value="tritanopia">Tritanopia (blue-weak)</option><option value="achromatopsia">Achromatopsia (mono)</option></select></label><button class="button button-dark cta-primary" id="swapContrast">Swap colors ↕</button><div class="contrast-fix-row"><button class="small-button" id="fixAaButton" type="button">Fix for AA (4.5:1)</button><button class="small-button" id="fixAaaButton" type="button">Fix for AAA (7:1)</button></div><div class="contrast-values"><span>FOREGROUND <b id="foregroundHex">#171717</b></span><span>BACKGROUND <b id="backgroundHex">#F2C400</b></span></div><div class="format-copy-row" id="contrastFormats"></div><button class="button button-outline" id="exportContrast">Export color pair</button></div><div class="contrast-preview" id="contrastPreview"><span class="micro-label">LIVE PREVIEW / SAMPLE TEXT</span><div class="preview-large">Aa</div><h2>Color with clarity.</h2><p>Readable combinations help more people experience your design.</p><span class="preview-small">SMALL TEXT SAMPLE · 14PX</span></div><div class="contrast-results"><div class="ratio-block"><span class="micro-label">CONTRAST RATIO</span><strong id="contrastRatio">—</strong></div><div class="wcag-grid"><div class="wcag-result" id="aaNormal"><b>AA</b><span>Normal text</span><strong>—</strong></div><div class="wcag-result" id="aaLarge"><b>AA</b><span>Large text</span><strong>—</strong></div><div class="wcag-result" id="aaaNormal"><b>AAA</b><span>Normal text</span><strong>—</strong></div><div class="wcag-result" id="aaaLarge"><b>AAA</b><span>Large text</span><strong>—</strong></div></div><p class="technical-note">WCAG 2.x contrast calculations. AA requires 4.5:1 for normal text and 3:1 for large text. AAA requires 7:1 and 4.5:1 respectively.</p><div id="contrastCodePanel" class="tool-code-slot"></div></div></div>
+        <div class="contrast-layout">
+          <div class="contrast-controls">
+            <div class="contrast-input-group">
+              <label for="foregroundHexInput">TEXT / FOREGROUND</label>
+              <div class="base-control contrast-color-row">
+                <input type="color" id="foregroundColor" value="#171717" aria-label="Foreground color picker">
+                <input type="text" id="foregroundHexInput" value="#171717" maxlength="9" spellcheck="false" autocomplete="off" aria-label="Foreground HEX value">
+              </div>
+            </div>
+            <div class="contrast-input-group">
+              <label for="backgroundHexInput">BACKGROUND</label>
+              <div class="base-control contrast-color-row">
+                <input type="color" id="backgroundColor" value="#F2C400" aria-label="Background color picker">
+                <input type="text" id="backgroundHexInput" value="#F2C400" maxlength="9" spellcheck="false" autocomplete="off" aria-label="Background HEX value">
+              </div>
+            </div>
+            <label class="contrast-select-field">VISION SIMULATION<select id="contrastCvd"><option value="normal">Normal vision</option><option value="protanopia">Protanopia (red-weak)</option><option value="deuteranopia">Deuteranopia (green-weak)</option><option value="tritanopia">Tritanopia (blue-weak)</option><option value="achromatopsia">Achromatopsia (mono)</option></select></label>
+            <button class="button button-dark cta-primary" id="swapContrast" type="button">Swap colors ↕</button>
+            <div class="contrast-fix-row"><button class="small-button" id="fixAaButton" type="button">Fix for AA (4.5:1)</button><button class="small-button" id="fixAaaButton" type="button">Fix for AAA (7:1)</button></div>
+            <div class="contrast-values"><span>FOREGROUND <b id="foregroundHex">#171717</b></span><span>BACKGROUND <b id="backgroundHex">#F2C400</b></span></div>
+            <div class="format-copy-row" id="contrastFormats"></div>
+            <button class="button button-outline" id="exportContrast" type="button">Export color pair</button>
+          </div>
+          <div class="contrast-preview-wrap">
+            <div class="contrast-preview" id="contrastPreview">
+              <span class="micro-label">LIVE PREVIEW / SAMPLE TEXT</span>
+              <div class="preview-large">Aa</div>
+              <h2>Color with clarity.</h2>
+              <p>Readable combinations help more people experience your design cleanly across bright and dim screens.</p>
+              <span class="preview-small">SMALL TEXT SAMPLE · 14PX REGULAR</span>
+            </div>
+          </div>
+          <div class="contrast-results">
+            <div class="ratio-block"><span class="micro-label">CONTRAST RATIO</span><strong id="contrastRatio">—</strong></div>
+            <div class="contrast-formula-breakdown" id="contrastFormulaBreakdown" aria-live="polite"></div>
+            <div class="wcag-grid">
+              <div class="wcag-result" id="aaNormal"><b>AA · ≥ 4.5:1</b><span>Normal text (14–16px)</span><strong>—</strong></div>
+              <div class="wcag-result" id="aaLarge"><b>AA · ≥ 3.0:1</b><span>Large text (18pt+ / bold)</span><strong>—</strong></div>
+              <div class="wcag-result" id="aaaNormal"><b>AAA · ≥ 7.0:1</b><span>Normal text (14–16px)</span><strong>—</strong></div>
+              <div class="wcag-result" id="aaaLarge"><b>AAA · ≥ 4.5:1</b><span>Large text (18pt+ / bold)</span><strong>—</strong></div>
+            </div>
+            <p class="technical-note" id="contrastFormulaNote">WCAG 2.x relative luminance contrast: (L₁ + 0.05) / (L₂ + 0.05). AA requires 4.5:1 for normal text and 3.0:1 for large text; AAA requires 7.0:1 and 4.5:1.</p>
+            <div id="contrastCodePanel" class="tool-code-slot"></div>
+          </div>
+        </div>
       </section>
 
       <!-- CONVERTER -->
@@ -377,7 +563,7 @@
 
           <section class="science-panel">
             <div class="science-panel-head">
-              <div><span class="micro-label">02 / COLOR VISION DEFICIENCY</span><h2>Perceptual CVD simulator</h2></div>
+              <div><span class="micro-label">02 / COLOR VISION DEFICIENCY</span><h2>Perceptual CVD simulator <button type="button" class="term-info-btn" data-term="cvd" aria-label="What is CVD?">i</button></h2></div>
               <span class="micro-label">TESTING ACTIVE PALETTE · OKLab ΔE</span>
             </div>
             <div id="scienceCvdGrid" class="cvd-grid"></div>
@@ -385,7 +571,7 @@
 
           <section class="science-panel">
             <div class="science-panel-head">
-              <div><span class="micro-label">03 / PERCEPTUAL COLOR SCIENCE</span><h2>OKLCH vs sRGB mixing</h2></div>
+              <div><span class="micro-label">03 / PERCEPTUAL COLOR SCIENCE</span><h2>OKLCH vs sRGB mixing <button type="button" class="term-info-btn" data-term="oklch" aria-label="What is OKLCH?">i</button></h2></div>
               <div class="science-mix-controls">
                 <label>START <input type="color" id="mixColorA" value="#3157d5"></label>
                 <label>END <input type="color" id="mixColorB" value="#f2c400"></label>
@@ -398,17 +584,30 @@
               <div><span class="micro-label">sRGB LINEAR INTERPOLATION (OFTEN MUDDY IN MID-TONES)</span><div class="mix-row" id="mixSrgbRow"></div></div>
             </div>
           </section>
+
+          <section class="science-panel" id="deltaECalculator">
+            <div class="science-panel-head">
+              <div><span class="micro-label">04 / PERCEPTUAL DIFFERENCE</span><h2>Delta-E (ΔE) calculator <button type="button" class="term-info-btn" data-term="delta-e" aria-label="What is Delta-E?">i</button></h2></div>
+              <div class="science-color-controls">
+                <label class="delta-pick-label">REF <input type="color" id="deltaColorA" value="#3157d5"><input type="text" id="deltaHexA" value="#3157D5" maxlength="9" aria-label="Reference HEX"></label>
+                <label class="delta-pick-label">SAMPLE <input type="color" id="deltaColorB" value="#25C7C9"><input type="text" id="deltaHexB" value="#25C7C9" maxlength="9" aria-label="Sample HEX"></label>
+                <button class="small-button" id="deltaSwapBtn" type="button">Swap ⇄</button>
+                <button class="small-button" id="deltaRandomBtn" type="button">Random</button>
+              </div>
+            </div>
+            <div id="deltaEResults" class="delta-results-wrap"></div>
+          </section>
         </div>
       </section>
 
-      <!-- COLOR BLENDER -->
+      <!-- COLOUR MIXER (MIX + BLEND) -->
       <section class="page tool-page" id="page-blender" data-route="blender" data-mobile-tab="blend">
         <div class="tool-topline"><a href="#tools">← All color tools</a><span>COLOR STUDIO / 08</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
         <div class="tool-title-row">
           <div>
-            <p class="eyebrow">BLEND / INTERPOLATE</p>
-            <h1>Color <em>blender.</em></h1>
-            <p>Blend two colors into a smooth palette and copy every shade in between.</p>
+            <p class="eyebrow">MIX SEQUENCE · 16 W3C BLEND MODES</p>
+            <h1>Colour <em>mixer.</em></h1>
+            <p>Generate ordered intermediate colour sequences (Mix) or blend two colours using 16 mathematical layer blend modes with opacity (Blend).</p>
           </div>
           <div class="blender-header-actions">
             <a class="button button-outline" href="#library">Browse Palette Library</a>
@@ -417,115 +616,193 @@
           </div>
         </div>
 
-        <div class="blender-mobile-tabs" role="tablist" aria-label="Color Blender views">
-          <button type="button" class="blender-tab-btn active" data-blender-tab="blend">Blend</button>
-          <button type="button" class="blender-tab-btn" data-blender-tab="settings">Settings</button>
+        <div class="mixer-primary-tabs" id="mixerModeTabs" role="tablist" aria-label="Colour Mixer primary modes">
+          <button type="button" class="mixer-primary-tab active" data-mixer-mode="mix" role="tab" aria-selected="true">
+            <strong>Mix</strong>
+            <span>Colour A → Intermediate Steps → Colour B</span>
+          </button>
+          <button type="button" class="mixer-primary-tab" data-mixer-mode="blend" role="tab" aria-selected="false">
+            <strong>Blend</strong>
+            <span>Base + Blend across 16 Digital Blend Modes</span>
+          </button>
         </div>
 
-        <div class="blender-grid" id="blenderGrid">
-          <div class="blender-workspace">
-            <div class="blend-endpoint-bar">
-              <div class="blend-endpoints">
-                <div class="blend-endpoint">
-                  <label for="blendStartHex">START</label>
-                  <input type="color" id="blendStartColor" value="#C0844A" aria-label="Starting color picker">
-                  <input type="text" id="blendStartHex" value="#C0844A" maxlength="9" aria-label="Starting HEX color">
-                </div>
-                <button type="button" class="small-button" id="blendSwap" title="Swap starting and ending colors" aria-label="Swap colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></button>
-                <div class="blend-endpoint">
-                  <label for="blendEndHex">END</label>
-                  <input type="color" id="blendEndColor" value="#2DA6A2" aria-label="Ending color picker">
-                  <input type="text" id="blendEndHex" value="#2DA6A2" maxlength="9" aria-label="Ending HEX color">
-                </div>
-              </div>
-              <div class="blend-endpoint-tools">
-                <button type="button" class="small-button" id="blendRandom" title="Randomize endpoints"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/></svg>Random</button>
-                <button type="button" class="small-button" id="blendReset" title="Reset blender"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
-                <button type="button" class="small-button" id="blendTogglePanel" aria-expanded="true">Hide settings</button>
-              </div>
-            </div>
-
-            <div class="blend-strip-wrap">
-              <div class="blend-swatches" id="blendSwatches" aria-live="polite"></div>
-              <div class="blend-sampling-bar" id="blendSamplingBar" aria-label="Interpolation sampling positions"></div>
-            </div>
-
-            <div class="blend-inspector" id="blendSelectedInspector"></div>
-
-            <div class="blend-copy-bar">
-              <span>Click a color to select · Drag to reorder · Dots show easing sample positions</span>
-              <div class="blend-copy-controls">
-                <select id="blendFormat" class="format-select" aria-label="Blender copy format">
-                  <option value="HEX" selected>HEX</option>
-                  <option value="RGB">RGB</option>
-                  <option value="HSL">HSL</option>
-                  <option value="OKLCH">OKLCH</option>
-                </select>
-                <button type="button" class="small-button" id="blendCopyAll">Copy all (HEX)</button>
-                <button type="button" class="small-button" id="blendSaveBtn">＋ Save to Cabinet</button>
-              </div>
-            </div>
+        <div id="mixerModeMix">
+          <div class="blender-mobile-tabs" role="tablist" aria-label="Colour Mixer views">
+            <button type="button" class="blender-tab-btn active" data-blender-tab="blend">Mix Strip</button>
+            <button type="button" class="blender-tab-btn" data-blender-tab="settings">Settings</button>
           </div>
 
-          <aside class="blender-settings" id="blendSettingsPanel" aria-label="Advanced blending settings">
-            <div class="blend-setting-group">
-              <div class="blend-setting-head">
-                <label for="blendSteps">STEPS (3 – 20)</label>
-                <output id="blendStepsOut">5</output>
+          <div class="blender-grid" id="blenderGrid">
+            <div class="blender-workspace">
+              <div class="blend-endpoint-bar">
+                <div class="blend-endpoints">
+                  <div class="blend-endpoint">
+                    <label for="blendStartHex">COLOUR 1</label>
+                    <input type="color" id="blendStartColor" value="#C0844A" aria-label="First color picker">
+                    <input type="text" id="blendStartHex" value="#C0844A" maxlength="9" aria-label="First HEX color">
+                  </div>
+                  <button type="button" class="small-button" id="blendSwap" title="Swap first and second colors" aria-label="Swap colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></button>
+                  <div class="blend-endpoint">
+                    <label for="blendEndHex">COLOUR 2</label>
+                    <input type="color" id="blendEndColor" value="#2DA6A2" aria-label="Second color picker">
+                    <input type="text" id="blendEndHex" value="#2DA6A2" maxlength="9" aria-label="Second HEX color">
+                  </div>
+                </div>
+                <div class="blend-endpoint-tools">
+                  <button type="button" class="small-button" id="blendRandom" title="Randomize endpoints"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/></svg>Random</button>
+                  <button type="button" class="small-button" id="blendReset" title="Reset mixer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+                  <button type="button" class="small-button" id="blendTogglePanel" aria-expanded="true">Hide settings</button>
+                </div>
               </div>
-              <input type="range" id="blendSteps" min="3" max="20" value="5">
+
+              <div class="blend-strip-wrap">
+                <div class="blend-swatches" id="blendSwatches" aria-live="polite"></div>
+                <div class="blend-sampling-bar" id="blendSamplingBar" aria-label="Interpolation sampling positions"></div>
+              </div>
+
+              <div class="blend-inspector" id="blendSelectedInspector"></div>
+
+              <div class="blend-copy-bar">
+                <span>Click a color to select · Drag to reorder · Digital color-space interpolation (<a href="#pigment-mixer" style="text-decoration:underline;">need physical paint mixing? →</a>)</span>
+                <div class="blend-copy-controls">
+                  <select id="blendFormat" class="format-select" aria-label="Mixer copy format">
+                    <option value="HEX" selected>HEX</option>
+                    <option value="RGB">RGB</option>
+                    <option value="HSL">HSL</option>
+                    <option value="OKLCH">OKLCH</option>
+                  </select>
+                  <button type="button" class="small-button" id="blendCopyAll">Copy all (HEX)</button>
+                  <button type="button" class="small-button" id="blendSaveBtn">＋ Save to Cabinet</button>
+                </div>
+              </div>
             </div>
 
-            <div class="blend-setting-group">
-              <div class="blend-setting-head"><span>BLEND IN</span><span>COLOR SPACE</span></div>
-              <div class="blend-space-list" id="blendSpaceList"></div>
+            <aside class="blender-settings" id="blendSettingsPanel" aria-label="Advanced mixing settings">
+              <div class="blend-setting-group">
+                <div class="blend-setting-head">
+                  <label for="blendSteps">TOTAL COLOURS (3 – 20 STEPS)</label>
+                  <output id="blendStepsOut">5</output>
+                </div>
+                <input type="range" id="blendSteps" min="3" max="20" value="5">
+              </div>
+
+              <div class="blend-setting-group">
+                <div class="blend-setting-head"><span>INTERPOLATE IN</span><span>COLOR SPACE</span></div>
+                <div class="blend-space-list" id="blendSpaceList"></div>
+              </div>
+
+              <div class="blend-setting-group">
+                <div class="blend-setting-head"><span>EASING</span><span>SAMPLING CURVE</span></div>
+                <div class="blend-easing-list" id="blendEasingList"></div>
+              </div>
+
+              <button type="button" class="button button-outline full-button" id="blendRegenerate">Recalculate unlocked stops</button>
+            </aside>
+          </div>
+
+          <section class="blender-export-section" aria-label="Mixer export and sharing">
+            <div class="blender-export-head">
+              <div>
+                <span class="micro-label">EXPORT &amp; HANDOFF</span>
+                <h2 style="margin:4px 0 0;font-size:22px;letter-spacing:-.04em">Export mixed sequence</h2>
+              </div>
+              <div class="blend-export-actions">
+                <div class="blend-layout-toggle" role="group" aria-label="Image export layout">
+                  <button type="button" class="active" data-blend-layout="labelled">Labelled sheet</button>
+                  <button type="button" data-blend-layout="strip">Simple strip</button>
+                </div>
+                <button type="button" class="small-button" data-blend-img="png">PNG ↓</button>
+                <button type="button" class="small-button" data-blend-img="jpg">JPG ↓</button>
+                <button type="button" class="small-button" data-blend-img="webp">WebP ↓</button>
+                <button type="button" class="small-button" data-blend-img="svg">SVG ↓</button>
+                <button type="button" class="small-button" id="blendCopyJson">{ } Copy JSON</button>
+                <button type="button" class="small-button" id="blendExportModalBtn">Preview &amp; Export ↗</button>
+                <button type="button" class="small-button" id="blendShareBottom">Share link ↗</button>
+              </div>
             </div>
 
-            <div class="blend-setting-group">
-              <div class="blend-setting-head"><span>EASING</span><span>SAMPLING CURVE</span></div>
-              <div class="blend-easing-list" id="blendEasingList"></div>
+            <div class="code-export-panel" style="margin-top:0">
+              <div class="code-export-head">
+                <div class="code-tabs" role="tablist" aria-label="Mixer code format">
+                  <button type="button" class="code-tab active" data-blend-code-tab="css">CSS</button>
+                  <button type="button" class="code-tab" data-blend-code-tab="tailwind4">Tailwind v4</button>
+                  <button type="button" class="code-tab" data-blend-code-tab="tailwind3">Tailwind v3</button>
+                  <button type="button" class="code-tab" data-blend-code-tab="scss">SCSS</button>
+                  <button type="button" class="code-tab" data-blend-code-tab="json">JSON</button>
+                  <button type="button" class="code-tab" data-blend-code-tab="html">HTML</button>
+                </div>
+                <button type="button" class="small-button" id="blendCopyCode">Copy code</button>
+              </div>
+              <pre class="code-export-box"><code id="blendCodePreview"></code></pre>
             </div>
-
-            <button type="button" class="button button-outline full-button" id="blendRegenerate">Recalculate unlocked stops</button>
-          </aside>
+          </section>
         </div>
 
-        <section class="blender-export-section" aria-label="Blender export and sharing">
-          <div class="blender-export-head">
-            <div>
-              <span class="micro-label">EXPORT &amp; HANDOFF</span>
-              <h2 style="margin:4px 0 0;font-size:22px;letter-spacing:-.04em">Export blended palette</h2>
-            </div>
-            <div class="blend-export-actions">
-              <div class="blend-layout-toggle" role="group" aria-label="Image export layout">
-                <button type="button" class="active" data-blend-layout="labelled">Labelled sheet</button>
-                <button type="button" data-blend-layout="strip">Simple strip</button>
+        <div id="mixerModeBlend" class="hidden">
+          <div class="blend-op-grid">
+            <div class="blend-op-main">
+              <div class="blend-endpoint-bar">
+                <div class="blend-endpoints">
+                  <div class="blend-endpoint">
+                    <label for="blendOpBaseHex">BASE LAYER</label>
+                    <input type="color" id="blendOpBaseColor" value="#C0844A" aria-label="Base color picker">
+                    <input type="text" id="blendOpBaseHex" value="#C0844A" maxlength="9" aria-label="Base HEX color">
+                  </div>
+                  <button type="button" class="small-button" id="blendOpSwap" title="Swap Base and Blend layers" aria-label="Swap Base and Blend colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></button>
+                  <div class="blend-endpoint">
+                    <label for="blendOpTopHex">BLEND LAYER</label>
+                    <input type="color" id="blendOpTopColor" value="#2DA6A2" aria-label="Blend color picker">
+                    <input type="text" id="blendOpTopHex" value="#2DA6A2" maxlength="9" aria-label="Blend HEX color">
+                  </div>
+                </div>
+                <div class="blend-endpoint-tools">
+                  <button type="button" class="small-button" id="blendOpRandom">Random</button>
+                  <button type="button" class="small-button" id="blendOpReset">Reset</button>
+                </div>
               </div>
-              <button type="button" class="small-button" data-blend-img="png">PNG ↓</button>
-              <button type="button" class="small-button" data-blend-img="jpg">JPG ↓</button>
-              <button type="button" class="small-button" data-blend-img="webp">WebP ↓</button>
-              <button type="button" class="small-button" data-blend-img="svg">SVG ↓</button>
-              <button type="button" class="small-button" id="blendCopyJson">{ } Copy JSON</button>
-              <button type="button" class="small-button" id="blendExportModalBtn">Preview &amp; Export ↗</button>
-              <button type="button" class="small-button" id="blendShareBottom">Share link ↗</button>
-            </div>
-          </div>
 
-          <div class="code-export-panel" style="margin-top:0">
-            <div class="code-export-head">
-              <div class="code-tabs" role="tablist" aria-label="Blender code format">
-                <button type="button" class="code-tab active" data-blend-code-tab="css">CSS</button>
-                <button type="button" class="code-tab" data-blend-code-tab="tailwind4">Tailwind v4</button>
-                <button type="button" class="code-tab" data-blend-code-tab="tailwind3">Tailwind v3</button>
-                <button type="button" class="code-tab" data-blend-code-tab="scss">SCSS</button>
-                <button type="button" class="code-tab" data-blend-code-tab="json">JSON</button>
-                <button type="button" class="code-tab" data-blend-code-tab="html">HTML</button>
+              <div class="blend-op-controls-strip">
+                <div class="blend-op-select-wrap">
+                  <label for="blendOpModeSelect">BLEND MODE</label>
+                  <select id="blendOpModeSelect" class="format-select" aria-label="Select digital blend mode"></select>
+                </div>
+                <div class="blend-op-opacity-wrap">
+                  <div class="blend-setting-head">
+                    <label for="blendOpOpacity">BLEND LAYER OPACITY</label>
+                    <output id="blendOpOpacityOut">100%</output>
+                  </div>
+                  <input type="range" id="blendOpOpacity" min="0" max="100" step="1" value="100">
+                </div>
               </div>
-              <button type="button" class="small-button" id="blendCopyCode">Copy code</button>
+
+              <div class="blend-op-preview-stage" id="blendOpPreviewStage" aria-live="polite"></div>
+
+              <div class="blend-op-metrics" id="blendOpMetrics"></div>
+
+              <div class="blend-op-explain" id="blendOpExplain"></div>
+
+              <div class="blend-copy-bar">
+                <span>Layer compositing uses W3C Compositing &amp; Blending Level 1 mathematics.</span>
+                <div class="blend-copy-controls">
+                  <button type="button" class="small-button" id="blendOpCopyResult">Copy Result HEX</button>
+                  <button type="button" class="small-button" id="blendOpCopyCss">Copy CSS mix</button>
+                  <button type="button" class="small-button" id="blendOpSaveBtn">＋ Save to Cabinet</button>
+                  <button type="button" class="small-button" id="blendOpExportBtn">Export ↗</button>
+                  <button type="button" class="small-button" id="blendOpShareBtn">Share Blend ↗</button>
+                </div>
+              </div>
             </div>
-            <pre class="code-export-box"><code id="blendCodePreview"></code></pre>
+
+            <aside class="blend-op-sidebar" aria-label="All 16 Blend Modes">
+              <div class="blend-setting-head" style="margin-bottom:4px;">
+                <span>ALL 16 BLEND MODES</span>
+                <span>CLICK TO PREVIEW</span>
+              </div>
+              <div class="blend-op-mode-groups" id="blendOpModeGrid"></div>
+            </aside>
           </div>
-        </section>
+        </div>
       </section>
 
       <!-- ADVANCED GRADIENT STUDIO -->
@@ -615,7 +892,7 @@
                 </div>
                 <div class="grad-prop-head">
                   <button type="button" class="small-button" id="gradExtractBtn">From image</button>
-                  <input type="file" id="gradImageUpload" accept="image/png,image/jpeg,image/webp" hidden>
+                  <input type="file" id="gradImageUpload" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden>
                   <select id="gradImportCabinet" class="format-select" style="min-height:34px;padding:4px 8px;font-size:11px"><option value="">Import from Cabinet…</option></select>
                 </div>
                 <div class="grad-stops-list" id="gradStopsList"></div>
@@ -892,13 +1169,13 @@
         <div class="library-grid" id="libraryGrid"></div>
       </section>
 
-      <!-- DUO ARCHIVE / COLOUR PAIRINGS -->
+      <!-- COLOR PAIRING -->
       <section class="page pairings-page" id="page-pairings" data-route="pairings">
-        <div class="tool-topline"><a href="#home">← Home</a><span>TOOL 11 / DUO ARCHIVE</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
+        <div class="tool-topline"><a href="#home">← Home</a><span>TOOL 11 / COLOR PAIRING</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
         <div class="tool-title-row">
           <div>
-            <p class="eyebrow">CURATED TWO-COLOUR SPECIMENS / DUO ARCHIVE</p>
-            <h1>Colour <em>Pairings.</em></h1>
+            <p class="eyebrow">CURATED TWO-COLOUR SPECIMENS / COLOR PAIRING</p>
+            <h1>Color <em>Pairing.</em></h1>
             <p>A dedicated archive of two-colour combinations for graphic designers, illustrators and artists — pairing historical studies with live contrast and composition previews.</p>
           </div>
           <div class="tool-stamp">DUO<br>COLOR<br><b>ARCHIVE</b></div>
@@ -1033,92 +1310,119 @@
           </div>
         </div>
 
-        <div id="intelOverview"></div>
+        <nav class="intel-section-tabs" id="intelSectionTabs" aria-label="Color Intelligence sections">
+          <button type="button" class="intel-tab-btn active" data-intel-tab="analysis">Color Analysis</button>
+          <button type="button" class="intel-tab-btn" data-intel-tab="brands">Similar Brand Colors</button>
+          <button type="button" class="intel-tab-btn" data-intel-tab="archive">Brand Color Archive</button>
+        </nav>
 
-        <section class="intel-section">
-          <div class="intel-section-head">
-            <div><p class="eyebrow">02 / VARIATIONS</p><h2>Shades, Tints, Saturation &amp; Hue</h2></div>
-            <div class="field-row"><label for="intelStepsSelect">Steps</label><select id="intelStepsSelect"><option value="5">5</option><option value="7" selected>7</option><option value="9">9</option><option value="11">11</option></select></div>
-          </div>
-          <div id="intelVariations"></div>
-        </section>
+        <div class="intel-tab-panel" id="intelPanelAnalysis" data-intel-panel="analysis">
+          <div id="intelOverview"></div>
 
-        <section class="intel-section">
-          <div class="intel-section-head">
-            <div><p class="eyebrow">03 / MATCHING &amp; HARMONY</p><h2>Harmonic Relationships</h2></div>
-          </div>
-          <div class="intel-harmonies-grid" id="intelHarmonies"></div>
-        </section>
+          <section class="intel-section">
+            <div class="intel-section-head">
+              <div><p class="eyebrow">02 / VARIATIONS</p><h2>Shades, Tints, Saturation &amp; Hue</h2></div>
+              <div class="field-row"><label for="intelStepsSelect">Steps</label><select id="intelStepsSelect"><option value="5">5</option><option value="7" selected>7</option><option value="9">9</option><option value="11">11</option></select></div>
+            </div>
+            <div id="intelVariations"></div>
+          </section>
 
-        <section class="intel-section">
-          <div class="intel-section-head">
-            <div><p class="eyebrow">04 / REAL-WORLD VISUALIZATION &amp; CVD</p><h2>Color in Context &amp; Vision Simulation</h2></div>
-          </div>
-          <div class="intel-context-layout">
-            <div class="intel-scene-box">
-              <div class="intel-scene-controls">
-                <div class="intel-scene-tabs" id="intelSceneTabs"></div>
-                <button type="button" class="small-button" id="intelExportScenePng"><span class="lumi-icon lumi-icon-sm" data-icon="download" aria-hidden="true"></span><span>Export PNG</span></button>
-              </div>
-              <div class="intel-scene-controls" id="intelCarOptions">
-                <div class="field-row"><label for="intelCarFinish">Paint finish</label><select id="intelCarFinish"><option value="glossy" selected>Glossy</option><option value="matte">Matte</option></select></div>
-                <button type="button" class="small-button" id="intelCarCompare">Before / After split</button>
-              </div>
-              <div class="intel-scene-controls hidden" id="intelInteriorOptions">
-                <div class="field-row"><label for="intelInteriorPreset">Interior palette</label><select id="intelInteriorPreset"></select></div>
-              </div>
-              <div class="intel-scene-controls hidden" id="intelUiOptions">
-                <span class="micro-label">WEBSITE UI THEME</span>
-                <div class="intel-scene-tabs" role="group" aria-label="Website UI theme">
-                  <button type="button" class="small-button active" data-intel-ui-mode="light">Light UI</button>
-                  <button type="button" class="small-button" data-intel-ui-mode="dark">Dark UI</button>
+          <section class="intel-section">
+            <div class="intel-section-head">
+              <div><p class="eyebrow">03 / MATCHING &amp; HARMONY</p><h2>Harmonic Relationships</h2></div>
+            </div>
+            <div class="intel-harmonies-grid" id="intelHarmonies"></div>
+          </section>
+
+          <section class="intel-section">
+            <div class="intel-section-head">
+              <div><p class="eyebrow">04 / REAL-WORLD VISUALIZATION &amp; CVD</p><h2>Color in Context &amp; Vision Simulation</h2></div>
+            </div>
+            <div class="intel-context-layout">
+              <div class="intel-scene-box">
+                <div class="intel-scene-controls">
+                  <div class="intel-scene-tabs" id="intelSceneTabs"></div>
+                  <button type="button" class="small-button" id="intelExportScenePng"><span class="lumi-icon lumi-icon-sm" data-icon="download" aria-hidden="true"></span><span>Export PNG</span></button>
                 </div>
+                <div class="intel-scene-controls" id="intelCarOptions">
+                  <div class="field-row"><label for="intelCarFinish">Paint finish</label><select id="intelCarFinish"><option value="glossy" selected>Glossy</option><option value="matte">Matte</option></select></div>
+                  <button type="button" class="small-button" id="intelCarCompare">Before / After split</button>
+                </div>
+                <div class="intel-scene-controls hidden" id="intelInteriorOptions">
+                  <div class="field-row"><label for="intelInteriorPreset">Interior palette</label><select id="intelInteriorPreset"></select></div>
+                </div>
+                <div class="intel-scene-controls hidden" id="intelUiOptions">
+                  <span class="micro-label">WEBSITE UI THEME</span>
+                  <div class="intel-scene-tabs" role="group" aria-label="Website UI theme">
+                    <button type="button" class="small-button active" data-intel-ui-mode="light">Light UI</button>
+                    <button type="button" class="small-button" data-intel-ui-mode="dark">Dark UI</button>
+                  </div>
+                </div>
+                <div id="intelSceneStage"></div>
               </div>
-              <div id="intelSceneStage"></div>
+              <div class="intel-vision-box">
+                <span class="micro-label">COLOR VISION DEFICIENCY (MACHADO 2009)</span>
+                <div class="field-row">
+                  <label for="intelCvdType">Condition</label>
+                  <select id="intelCvdType">
+                    <option value="normal" selected>Normal Vision</option>
+                    <option value="protanopia">Protanopia</option>
+                    <option value="deuteranopia">Deuteranopia</option>
+                    <option value="tritanopia">Tritanopia</option>
+                    <option value="achromatopsia">Achromatopsia</option>
+                  </select>
+                </div>
+                <div class="range-control">
+                  <div><label for="intelCvdSeverity">Severity</label><output id="intelCvdSeverityOut">100%</output></div>
+                  <input type="range" id="intelCvdSeverity" min="0" max="100" value="100">
+                </div>
+                <div class="intel-cvd-pair" id="intelCvdComparison"></div>
+                <p class="intel-disclaimer">Simulation based on Machado, Oliveira &amp; Fernandes (2009) in linearized sRGB. Results are perceptual approximations, not exact individual vision.</p>
+              </div>
             </div>
-            <div class="intel-vision-box">
-              <span class="micro-label">COLOR VISION DEFICIENCY (MACHADO 2009)</span>
-              <div class="field-row">
-                <label for="intelCvdType">Condition</label>
-                <select id="intelCvdType">
-                  <option value="normal" selected>Normal Vision</option>
-                  <option value="protanopia">Protanopia</option>
-                  <option value="deuteranopia">Deuteranopia</option>
-                  <option value="tritanopia">Tritanopia</option>
-                  <option value="achromatopsia">Achromatopsia</option>
-                </select>
-              </div>
-              <div class="range-control">
-                <div><label for="intelCvdSeverity">Severity</label><output id="intelCvdSeverityOut">100%</output></div>
-                <input type="range" id="intelCvdSeverity" min="0" max="100" value="100">
-              </div>
-              <div class="intel-cvd-pair" id="intelCvdComparison"></div>
-              <p class="intel-disclaimer">Simulation based on Machado, Oliveira &amp; Fernandes (2009) in linearized sRGB. Results are perceptual approximations, not exact individual vision.</p>
+          </section>
+
+          <section class="intel-section">
+            <div class="intel-section-head">
+              <div><p class="eyebrow">05 / ACCESSIBILITY</p><h2>Contrast &amp; Readability</h2></div>
+              <div class="field-row"><label for="intelCustomFg">Test Foreground</label><input type="color" id="intelCustomFg" value="#FFFFFF"></div>
             </div>
-          </div>
-        </section>
+            <div class="intel-contrast-grid" id="intelContrastGrid"></div>
+          </section>
 
-        <section class="intel-section">
-          <div class="intel-section-head">
-            <div><p class="eyebrow">05 / ACCESSIBILITY</p><h2>Contrast &amp; Readability</h2></div>
-            <div class="field-row"><label for="intelCustomFg">Test Foreground</label><input type="color" id="intelCustomFg" value="#FFFFFF"></div>
-          </div>
-          <div class="intel-contrast-grid" id="intelContrastGrid"></div>
-        </section>
+          <section class="intel-section">
+            <div class="intel-section-head">
+              <div><p class="eyebrow">06 / PERCEPTUAL DISTANCE (OKLAB ΔE)</p><h2>Visual Similarity</h2></div>
+              <div class="intel-actions">
+                <button type="button" class="small-button" data-intel-jump="brands">Similar Brand Colors ↗</button>
+                <button type="button" class="small-button button-dark" data-intel-jump="archive">Open Brand Color Archive ↗</button>
+              </div>
+            </div>
+            <div class="intel-sim-grid" id="intelSimilarityGrid"></div>
+          </section>
+        </div>
 
-        <section class="intel-section">
-          <div class="intel-section-head">
-            <div><p class="eyebrow">06 / PERCEPTUAL DISTANCE (OKLAB ΔE)</p><h2>Visual Similarity</h2></div>
-          </div>
-          <div class="intel-sim-grid" id="intelSimilarityGrid"></div>
-        </section>
+        <div class="intel-tab-panel hidden" id="intelPanelBrands" data-intel-panel="brands">
+          <section class="intel-section" style="margin-top:0;padding-top:0;border-top:0;">
+            <div class="intel-section-head">
+              <div>
+                <p class="eyebrow">07 / PERCEPTUAL BRAND MATCHING (OKLAB ΔE)</p>
+                <h2>Similar Brand Colors</h2>
+                <p class="muted" style="margin:6px 0 0;font-size:13.5px;">Compares your active colour or generated harmony palette against the documented Brand Color Archive. Exact HEX matches (ΔE 0.0) are explicitly distinguished from perceptual similarity.</p>
+              </div>
+              <div class="intel-brand-scope-pills" id="intelBrandScopeTabs" role="group" aria-label="Brand comparison mode">
+                <button type="button" class="small-button active" data-brand-scope="all">Any Documented Color</button>
+                <button type="button" class="small-button" data-brand-scope="primary">Primary Brand Color</button>
+                <button type="button" class="small-button" data-brand-scope="palette">Full Harmony Palette</button>
+              </div>
+            </div>
+            <div class="intel-brands-grid" id="intelBrandsGrid"></div>
+          </section>
+        </div>
 
-        <section class="intel-section">
-          <div class="intel-section-head">
-            <div><p class="eyebrow">07 / PUBLIC REFERENCES</p><h2>Similar Brand Colors</h2></div>
-          </div>
-          <div class="intel-brands-grid" id="intelBrandsGrid"></div>
-        </section>
+        <div class="intel-tab-panel hidden" id="intelPanelArchive" data-intel-panel="archive">
+          <div id="intelBrandArchiveRoot"></div>
+        </div>
       </section>
 
       <!-- COLOR LEARNING LAB -->
@@ -1137,6 +1441,72 @@
         <div id="learnWorkspace"></div>
       </section>
 
+      <!-- PAINTER'S LAB TOOL PAGES -->
+      <section class="page tool-page painter-page" id="page-pigment-mixer" data-route="pigment-mixer" data-mobile-tab="controls">
+        <div class="tool-topline"><a href="#tools">← All color tools</a><span>PAINTER'S LAB / 16</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
+        <div class="tool-title-row"><div><p class="eyebrow">COLOUR SETS &amp; MIXING / REVERSE MIX</p><h1>Pigment <em>mixer.</em></h1><p>Work backwards from a target colour using real art-supply colour sets, combined boxes, or traditional pigment inventories.</p></div><div class="tool-stamp">PAINTER'S<br>COLOUR<br><b>MIXER</b></div></div>
+        <div id="pigmentMixerMount"></div>
+      </section>
+
+      <section class="page tool-page painter-page" id="page-lighting-lab" data-route="lighting-lab" data-mobile-tab="preview">
+        <div class="tool-topline"><a href="#tools">← All color tools</a><span>PAINTER'S LAB / 17</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
+        <div class="tool-title-row"><div><p class="eyebrow">LIGHT / ATMOSPHERE</p><h1>Light &amp; Atmosphere <em>simulator.</em></h1><p>Explore how key light temperature, ambient sky fill, shadow temperature and bounce light transform palette and image colours.</p></div><div class="tool-stamp">OPTICAL<br>LIGHTING<br><b>LAB</b></div></div>
+        <div id="lightingLabMount"></div>
+      </section>
+
+      <section class="page tool-page painter-page" id="page-modifier" data-route="modifier" data-mobile-tab="preview">
+        <div class="tool-topline"><a href="#tools">← All color tools</a><span>PAINTER'S LAB / 18</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
+        <div class="tool-title-row"><div><p class="eyebrow">MODIFY / PALETTE</p><h1>Colour <em>modifier.</em></h1><p>Adjust single colours or entire palettes with Tint, Shade, Tone, Exposure, Temperature, Contrast and non-destructive Undo/Redo.</p></div><div class="tool-stamp">STUDIO<br>COLOUR<br><b>MODIFIER</b></div></div>
+        <div id="modifierMount"></div>
+      </section>
+
+      <section class="page tool-page painter-page" id="page-value-checker" data-route="value-checker" data-mobile-tab="preview">
+        <div class="tool-topline"><a href="#tools">← All color tools</a><span>PAINTER'S LAB / 19</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
+        <div class="tool-title-row"><div><p class="eyebrow">VALUE / RELATIVE LUMINANCE</p><h1>Value &amp; Tonal <em>checker.</em></h1><p>Evaluate true perceptual tonal separation independently of aesthetic image adjustments across 5, 9 and 11-step scales.</p></div><div class="tool-stamp">TONAL<br>VALUE<br><b>CHECKER</b></div></div>
+        <div id="valueCheckerMount"></div>
+      </section>
+
+      <section class="page tool-page painter-page" id="page-optical-mixer" data-route="optical-mixer" data-mobile-tab="preview">
+        <div class="tool-topline"><a href="#tools">← All color tools</a><span>PAINTER'S LAB / 20</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
+        <div class="tool-title-row"><div><p class="eyebrow">OPTICAL / PATTERN MIXING</p><h1>Optical Mixing <em>studio.</em></h1><p>See how Pointillism, Halftone printing, Crosshatching and Colour Juxtaposition fuse visually at viewing distance.</p></div><div class="tool-stamp">OPTICAL<br>MIXING<br><b>STUDIO</b></div></div>
+        <div id="opticalMixerMount"></div>
+      </section>
+
+      <section class="page tool-page painter-page" id="page-layering-lab" data-route="layering-lab" data-mobile-tab="preview">
+        <div class="tool-topline"><a href="#tools">← All color tools</a><span>PAINTER'S LAB / 21</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
+        <div class="tool-title-row"><div><p class="eyebrow">GLAZING / WASHES</p><h1>Watercolour Layering <em>lab.</em></h1><p>Experiment with transparent washes over white, cream or custom paper to study glazing order, opacity and layering.</p></div><div class="tool-stamp">TRANSPARENT<br>GLAZING<br><b>LAB</b></div></div>
+        <div id="layeringLabMount"></div>
+      </section>
+
+      <section class="page tool-page painter-page" id="page-limited-palette" data-route="limited-palette" data-mobile-tab="preview">
+        <div class="tool-topline"><a href="#tools">← All color tools</a><span>PAINTER'S LAB / 22</span><a href="#cabinet">Specimen Cabinet ↗</a></div>
+        <div class="tool-title-row"><div><p class="eyebrow">LIMITED / PALETTE</p><h1>Limited Palette <em>generator.</em></h1><p>Simplify any reference image or composition down to 3–12 dominant colours and compare original vs reduced-colour previews.</p></div><div class="tool-stamp">LIMITED<br>PALETTE<br><b>STUDIO</b></div></div>
+        <div id="limitedPaletteMount"></div>
+      </section>
+
+      <section class="page tool-page painter-page" id="page-pigment-encyclopedia" data-route="pigment-encyclopedia">
+        <div class="tool-topline"><a href="#tools">← All color tools</a><span>PAINTER'S LAB / 23</span><a href="#pigment-mixer">Pigment Mixer ↗</a></div>
+        <div class="tool-title-row"><div><p class="eyebrow">COLOUR SETS &amp; PIGMENTS / ARCHIVE</p><h1>Colour set &amp; <em>pigment library.</em></h1><p>Browse verified commercial art-supply colour sets alongside traditional Colour Index pigments by medium, brand and behaviour.</p></div><div class="tool-stamp">COLOUR<br>SETS &amp;<br><b>PIGMENTS</b></div></div>
+        <div id="pigmentEncyclopediaMount"></div>
+      </section>
+
+      <!-- COLOR REFERENCE & GUIDES -->
+      <section class="page tool-page" id="page-knowledge" data-route="knowledge">
+        <div class="tool-topline"><a href="#tools">← All color tools</a><span>COLOR REFERENCE / GUIDES</span><a href="#science">Science Lab ↗</a></div>
+        <div class="tool-title-row">
+          <div>
+            <p class="eyebrow">DOCUMENTED REFERENCE SHEET</p>
+            <h1>Color <em>reference.</em></h1>
+            <p>Clear, structured guides explaining color science, perceptual models, contrast ratios, and color mathematics.</p>
+          </div>
+          <div class="tool-stamp">COLOR<br>REFERENCE<br><b>GUIDES</b></div>
+        </div>
+        <div class="knowledge-layout">
+          <aside class="knowledge-index" id="knowledgeIndex" aria-label="Reference articles"></aside>
+          <div class="knowledge-article" id="knowledgeArticle"></div>
+        </div>
+      </section>
+
       <!-- CABINET -->
       <section class="page section-wrap cabinet-page" id="page-cabinet" data-route="cabinet">
         <div class="page-heading cabinet-heading"><p class="eyebrow">YOUR PERSONAL COLOR ARCHIVE</p><h1>The Specimen<br><em>Cabinet.</em></h1><p>Saved colors, palettes and experiments. A growing archive of things worth keeping.</p><div class="cabinet-stats"><span><b id="paletteStat">0</b> PALETTES</span><span><b id="colorStat">0</b> SPECIMENS</span><span><b id="collectionStat">0</b> COLLECTIONS</span></div></div>
@@ -1146,8 +1516,59 @@
 
       <!-- ABOUT -->
       <section class="page section-wrap about-page" id="page-about" data-route="about">
-        <div class="page-heading"><p class="eyebrow">A NOTE ON COLOR</p><h1>Between the<br><em>eye & the idea.</em></h1><p>LUMICHROME is an independent creative instrument for people who think, make and communicate with color.</p></div>
-        <div class="about-grid"><div class="about-graphic"><span>LIGHT</span><div class="about-spectrum"></div><span>PERCEPTION</span></div><div class="about-copy"><p class="eyebrow">THE ART & SCIENCE OF COLOR</p><h2>Not another random<br>palette machine.</h2><p>Color can be measured, modeled and described. It can also be felt, remembered and interpreted. LUMICHROME brings those ways of thinking into one accessible workspace.</p><p>Some tools use established color relationships. Others are experiments built from mathematical ideas. We label the difference, explain the method and leave the final creative decision to you.</p><p class="about-signoff">Explore. Perceive. Create.</p></div></div>
+        <div class="page-heading">
+          <p class="eyebrow">ABOUT LUMICHROME / STUDIO CAPABILITIES</p>
+          <h1>Between the<br><em>eye, pigment &amp; idea.</em></h1>
+          <p>LUMICHROME is an open colour studio uniting perceptual colour science, palette generation, gradient exploration, Color Intelligence, colour inspiration, a documented Brand Color Archive, learning resources, and the traditional Painter's Lab.</p>
+        </div>
+        <div class="about-grid">
+          <div class="about-graphic"><span>LIGHT</span><div class="about-spectrum"></div><span>PIGMENT</span></div>
+          <div class="about-copy">
+            <p class="eyebrow">THE ART &amp; SCIENCE OF COLOR</p>
+            <h2>Built for designers,<br>developers &amp; painters.</h2>
+            <p>Digital interfaces demand mathematical precision: Golden Angle &amp; OKLCH palette generation, multi-format conversion, WCAG 2.x luminance contrast verification, Machado (2009) colour-vision simulation, gradient studio exploration, and perceptual distance comparison against the Brand Color Archive and external visual inspiration references.</p>
+            <p>Physical studio work demands material behaviour: Painter's Lab models commercial paint, watercolour &amp; marker sets alongside C.I. pigments in Pigment Mixer, subtractive washes in Watercolour Layering Lab, multi-pen hatching and comic halftones in Optical Mixing Studio, Light &amp; Atmosphere colour shifts, Value &amp; Tonal checking, and educational guides in Color Learning Lab &amp; Reference Guides.</p>
+            <p class="about-signoff">Explore. Perceive. Paint. Create.</p>
+          </div>
+        </div>
+        <div class="about-pillars-section" id="aboutCapabilities">
+          <div class="about-pillars-head">
+            <p class="eyebrow">WHAT LIVES INSIDE LUMICHROME</p>
+            <h2>Complete colour workflows — digital &amp; physical.</h2>
+          </div>
+          <div class="about-pillars-grid">
+            <a class="about-pillar-card" href="#generator">
+              <span class="micro-label">01 / CREATION &amp; PALETTE GENERATION</span>
+              <h3>Colour Tools &amp; Palette Studio</h3>
+              <p>Generate balanced systems with Golden Angle, OKLCH, scale and organic modes, sample pixels in Color Picker and Image Extractor, and explore two-colour typography in Duo Archive.</p>
+            </a>
+            <a class="about-pillar-card" href="#gradient">
+              <span class="micro-label">02 / GRADIENTS &amp; BLENDING</span>
+              <h3>Gradient Exploration &amp; Mixing</h3>
+              <p>Author Linear, Radial, Conic, Organic Warp and Multi-Point Mesh gradients, browse 533 curated gradients, and test multi-step colour interpolation and 16 W3C blend modes.</p>
+            </a>
+            <a class="about-pillar-card" href="#intelligence">
+              <span class="micro-label">03 / SCIENCE &amp; INTELLIGENCE</span>
+              <h3>Color Science &amp; Color Intelligence</h3>
+              <p>Inspect OKLCH/OKLab coordinates, WCAG AAA/AA readability, real-world UI &amp; product contexts, Machado CVD simulation, and perceptual OKLab ΔE library comparison.</p>
+            </a>
+            <a class="about-pillar-card" href="#brand-archive">
+              <span class="micro-label">04 / BRAND SYSTEMS &amp; REFERENCES</span>
+              <h3>Brand Color Archive &amp; Inspiration</h3>
+              <p>Browse documented brand palettes across Social Media, Technology, Design Tools, Finance, Entertainment &amp; Gaming with source provenance, role labels, similarity matching and inspiration discovery.</p>
+            </a>
+            <a class="about-pillar-card" href="#pigment-mixer">
+              <span class="micro-label">05 / TRADITIONAL ART WORKSHOP</span>
+              <h3>Painter's Lab &amp; Pigment Experiments</h3>
+              <p>Experiment with Kubelka–Munk pigment &amp; commercial set recipes, Pigment Encyclopedia, translucent watercolour layering physics, optical crosshatching, halftones, tonal value &amp; studio lighting.</p>
+            </a>
+            <a class="about-pillar-card" href="#learning">
+              <span class="micro-label">06 / EDUCATION &amp; ARCHIVE</span>
+              <h3>Learning Lab, Reference &amp; Cabinet</h3>
+              <p>Study interactive colour theory modules in Color Learning Lab, consult technical references, browse 4 open colour libraries, and save your working specimens in Specimen Cabinet.</p>
+            </a>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -1164,7 +1585,7 @@
           <a href="#picker">Color Picker</a>
           <a href="#extractor">Image Extractor</a>
           <a href="#wheel">Color Wheel</a>
-          <a href="#blender">Color Blender</a>
+          <a href="#blender">Colour Mixer</a>
           <a href="#gradient">Gradient Studio</a>
         </div>
         <div class="footer-col">
@@ -1173,7 +1594,20 @@
           <a href="#converter">Color Converter</a>
           <a href="#science">Science &amp; Psychology</a>
           <a href="#intelligence">Color Intelligence</a>
+          <a href="#brand-archive">Brand Color Archive</a>
           <a href="#learning">Color Learning Lab</a>
+          <a href="#knowledge">Reference &amp; Guides</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">PAINTER'S LAB</span>
+          <a href="#pigment-mixer">Pigment Mixer</a>
+          <a href="#lighting-lab">Light &amp; Atmosphere</a>
+          <a href="#modifier">Colour Modifier</a>
+          <a href="#value-checker">Value &amp; Tonal Checker</a>
+          <a href="#optical-mixer">Optical Mixing Studio</a>
+          <a href="#layering-lab">Watercolour Layering</a>
+          <a href="#limited-palette">Limited Palette</a>
+          <a href="#pigment-encyclopedia">Pigment Encyclopedia</a>
         </div>
         <div class="footer-col">
           <span class="footer-col-title">LIBRARIES &amp; STUDIO</span>
@@ -1196,6 +1630,7 @@
   </div>
 
   <button type="button" class="jump-top-btn hidden" id="libraryJumpTop" aria-label="Jump to top" title="Jump to top">↑ Top</button>
+  <div class="term-popover hidden" id="termPopover" role="dialog" aria-label="Color term quick reference"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog class="modal lib-detail-modal" id="libraryDetailModal"><div class="modal-head"><span class="eyebrow">PALETTE LIBRARY / SPECIMEN DETAIL</span><button class="modal-close" id="closeLibraryDetail" aria-label="Close">×</button></div><div id="libraryDetailBody"></div></dialog>
   <dialog class="modal lib-detail-modal" id="pairingDetailModal"><div class="modal-head"><span class="eyebrow">DUO ARCHIVE / PAIRING DETAIL</span><button class="modal-close" id="closePairingDetail" aria-label="Close">×</button></div><div id="pairingDetailBody"></div></dialog>

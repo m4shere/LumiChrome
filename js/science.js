@@ -38,6 +38,77 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function rgbToCieLab({ r, g, b }) {
+  const lin = v => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  const lr = lin(r), lg = lin(g), lb = lin(b);
+  const x = (lr * 0.4124564 + lg * 0.3575761 + lb * 0.1804375) / 0.95047;
+  const y = (lr * 0.2126729 + lg * 0.7151522 + lb * 0.0721750) / 1.00000;
+  const z = (lr * 0.0193339 + lg * 0.1191920 + lb * 0.9503041) / 1.08883;
+  const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const fx = f(x), fy = f(y), fz = f(z);
+  return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+}
+
+function deltaE76(lab1, lab2) {
+  return Math.sqrt((lab1.L - lab2.L) ** 2 + (lab1.a - lab2.a) ** 2 + (lab1.b - lab2.b) ** 2);
+}
+
+function ciede2000(lab1, lab2) {
+  const rad = d => (d * Math.PI) / 180;
+  const deg = r => (r * 180) / Math.PI;
+  const C1 = Math.sqrt(lab1.a ** 2 + lab1.b ** 2);
+  const C2 = Math.sqrt(lab2.a ** 2 + lab2.b ** 2);
+  const Cbar = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Math.pow(Cbar, 7) / (Math.pow(Cbar, 7) + Math.pow(25, 7))));
+  const a1p = (1 + G) * lab1.a;
+  const a2p = (1 + G) * lab2.a;
+  const C1p = Math.sqrt(a1p ** 2 + lab1.b ** 2);
+  const C2p = Math.sqrt(a2p ** 2 + lab2.b ** 2);
+  const h1p = (deg(Math.atan2(lab1.b, a1p)) + 360) % 360;
+  const h2p = (deg(Math.atan2(lab2.b, a2p)) + 360) % 360;
+  const dLp = lab2.L - lab1.L;
+  const dCp = C2p - C1p;
+  let dhp = 0;
+  if (C1p * C2p !== 0) {
+    if (Math.abs(h2p - h1p) <= 180) dhp = h2p - h1p;
+    else if (h2p - h1p > 180) dhp = h2p - h1p - 360;
+    else dhp = h2p - h1p + 360;
+  }
+  const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(rad(dhp / 2));
+  const Lbarp = (lab1.L + lab2.L) / 2;
+  const Cbarp = (C1p + C2p) / 2;
+  let hbarp = h1p + h2p;
+  if (C1p * C2p !== 0) {
+    if (Math.abs(h1p - h2p) <= 180) hbarp = (h1p + h2p) / 2;
+    else if (h1p + h2p < 360) hbarp = (h1p + h2p + 360) / 2;
+    else hbarp = (h1p + h2p - 360) / 2;
+  }
+  const T = 1 - 0.17 * Math.cos(rad(hbarp - 30)) + 0.24 * Math.cos(rad(2 * hbarp)) + 0.32 * Math.cos(rad(3 * hbarp + 6)) - 0.20 * Math.cos(rad(4 * hbarp - 63));
+  const dTheta = 30 * Math.exp(-Math.pow((hbarp - 275) / 25, 2));
+  const RC = 2 * Math.sqrt(Math.pow(Cbarp, 7) / (Math.pow(Cbarp, 7) + Math.pow(25, 7)));
+  const SL = 1 + (0.015 * Math.pow(Lbarp - 50, 2)) / Math.sqrt(20 + Math.pow(Lbarp - 50, 2));
+  const SC = 1 + 0.045 * Cbarp;
+  const SH = 1 + 0.015 * Cbarp * T;
+  const RT = -Math.sin(rad(2 * dTheta)) * RC;
+  return Math.sqrt(
+    Math.pow(dLp / SL, 2) +
+    Math.pow(dCp / SC, 2) +
+    Math.pow(dHp / SH, 2) +
+    RT * (dCp / SC) * (dHp / SH)
+  );
+}
+
+function deltaEVerdict(de) {
+  if (de < 1) return { band: 0, title: 'Imperceptible (< 1.0)', note: 'Not perceptible by human eyes — virtually identical.' };
+  if (de < 2) return { band: 1, title: 'Close Observation (1.0 – 2.0)', note: 'Perceptible only through close side-by-side inspection.' };
+  if (de < 10) return { band: 2, title: 'Perceptible at a Glance (2.0 – 10.0)', note: 'Clearly distinct shades, often within UI or print tolerance.' };
+  if (de < 50) return { band: 3, title: 'Similar Family (10.0 – 49.0)', note: 'More similar than opposite — related chromatic territory.' };
+  return { band: 4, title: 'Opposite / Distinct (50.0+)', note: 'Completely different colors across lightness and hue.' };
+}
+
 export function initScienceLab({ getActivePalette, onCopy, onLoadPalette, onSaveColor }) {
   const colorInput = document.getElementById('scienceColor');
   const hexInput = document.getElementById('scienceHex');
@@ -51,6 +122,13 @@ export function initScienceLab({ getActivePalette, onCopy, onLoadPalette, onSave
   const loadRampBtn = document.getElementById('loadOklchRamp');
   const savePsychBtn = document.getElementById('saveScienceColor');
   const syncBtn = document.getElementById('syncSciencePalette');
+  const deltaColorA = document.getElementById('deltaColorA');
+  const deltaHexA = document.getElementById('deltaHexA');
+  const deltaColorB = document.getElementById('deltaColorB');
+  const deltaHexB = document.getElementById('deltaHexB');
+  const deltaSwapBtn = document.getElementById('deltaSwapBtn');
+  const deltaRandomBtn = document.getElementById('deltaRandomBtn');
+  const deltaResults = document.getElementById('deltaEResults');
 
   if (!colorInput || !psychCard) return () => {};
 
@@ -151,6 +229,69 @@ export function initScienceLab({ getActivePalette, onCopy, onLoadPalette, onSave
     });
   }
 
+  function renderDeltaE() {
+    if (!deltaResults || !deltaHexA || !deltaHexB) return;
+    const hexA = normalizeHex(deltaHexA.value) || deltaColorA?.value.toUpperCase() || '#3157D5';
+    const hexB = normalizeHex(deltaHexB.value) || deltaColorB?.value.toUpperCase() || '#25C7C9';
+    deltaHexA.value = hexA;
+    deltaHexB.value = hexB;
+    if (deltaColorA) deltaColorA.value = hexA;
+    if (deltaColorB) deltaColorB.value = hexB;
+
+    const labA = rgbToCieLab(hexToRgb(hexA));
+    const labB = rgbToCieLab(hexToRgb(hexB));
+    const de2000 = ciede2000(labA, labB);
+    const de76 = deltaE76(labA, labB);
+    const deOklab = oklabDistance(hexA, hexB);
+    const verdict = deltaEVerdict(de2000);
+    const inkA = rgbToHsl(hexToRgb(hexA)).l < 56 ? '#fff' : '#171717';
+    const inkB = rgbToHsl(hexToRgb(hexB)).l < 56 ? '#fff' : '#171717';
+
+    const bands = [
+      ['< 1.0', 'Imperceptible'],
+      ['1 – 2', 'Close inspection'],
+      ['2 – 10', 'At a glance'],
+      ['10 – 49', 'Similar family'],
+      ['50+', 'Distinct / Opposite']
+    ];
+
+    deltaResults.innerHTML = `
+      <div class="delta-split-swatch">
+        <button type="button" style="background:${hexA};color:${inkA}" data-science-copy="${hexA}"><span>Reference</span><strong>${hexA}</strong></button>
+        <button type="button" style="background:${hexB};color:${inkB}" data-science-copy="${hexB}"><span>Sample</span><strong>${hexB}</strong></button>
+      </div>
+      <div class="delta-metrics-grid">
+        <div class="delta-metric-card is-primary">
+          <span class="micro-label">CIEDE2000 (ΔE₀₀)</span>
+          <strong>${de2000.toFixed(2)}</strong>
+          <small>${verdict.title}</small>
+        </div>
+        <div class="delta-metric-card">
+          <span class="micro-label">CIE76 (ΔE₇₆)</span>
+          <strong>${de76.toFixed(2)}</strong>
+          <small>Euclidean CIELAB</small>
+        </div>
+        <div class="delta-metric-card">
+          <span class="micro-label">OKLab ΔE</span>
+          <strong>${deOklab.toFixed(2)}</strong>
+          <small>Perceptual uniform</small>
+        </div>
+      </div>
+      <p class="delta-verdict-note">${verdict.note} · ΔL* ${(labB.L - labA.L).toFixed(1)}, Δa* ${(labB.a - labA.a).toFixed(1)}, Δb* ${(labB.b - labA.b).toFixed(1)}</p>
+      <div class="delta-scale-grid">
+        ${bands.map(([rng, lbl], idx) => `
+          <div class="delta-scale-step${verdict.band === idx ? ' active' : ''}">
+            <strong>${rng}</strong>
+            <span>${lbl}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    deltaResults.querySelectorAll('[data-science-copy]').forEach(btn => {
+      btn.addEventListener('click', () => onCopy(btn.dataset.scienceCopy));
+    });
+  }
+
   function renderAll() {
     const hex = normalizeHex(hexInput.value) || colorInput.value.toUpperCase();
     hexInput.value = hex;
@@ -158,6 +299,7 @@ export function initScienceLab({ getActivePalette, onCopy, onLoadPalette, onSave
     renderPsychology(hex);
     renderCvd();
     renderMixing();
+    renderDeltaE();
   }
 
   colorInput.addEventListener('input', () => {
@@ -208,8 +350,28 @@ export function initScienceLab({ getActivePalette, onCopy, onLoadPalette, onSave
     }
     if (mixA) mixA.value = c1;
     if (mixB) mixB.value = c2;
+    if (deltaHexA && deltaColorA) { deltaHexA.value = c1; deltaColorA.value = c1; }
+    if (deltaHexB && deltaColorB) { deltaHexB.value = c2; deltaColorB.value = c2; }
     renderAll();
   }
+
+  deltaColorA?.addEventListener('input', () => { if (deltaHexA) deltaHexA.value = deltaColorA.value.toUpperCase(); renderDeltaE(); });
+  deltaColorB?.addEventListener('input', () => { if (deltaHexB) deltaHexB.value = deltaColorB.value.toUpperCase(); renderDeltaE(); });
+  deltaHexA?.addEventListener('change', renderDeltaE);
+  deltaHexB?.addEventListener('change', renderDeltaE);
+  deltaSwapBtn?.addEventListener('click', () => {
+    if (!deltaHexA || !deltaHexB) return;
+    const t = deltaHexA.value;
+    deltaHexA.value = deltaHexB.value;
+    deltaHexB.value = t;
+    renderDeltaE();
+  });
+  deltaRandomBtn?.addEventListener('click', () => {
+    const a = randomHex(), b = randomHex();
+    if (deltaHexA) deltaHexA.value = a;
+    if (deltaHexB) deltaHexB.value = b;
+    renderDeltaE();
+  });
 
   return { render: renderAll, randomize };
 }

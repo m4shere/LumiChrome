@@ -43,6 +43,8 @@ export const ICON_PATHS = {
   copy: 'assets/icons/actions/copy.svg',
   delete: 'assets/icons/actions/delete.svg',
   save: 'assets/icons/actions/save.svg',
+  import: 'assets/icons/actions/import.svg',
+  upload: 'assets/icons/actions/upload.svg',
   share: 'assets/icons/actions/share.svg',
   search: 'assets/icons/actions/search.svg',
   undo: 'assets/icons/actions/undo.svg',
@@ -95,28 +97,47 @@ export const ICON_PATHS = {
   external: 'assets/icons/interface/external.svg',
   'light-theme': 'assets/icons/interface/light-theme.svg',
   'dark-theme': 'assets/icons/interface/dark-theme.svg',
-  menu: 'assets/icons/interface/menu.svg'
+  menu: 'assets/icons/interface/menu.svg',
+  eye: 'assets/icons/interface/eye.svg',
+  'eye-off': 'assets/icons/interface/eye-off.svg',
+  pin: 'assets/icons/interface/pin.svg',
+  'zoom-in': 'assets/icons/interface/zoom-in.svg',
+  'zoom-out': 'assets/icons/interface/zoom-out.svg'
 };
 
 const svgCache = new Map();
+const svgSyncCache = new Map();
+let autoObserver = null;
 
 export async function fetchIconSvg(name) {
   const path = ICON_PATHS[name];
   if (!path) return '';
+  if (svgSyncCache.has(name)) return svgSyncCache.get(name);
   if (svgCache.has(name)) return svgCache.get(name);
-  const promise = fetch(path)
+  const url = new URL(`../${path}`, import.meta.url).href;
+  const promise = fetch(url)
     .then(r => (r.ok ? r.text() : ''))
+    .then(txt => {
+      if (txt) svgSyncCache.set(name, txt);
+      return txt;
+    })
     .catch(() => '');
   svgCache.set(name, promise);
   return promise;
 }
 
+export async function preloadIcons(names = Object.keys(ICON_PATHS)) {
+  await Promise.all(names.map(n => fetchIconSvg(n)));
+}
+
 export function iconSlot(name, size = 'sm', extraClass = '') {
   const cls = `lumi-icon lumi-icon-${size}${extraClass ? ' ' + extraClass : ''}`;
-  return `<span class="${cls}" data-icon="${name}" aria-hidden="true"></span>`;
+  const inline = svgSyncCache.get(name) || '';
+  return `<span class="${cls}" data-icon="${name}"${inline ? ` data-icon-loaded="${name}"` : ''} aria-hidden="true">${inline}</span>`;
 }
 
 export function hydrateIcons(root = document) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
   const slots = root.querySelectorAll('[data-icon]');
   slots.forEach(async slot => {
     const name = slot.dataset.icon;
@@ -127,4 +148,19 @@ export function hydrateIcons(root = document) {
       slot.dataset.iconLoaded = name;
     }
   });
+}
+
+export function observeIcons(root = document.body) {
+  if (autoObserver || typeof MutationObserver === 'undefined' || !root) return;
+  autoObserver = new MutationObserver(mutations => {
+    for (const m of mutations) {
+      for (const node of m.addedNodes) {
+        if (node.nodeType !== 1) continue;
+        if (node.hasAttribute?.('data-icon') || node.querySelector?.('[data-icon]')) {
+          hydrateIcons(node.hasAttribute?.('data-icon') ? node.parentElement || document : node);
+        }
+      }
+    }
+  });
+  autoObserver.observe(root, { childList: true, subtree: true });
 }
