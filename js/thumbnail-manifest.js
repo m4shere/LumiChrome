@@ -26,7 +26,7 @@ export const TOOL_THUMBNAIL_MANIFEST = {
   },
   blender: {
     category: 'creation-and-generation',
-    path: 'assets/tool-thumbnails/creation-and-generation/blender.webp',
+    path: 'assets/tool-thumbnails/creation-and-generation/mixer.webp',
     alt: 'Colour Mixer tool thumbnail',
     cover: false
   },
@@ -38,7 +38,7 @@ export const TOOL_THUMBNAIL_MANIFEST = {
   },
   pairings: {
     category: 'creation-and-generation',
-    path: 'assets/tool-thumbnails/creation-and-generation/blender.webp',
+    path: 'assets/tool-thumbnails/creation-and-generation/pairing.webp',
     alt: 'Color Pairing tool thumbnail',
     cover: false
   },
@@ -68,13 +68,13 @@ export const TOOL_THUMBNAIL_MANIFEST = {
   },
   intelligence: {
     category: 'theory-and-learning',
-    path: 'assets/tool-thumbnails/theory-and-learning/science.webp',
+    path: 'assets/tool-thumbnails/theory-and-learning/intelligence.webp',
     alt: 'Color Intelligence tool thumbnail',
     cover: false
   },
   learning: {
     category: 'theory-and-learning',
-    path: 'assets/tool-thumbnails/utility-and-experiments/wheel.webp',
+    path: 'assets/tool-thumbnails/theory-and-learning/learning.webp',
     alt: 'Color Learning Lab tool thumbnail',
     cover: false
   },
