@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-# Update Sitemap URL if hosted on a custom domain instead of GitHub Pages.
-Sitemap: https://m4shere.github.io/LumiChrome/sitemap.xml
