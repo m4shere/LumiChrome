@@ -1,104 +1,108 @@
 /* ============================================================
-   LUMICHROME — Dedicated Brand Color Archive UI
-   Searchable, filterable, provenance-aware brand palette archive
-   connected to Color Intelligence and Specimen Cabinet.
+   LUMICHROME — Brand Color Archive Page Controller (Lazy-Loaded)
+   Dedicated directory view for documented brand palettes with
+   search, category filtering, verification provenance badges,
+   and OKLab ΔE proximity sorting.
    ============================================================ */
 
-import { escapeHtml } from '../export.js';
-import { UI_ICONS } from '../assets.js';
-import { hexToRgb, rgbToHsl } from '../color.js';
+import { hexToRgb, normalizeHex, rgbString } from '../color.js';
 import {
   BRAND_ARCHIVE,
   BRAND_ARCHIVE_CATEGORIES,
   BRAND_SOURCE_TYPES,
-  brandDistanceToHex
+  brandDistanceToHex,
+  getBrandById
 } from './brand-archive-data.js';
 
-const BADGE_CLASS_BY_TYPE = {
-  official: 'is-official',
-  secondary: 'is-secondary',
-  sampled: 'is-sampled',
-  approximate: 'is-approx'
-};
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function verBadgeClass(sourceType) {
+  if (sourceType === 'official') return 'is-official';
+  if (sourceType === 'secondary') return 'is-secondary';
+  if (sourceType === 'sampled') return 'is-sampled';
+  return 'is-approx';
+}
 
 export function initBrandArchiveUI({
   mount,
-  getActiveHex,
+  getActiveHex = () => '#3157D5',
   copy,
   toast,
   openSave,
-  onInspectInIntelligence
+  onInspectInIntelligence,
+  onLoadToGenerator
 }) {
   if (!mount) return null;
 
   const state = {
-    search: '',
+    query: '',
     category: 'all',
-    sourceType: 'all',
-    sort: 'alpha', // 'alpha' | 'alpha-desc' | 'category' | 'verification' | 'closest'
+    sourceFilter: 'all',
+    sort: 'alpha', // 'alpha' | 'category' | 'distance'
     focusedBrandId: null
   };
+
+  const officialCount = BRAND_ARCHIVE.filter(b => b.sourceType === 'official').length;
+  const secondaryCount = BRAND_ARCHIVE.filter(b => b.sourceType === 'secondary').length;
 
   mount.innerHTML = `
     <div class="brand-arch-shell">
       <div class="brand-arch-header">
         <div>
-          <p class="eyebrow">08 / DEDICATED LIBRARY · PROVENANCE DOCUMENTED</p>
-          <h2>Brand Color Archive</h2>
-          <p class="muted" style="margin:6px 0 0;max-width:66ch;font-size:14px;line-height:1.55;">
-            Explore verified primary, secondary and accent brand colour systems with documented colour roles, RGB values, guideline links, and historical transitions — separate from Palette Library and Duo Archive.
-          </p>
+          <p class="eyebrow">DOCUMENTED IDENTITIES / PROVENANCE ARCHIVE</p>
+          <h2>${BRAND_ARCHIVE.length} Documented Brand Palettes</h2>
         </div>
-        <div class="brand-arch-stats" id="brandArchStats">
-          <span class="brand-stat-pill">${BRAND_ARCHIVE.length} Documented Brands</span>
-          <span class="brand-stat-pill is-official">${BRAND_ARCHIVE.filter(b => b.sourceType === 'official').length} Official Guidelines</span>
-          <span class="brand-stat-pill is-secondary">${BRAND_ARCHIVE.filter(b => b.sourceType === 'secondary').length} Secondary Refs</span>
+        <div class="brand-arch-stats">
+          <span class="brand-stat-pill is-official">${officialCount} Official Guidelines</span>
+          <span class="brand-stat-pill is-secondary">${secondaryCount} Published Secondary Refs</span>
+          <span class="brand-stat-pill">${BRAND_ARCHIVE_CATEGORIES.length} Categories</span>
         </div>
       </div>
 
-      <div class="brand-arch-provenance-legend" role="note" aria-label="Verification status key">
-        ${Object.values(BRAND_SOURCE_TYPES).map(t => `
+      <div class="brand-arch-provenance-legend">
+        ${Object.values(BRAND_SOURCE_TYPES).slice(0, 2).map(meta => `
           <div class="brand-legend-item">
-            <span class="brand-ver-badge ${BADGE_CLASS_BY_TYPE[t.id] || ''}">${escapeHtml(t.shortLabel)}</span>
-            <span>${escapeHtml(t.description)}</span>
+            <span class="brand-ver-badge ${verBadgeClass(meta.id)}">${escapeHtml(meta.shortLabel)}</span>
+            <span>${escapeHtml(meta.description)}</span>
           </div>
         `).join('')}
       </div>
 
       <div class="brand-arch-controls">
         <div class="brand-arch-search-wrap">
-          <input type="search" id="brandArchSearch" class="painter-input" placeholder="Search brand name, HEX (#5865F2), role or category..." aria-label="Search brands or HEX colours">
-          <button type="button" class="small-button hidden" id="brandArchClearFocus">Show all brands</button>
+          <input type="search" id="brandArchSearch" placeholder="Search brands, HEX codes, categories (e.g. Spotify, #5865F2, Fintech)..." aria-label="Search Brand Color Archive">
         </div>
         <div class="brand-arch-selects">
-          <select id="brandArchSourceFilter" aria-label="Filter by provenance type">
-            <option value="all">All verification types</option>
-            <option value="official">Official guidelines only</option>
-            <option value="secondary">Published secondary refs only</option>
-            <option value="sampled">Logo / website sampled only</option>
-            <option value="approximate">Approximate only</option>
+          <select id="brandArchSourceSelect" aria-label="Filter by provenance source">
+            <option value="all">All Sources (${BRAND_ARCHIVE.length})</option>
+            <option value="official">Official Guidelines (${officialCount})</option>
+            <option value="secondary">Secondary References (${secondaryCount})</option>
           </select>
-          <select id="brandArchSort" aria-label="Sort brands">
-            <option value="alpha">Sort: Brand Name (A–Z)</option>
-            <option value="alpha-desc">Sort: Brand Name (Z–A)</option>
+          <select id="brandArchSortSelect" aria-label="Sort brand archive">
+            <option value="alpha">Sort: Brand A–Z</option>
             <option value="category">Sort: Category</option>
-            <option value="verification">Sort: Official Guidelines First</option>
-            <option value="closest">Sort: Closest to Active Color (OKLab ΔE)</option>
+            <option value="distance">Sort: Closest to Reference Color</option>
           </select>
         </div>
       </div>
 
-      <div class="brand-arch-cats" id="brandArchCats" role="tablist" aria-label="Filter by brand category">
-        <button type="button" class="lib-cat-chip active" data-bcat="all">All Categories (${BRAND_ARCHIVE.length})</button>
+      <div class="brand-arch-cats" id="brandArchCatPills" role="tablist" aria-label="Brand categories">
+        <button type="button" class="small-button active" data-brand-cat="all" role="tab" aria-selected="true">All (${BRAND_ARCHIVE.length})</button>
         ${BRAND_ARCHIVE_CATEGORIES.map(cat => {
           const count = BRAND_ARCHIVE.filter(b => b.category === cat).length;
-          return `<button type="button" class="lib-cat-chip" data-bcat="${escapeHtml(cat)}">${escapeHtml(cat)} (${count})</button>`;
+          return `<button type="button" class="small-button" data-brand-cat="${escapeHtml(cat)}" role="tab" aria-selected="false">${escapeHtml(cat)} (${count})</button>`;
         }).join('')}
       </div>
 
       <div class="brand-arch-meta-row">
-        <span class="micro-label" id="brandArchCount"></span>
-        <span class="muted" id="brandArchActiveHint" style="font-size:12px;"></span>
+        <span class="micro-label" id="brandArchCountLabel">Showing ${BRAND_ARCHIVE.length} of ${BRAND_ARCHIVE.length} brands</span>
+        <span class="micro-label" id="brandArchActiveRef"></span>
       </div>
 
       <div class="brand-arch-grid" id="brandArchGrid"></div>
@@ -106,135 +110,111 @@ export function initBrandArchiveUI({
   `;
 
   const searchInp = mount.querySelector('#brandArchSearch');
-  const sourceSel = mount.querySelector('#brandArchSourceFilter');
-  const sortSel = mount.querySelector('#brandArchSort');
-  const catsWrap = mount.querySelector('#brandArchCats');
-  const clearFocusBtn = mount.querySelector('#brandArchClearFocus');
+  const sourceSel = mount.querySelector('#brandArchSourceSelect');
+  const sortSel = mount.querySelector('#brandArchSortSelect');
+  const catWrap = mount.querySelector('#brandArchCatPills');
+  const countLabel = mount.querySelector('#brandArchCountLabel');
+  const activeRefLabel = mount.querySelector('#brandArchActiveRef');
   const grid = mount.querySelector('#brandArchGrid');
-  const countEl = mount.querySelector('#brandArchCount');
-  const hintEl = mount.querySelector('#brandArchActiveHint');
 
-  function getFiltered() {
-    const rawQ = state.search.trim().toLowerCase();
-    const hexQ = rawQ.replace(/^#/, '');
-    const activeHex = getActiveHex?.() || '#6628A4';
-
-    let list = BRAND_ARCHIVE.filter(b => {
-      if (state.category !== 'all' && b.category !== state.category) return false;
-      if (state.sourceType !== 'all' && b.sourceType !== state.sourceType) return false;
-      if (rawQ) {
-        if (!b.searchIndex.includes(rawQ) && !b.searchIndex.includes(hexQ)) return false;
-      }
+  function filteredBrands(refHex) {
+    const q = state.query.trim().toLowerCase();
+    const list = BRAND_ARCHIVE.filter(entry => {
+      if (state.category !== 'all' && entry.category !== state.category) return false;
+      if (state.sourceFilter !== 'all' && entry.sourceType !== state.sourceFilter) return false;
+      if (q && !entry.searchIndex.includes(q)) return false;
       return true;
-    });
+    }).map(entry => ({
+      entry,
+      dist: brandDistanceToHex(entry, refHex)
+    }));
 
-    const sourceRank = { official: 0, secondary: 1, sampled: 2, approximate: 3 };
-
-    if (state.sort === 'alpha') {
-      list = [...list].sort((a, b) => a.brand.localeCompare(b.brand));
-    } else if (state.sort === 'alpha-desc') {
-      list = [...list].sort((a, b) => b.brand.localeCompare(a.brand));
+    if (state.sort === 'distance') {
+      list.sort((a, b) => a.dist - b.dist || a.entry.brand.localeCompare(b.entry.brand));
     } else if (state.sort === 'category') {
-      list = [...list].sort((a, b) => a.category.localeCompare(b.category) || a.brand.localeCompare(b.brand));
-    } else if (state.sort === 'verification') {
-      list = [...list].sort((a, b) => (sourceRank[a.sourceType] ?? 9) - (sourceRank[b.sourceType] ?? 9) || a.brand.localeCompare(b.brand));
-    } else if (state.sort === 'closest') {
-      list = [...list].sort((a, b) => brandDistanceToHex(a, activeHex) - brandDistanceToHex(b, activeHex));
+      list.sort((a, b) => a.entry.category.localeCompare(b.entry.category) || a.entry.brand.localeCompare(b.entry.brand));
+    } else {
+      list.sort((a, b) => a.entry.brand.localeCompare(b.entry.brand));
     }
-
-    // If user jumped to a specific brand, keep it pinned to the front when filters didn't exclude it
-    if (state.focusedBrandId) {
-      const idx = list.findIndex(b => b.id === state.focusedBrandId);
-      if (idx > 0) {
-        const [item] = list.splice(idx, 1);
-        list.unshift(item);
-      }
-    }
-
     return list;
   }
 
   function render() {
-    const activeHex = getActiveHex?.() || '#6628A4';
-    const items = getFiltered();
-    if (clearFocusBtn) clearFocusBtn.classList.toggle('hidden', !state.focusedBrandId);
-    if (countEl) countEl.textContent = `${items.length} BRAND${items.length === 1 ? '' : 'S'} SHOWN`;
-    if (hintEl) {
-      hintEl.textContent = state.sort === 'closest'
-        ? `Ranked by perceptual OKLab ΔE proximity to ${activeHex}`
-        : `Click any colour chip to copy HEX · Active specimen: ${activeHex}`;
+    const refHex = normalizeHex(getActiveHex?.()) || '#3157D5';
+    const items = filteredBrands(refHex);
+
+    if (countLabel) {
+      countLabel.textContent = `Showing ${items.length} of ${BRAND_ARCHIVE.length} documented brands`;
+    }
+    if (activeRefLabel) {
+      activeRefLabel.textContent = `Proximity reference: ${refHex}`;
     }
 
-    catsWrap.querySelectorAll('[data-bcat]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.bcat === state.category);
-    });
-
+    if (!grid) return;
     if (!items.length) {
-      grid.innerHTML = `
-        <div class="lib-empty" style="grid-column:1/-1;">
-          <h3>No matching brands found.</h3>
-          <p>Try clearing your search filter, category selection, or provenance filter.</p>
-        </div>
-      `;
+      grid.innerHTML = `<div class="intel-brand-loading">No documented brands matched your current filters. Clear search or choose All Categories.</div>`;
       return;
     }
 
-    grid.innerHTML = items.map(b => {
-      const badgeCls = BADGE_CLASS_BY_TYPE[b.sourceType] || 'is-secondary';
-      const isFocused = b.id === state.focusedBrandId;
-      const dist = brandDistanceToHex(b, activeHex);
+    grid.innerHTML = items.map(({ entry, dist }) => {
+      const focused = state.focusedBrandId === entry.id;
+      const badgeCls = verBadgeClass(entry.sourceType);
+      const badgeText = entry.sourceMeta?.shortLabel || entry.verificationStatus;
       const isExact = dist === 0;
+
       return `
-        <article class="brand-arch-card${isFocused ? ' is-focused' : ''}" data-brand-card="${escapeHtml(b.id)}" style="--card-hue:${b.hue}">
-          <div class="brand-arch-accent"></div>
-          <div class="brand-arch-card-head">
-            <div>
-              <div class="brand-arch-title-row">
-                <h3>${escapeHtml(b.brand)}</h3>
-                <span class="brand-cat-tag">${escapeHtml(b.category)}</span>
-              </div>
-              <div class="brand-prov-row">
-                <span class="brand-ver-badge ${badgeCls}">${escapeHtml(b.sourceMeta.shortLabel)}</span>
-                <span class="brand-ver-date">Verified ${escapeHtml(b.lastVerified)}</span>
-                ${state.sort === 'closest' || isFocused ? `<span class="brand-dist-pill ${isExact ? 'is-exact' : ''}">${isExact ? 'Exact Match ΔE 0.0' : `Nearest ΔE ${dist}`}</span>` : ''}
-              </div>
-            </div>
+        <article class="brand-arch-card${focused ? ' is-focused' : ''}" data-brand-card="${escapeHtml(entry.id)}" style="--card-hue:${entry.hue || 215}">
+          <span class="brand-arch-accent" aria-hidden="true"></span>
+          <div class="brand-arch-title-row">
+            <h3>${escapeHtml(entry.brand)}</h3>
+            <span class="brand-cat-tag">${escapeHtml(entry.category)}</span>
+          </div>
+
+          <div class="brand-prov-row">
+            <span class="brand-ver-badge ${badgeCls}">${escapeHtml(badgeText)}</span>
+            <span class="brand-dist-pill ${isExact ? 'is-exact' : ''}">${isExact ? 'Exact ΔE 0.0' : `Nearest ΔE ${dist}`}</span>
+            <span class="brand-ver-date">Audited ${escapeHtml(entry.lastVerified)}</span>
           </div>
 
           <div class="brand-swatch-strip">
-            ${b.colors.map(c => {
-              const lum = rgbToHsl(hexToRgb(c.hex)).l;
-              const ink = lum < 54 ? '#FFFFFF' : '#171717';
+            ${entry.colors.map(c => {
+              const rgb = hexToRgb(c.hex);
+              const lum = (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
+              const ink = lum < 0.56 ? '#FFFFFF' : '#171717';
               return `
-                <button type="button" class="brand-swatch-chip" style="background:${c.hex};color:${ink}" data-brand-copy-hex="${c.hex}" title="Copy ${c.hex} · ${escapeHtml(c.name)} (${escapeHtml(c.role)})">
+                <button type="button" class="brand-swatch-chip" style="background:${c.hex};color:${ink}" data-arch-copy="${c.hex}" title="Copy ${escapeHtml(c.name)} (${c.hex})">
                   <strong>${c.hex}</strong>
-                  <small>${escapeHtml(c.role)}</small>
+                  <small>${escapeHtml(c.name)}</small>
                 </button>
               `;
             }).join('')}
           </div>
 
           <div class="brand-color-table">
-            ${b.colors.map(c => `
-              <div class="brand-color-row">
-                <span class="brand-color-dot" style="background:${c.hex}"></span>
-                <span class="brand-color-name">${escapeHtml(c.name)}</span>
-                <span class="brand-color-role">${escapeHtml(c.role)}</span>
-                <button type="button" class="brand-hex-inline" data-brand-copy-hex="${c.hex}" title="Copy HEX">${c.hex}</button>
-                <span class="brand-rgb-inline">${escapeHtml(c.rgb)}</span>
-              </div>
-            `).join('')}
+            ${entry.colors.map(c => {
+              const rgb = rgbString(hexToRgb(c.hex));
+              return `
+                <div class="brand-color-row">
+                  <span class="brand-color-dot" style="background:${c.hex}"></span>
+                  <span class="brand-color-name" title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</span>
+                  <span class="brand-color-role">${escapeHtml(c.role)}</span>
+                  <button type="button" class="brand-hex-inline" data-arch-copy="${c.hex}">${c.hex}</button>
+                  <span class="brand-rgb-inline">rgb(${rgb})</span>
+                </div>
+              `;
+            }).join('')}
           </div>
 
-          ${b.notes ? `<p class="brand-arch-notes">${escapeHtml(b.notes)}</p>` : ''}
+          ${entry.notes ? `<p class="brand-arch-notes">${escapeHtml(entry.notes)}</p>` : ''}
 
-          ${b.historical.length ? `
+          ${Array.isArray(entry.historical) && entry.historical.length ? `
             <div class="brand-history-box">
-              ${b.historical.map(h => `
+              <span class="micro-label">HISTORICAL PALETTE TRANSITIONS</span>
+              ${entry.historical.map(h => `
                 <div class="brand-history-row">
                   <span class="micro-label">${escapeHtml(h.era)}:</span>
                   ${h.colors.map(hc => `
-                    <button type="button" class="brand-hist-chip" data-brand-copy-hex="${hc.hex}" title="Historical ${escapeHtml(hc.name)} · Click to copy ${hc.hex}">
+                    <button type="button" class="brand-hist-chip" data-arch-copy="${hc.hex}" title="Copy ${escapeHtml(hc.name)} (${hc.hex})">
                       <i style="background:${hc.hex}"></i>
                       <span>${hc.hex} · ${escapeHtml(hc.name)}</span>
                     </button>
@@ -245,106 +225,94 @@ export function initBrandArchiveUI({
           ` : ''}
 
           <div class="brand-arch-source-line">
-            <span>Source: ${escapeHtml(b.sourceLabel)}</span>
-            <a href="${escapeHtml(b.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="brand-src-link">Open source ↗</a>
+            <span>Source: ${entry.sourceUrl ? `<a class="brand-src-link" href="${escapeHtml(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.sourceLabel)} ↗</a>` : escapeHtml(entry.sourceLabel)}</span>
           </div>
 
           <div class="brand-arch-actions">
-            <button type="button" class="small-button" data-brand-copy-pal="${escapeHtml(b.id)}">
-              <span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.copy}</span>
-              <span>Copy Palette</span>
-            </button>
-            <button type="button" class="small-button" data-brand-cabinet="${escapeHtml(b.id)}">
-              <span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.save}</span>
-              <span>Cabinet</span>
-            </button>
-            <button type="button" class="small-button button-dark" data-brand-inspect="${escapeHtml(b.primaryColor)}">
-              <span>Inspect in Intelligence ↗</span>
-            </button>
+            ${onInspectInIntelligence ? `<button type="button" class="small-button" data-arch-inspect="${entry.primaryColor}">Inspect in Intelligence ↗</button>` : ''}
+            ${onLoadToGenerator ? `<button type="button" class="small-button" data-arch-load="${escapeHtml(entry.id)}">Load to Generator</button>` : ''}
+            ${openSave ? `<button type="button" class="small-button button-dark" data-arch-save="${escapeHtml(entry.id)}">Save to Cabinet</button>` : ''}
           </div>
         </article>
       `;
     }).join('');
 
-    grid.querySelectorAll('[data-brand-copy-hex]').forEach(el => {
-      el.addEventListener('click', () => copy(el.dataset.brandCopyHex));
+    grid.querySelectorAll('[data-arch-copy]').forEach(btn => {
+      btn.addEventListener('click', () => copy?.(btn.dataset.archCopy));
     });
-
-    grid.querySelectorAll('[data-brand-copy-pal]').forEach(el => {
-      el.addEventListener('click', () => {
-        const entry = BRAND_ARCHIVE.find(x => x.id === el.dataset.brandCopyPal);
-        if (!entry) return;
-        const formatted = `${entry.brand} (${entry.category})\n` +
-          entry.colors.map(c => `${c.role}: ${c.name} — ${c.hex} (${c.rgb})`).join('\n');
-        copy(formatted);
+    grid.querySelectorAll('[data-arch-inspect]').forEach(btn => {
+      btn.addEventListener('click', () => onInspectInIntelligence?.(btn.dataset.archInspect));
+    });
+    grid.querySelectorAll('[data-arch-load]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const b = getBrandById(btn.dataset.archLoad);
+        if (b && onLoadToGenerator) onLoadToGenerator(b.hexList, `${b.brand} Brand Palette`);
+      });
+    });
+    grid.querySelectorAll('[data-arch-save]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const b = getBrandById(btn.dataset.archSave);
+        if (b && openSave) {
+          openSave({
+            type: b.hexList.length > 1 ? 'palette' : 'color',
+            colors: b.hexList,
+            defaultName: `${b.brand} (${b.category})`
+          });
+        }
       });
     });
 
-    grid.querySelectorAll('[data-brand-cabinet]').forEach(el => {
-      el.addEventListener('click', () => {
-        const entry = BRAND_ARCHIVE.find(x => x.id === el.dataset.brandCabinet);
-        if (!entry) return;
-        openSave?.({
-          type: 'palette',
-          colors: [...entry.hexList],
-          method: 'brand-archive',
-          defaultName: `${entry.brand} Brand Palette`,
-          source: entry.sourceType,
-          brandId: entry.id
-        });
-      });
-    });
+    if (state.focusedBrandId) {
+      const card = grid.querySelector(`[data-brand-card="${CSS.escape(state.focusedBrandId)}"]`);
+      card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
 
-    grid.querySelectorAll('[data-brand-inspect]').forEach(el => {
-      el.addEventListener('click', () => {
-        onInspectInIntelligence?.(el.dataset.brandInspect);
+  function focusBrand(brandId) {
+    const found = getBrandById(brandId);
+    state.focusedBrandId = found ? found.id : null;
+    if (found) {
+      state.category = 'all';
+      state.sourceFilter = 'all';
+      state.query = '';
+      if (searchInp) searchInp.value = '';
+      if (sourceSel) sourceSel.value = 'all';
+      catWrap?.querySelectorAll('[data-brand-cat]').forEach(btn => {
+        const isAll = btn.dataset.brandCat === 'all';
+        btn.classList.toggle('active', isAll);
+        btn.setAttribute('aria-selected', String(isAll));
       });
-    });
+    }
+    render();
   }
 
   searchInp?.addEventListener('input', e => {
-    state.search = e.target.value;
+    state.query = e.target.value;
     state.focusedBrandId = null;
     render();
   });
   sourceSel?.addEventListener('change', e => {
-    state.sourceType = e.target.value;
+    state.sourceFilter = e.target.value;
+    state.focusedBrandId = null;
     render();
   });
   sortSel?.addEventListener('change', e => {
     state.sort = e.target.value;
     render();
   });
-  catsWrap?.addEventListener('click', e => {
-    const btn = e.target.closest('[data-bcat]');
-    if (!btn) return;
-    state.category = btn.dataset.bcat;
-    render();
-  });
-  clearFocusBtn?.addEventListener('click', () => {
-    state.focusedBrandId = null;
-    state.search = '';
-    if (searchInp) searchInp.value = '';
-    render();
-  });
-
-  function focusBrand(brandId) {
-    const found = BRAND_ARCHIVE.find(b => b.id === brandId);
-    if (!found) return;
-    state.category = 'all';
-    state.sourceType = 'all';
-    state.search = '';
-    if (searchInp) searchInp.value = '';
-    if (sourceSel) sourceSel.value = 'all';
-    state.focusedBrandId = brandId;
-    render();
-    requestAnimationFrame(() => {
-      const card = grid.querySelector(`[data-brand-card="${CSS.escape(brandId)}"]`);
-      card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  catWrap?.querySelectorAll('[data-brand-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.category = btn.dataset.brandCat;
+      state.focusedBrandId = null;
+      catWrap.querySelectorAll('[data-brand-cat]').forEach(x => {
+        const active = x === btn;
+        x.classList.toggle('active', active);
+        x.setAttribute('aria-selected', String(active));
+      });
+      render();
     });
-    toast?.(`Focused ${found.brand} in Brand Color Archive.`);
-  }
+  });
 
   render();
-  return { render, focusBrand };
+  return { render, focusBrand, toast };
 }

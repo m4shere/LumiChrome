@@ -107,11 +107,12 @@
 /* Blend Mode Workspace */
 .blend-op-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;border:1px solid var(--ink);box-shadow:var(--lumi-shadow);background:var(--paper)}
 .blend-op-main{padding:24px;display:flex;flex-direction:column;gap:18px;min-width:0}
-.blend-op-controls-strip{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:16px;align-items:center;padding:12px 14px;border:1px solid var(--line);background:var(--panel)}
-.blend-op-select-wrap{display:grid;gap:6px}
+.blend-op-controls-strip{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:flex-start;padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.blend-op-select-wrap{display:grid;gap:6px;flex:0 0 auto;width:clamp(220px,46%,285px);max-width:100%}
+.blend-op-select-wrap select{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .blend-op-select-wrap label{font:10px 'DM Mono',monospace;color:var(--muted);letter-spacing:.06em}
-.blend-op-opacity-wrap{display:grid;gap:6px;min-width:0}
-.blend-op-opacity-wrap input[type=range]{width:100%;accent-color:var(--brand)}
+.blend-op-opacity-wrap{display:grid;gap:6px;min-width:170px;flex:0 1 210px;width:min(210px,100%)}
+.blend-op-opacity-wrap input[type=range]{width:100%;max-width:210px;margin:0;accent-color:var(--brand)}
 
 .blend-op-preview-stage{display:grid;grid-template-columns:1fr 1.6fr 1fr;border:1px solid var(--ink);min-height:240px}
 .blend-op-card{padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
@@ -150,7 +151,10 @@ body.dark .blend-layout-toggle button.active{background:var(--acid);color:var(--
 @media(max-width:960px){
   .blender-grid,.blend-op-grid{grid-template-columns:1fr}
   .blender-settings,.blend-op-sidebar{border-left:0;border-top:1px solid var(--ink)}
-  .blend-op-controls-strip{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .blend-op-select-wrap,.blend-op-opacity-wrap{flex:1 1 100%;width:100%;max-width:100%}
+  .blend-op-opacity-wrap input[type=range]{max-width:100%}
 }
 @media(max-width:700px){
   .mixer-primary-tabs{grid-template-columns:1fr}

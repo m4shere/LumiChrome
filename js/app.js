@@ -39,6 +39,7 @@ import { initHomeExperience } from './home.js';
 import { hydrateIcons, iconSlot, observeIcons, preloadIcons } from './icons.js';
 import { mountPaletteInputWidget } from './palette-input.js';
 import { bindImageDropzone, decodeImageFile, IMAGE_ACCEPT_ATTR } from './image-upload.js';
+import { updateRouteSeo } from './seo.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -117,10 +118,62 @@ let blenderApi = null;
 let gradientApi = null;
 let pairingsApi = null;
 let intelApi = null;
+let brandArchiveApi = null;
+let brandArchiveLoadPromise = null;
 let learningApi = null;
 let knowledgeApi = null;
 let painterLabApi = null;
 let skipNextToolRandomize = false;
+
+async function ensureBrandArchivePage(hashStr = '') {
+  const mount = document.getElementById('brandArchiveMount');
+  if (!mount) return null;
+  if (!brandArchiveApi) {
+    if (!brandArchiveLoadPromise) {
+      brandArchiveLoadPromise = Promise.all([
+        import('./intelligence/brand-archive-data.js'),
+        import('./intelligence/brand-archive.js')
+      ]).then(([, uiMod]) => {
+        brandArchiveApi = uiMod.initBrandArchiveUI({
+          mount,
+          getActiveHex: () => intelApi?.getActiveHex?.() || '#3157D5',
+          copy,
+          toast,
+          openSave,
+          onInspectInIntelligence: hex => {
+            skipNextToolRandomize = true;
+            location.hash = `#intelligence?color=${encodeURIComponent(hex)}`;
+          },
+          onLoadToGenerator: (colors, name) => {
+            state.palette = colors.map(hex => ({ hex, locked: false }));
+            if ($('#baseColor')) $('#baseColor').value = colors[0];
+            if ($('#baseHex')) $('#baseHex').value = colors[0];
+            if ($('#paletteSize')) $('#paletteSize').value = String(colors.length);
+            renderPalette();
+            skipNextToolRandomize = true;
+            location.hash = '#generator';
+            toast(`Loaded "${name}" into Palette Generator.`);
+          }
+        });
+        return brandArchiveApi;
+      }).catch(err => {
+        brandArchiveLoadPromise = null;
+        throw err;
+      });
+    }
+    await brandArchiveLoadPromise;
+  }
+  const qIdx = String(hashStr || '').indexOf('?');
+  if (qIdx !== -1) {
+    const q = new URLSearchParams(hashStr.slice(qIdx + 1));
+    const brandId = q.get('brand');
+    if (brandId) brandArchiveApi?.focusBrand?.(brandId);
+    else brandArchiveApi?.render?.();
+  } else {
+    brandArchiveApi?.render?.();
+  }
+  return brandArchiveApi;
+}
 
 function randomizeToolEntry(page) {
   if (page === 'generator') {
@@ -163,8 +216,7 @@ function randomizeToolEntry(page) {
   if (page === 'gradient') { gradientApi?.randomizeBaseColors?.(); gradientApi?.syncCabinetImport?.(); return true; }
   if (page === 'pairings') { pairingsApi?.randomizeStudio?.(); return true; }
   if (page === 'intelligence') {
-    const rawRoute = (location.hash || '#home').slice(1).split('?')[0];
-    intelApi?.randomizeColor?.(rawRoute === 'brand-archive' ? 'archive' : 'analysis');
+    intelApi?.randomizeColor?.('analysis');
     return true;
   }
   if (page === 'learning') { learningApi?.randomizeBaseColors?.(); return true; }
@@ -172,32 +224,35 @@ function randomizeToolEntry(page) {
   return false;
 }
 
+function closeMobileNavDrawer() {
+  const nav = $('#mainNav');
+  const burger = $('#mobileMenu');
+  if (nav) nav.classList.remove('open');
+  if (burger) burger.setAttribute('aria-expanded', 'false');
+  document.querySelectorAll('.nav-dropdown.is-open').forEach(d => {
+    d.classList.remove('is-open');
+    d.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+  });
+}
+
 function navigate() {
   let route = (location.hash || '#home').slice(1).split('?')[0];
-  const isBrandArchiveRoute = route === 'brand-archive';
   if (route === 'colour-mixer') route = 'blender';
-  if (isBrandArchiveRoute) route = 'intelligence';
   const toolRoutes = ['generator', 'picker', 'extractor', 'wheel', 'contrast', 'converter', 'science', 'blender', 'gradient', 'shades', 'pairings', 'intelligence', 'learning', ...PAINTER_ROUTES];
-  const libraryRoutes = ['library', 'shades', 'pairings', 'gradient-library'];
-  const valid = ['home', 'library', 'tools', 'cabinet', 'about', 'gradient-library', 'knowledge', ...toolRoutes];
+  const libraryRoutes = ['library', 'shades', 'pairings', 'gradient-library', 'brand-archive'];
+  const valid = ['home', 'library', 'tools', 'cabinet', 'about', 'gradient-library', 'knowledge', 'brand-archive', ...toolRoutes];
   const page = valid.includes(route) ? route : 'home';
   const hasQuery = location.hash.includes('?');
-  const shouldRandomize = toolRoutes.includes(page) && !skipNextToolRandomize && !hasQuery && !isBrandArchiveRoute;
+  const shouldRandomize = toolRoutes.includes(page) && !skipNextToolRandomize && !hasQuery;
   skipNextToolRandomize = false;
 
   $$('.page').forEach(p => p.classList.toggle('active', p.dataset.route === page));
   $$('.nav-link').forEach(a => a.classList.toggle('active',
     a.dataset.page === page ||
-    (isBrandArchiveRoute && a.dataset.page === 'library') ||
     (libraryRoutes.includes(page) && a.dataset.page === 'library') ||
-    (toolRoutes.includes(page) && !libraryRoutes.includes(page) && !isBrandArchiveRoute && a.dataset.page === 'tools')
+    (toolRoutes.includes(page) && !libraryRoutes.includes(page) && a.dataset.page === 'tools')
   ));
-  $('#navLibraryWrap')?.classList.remove('is-open');
-  $('#navLibraryBtn')?.setAttribute('aria-expanded', 'false');
-  $('#navToolsWrap')?.classList.remove('is-open');
-  $('#navToolsBtn')?.setAttribute('aria-expanded', 'false');
-  $('#mainNav').classList.remove('open');
-  $('#mobileMenu').setAttribute('aria-expanded', 'false');
+  closeMobileNavDrawer();
 
   if (shouldRandomize) {
     randomizeToolEntry(page);
@@ -210,11 +265,13 @@ function navigate() {
     if (page === 'blender') blenderApi?.restoreFromHash(location.hash);
     if (page === 'gradient') { gradientApi?.restoreFromHash(location.hash); gradientApi?.syncCabinetImport(); }
     if (page === 'pairings') pairingsApi?.restoreFromHash(location.hash);
-    if (page === 'intelligence') intelApi?.onEnter?.(isBrandArchiveRoute ? 'archive' : 'analysis', location.hash);
+    if (page === 'intelligence') intelApi?.onEnter?.('analysis', location.hash);
     if (PAINTER_ROUTES.includes(page)) painterLabApi?.onRouteEnter?.(page, location.hash);
   }
+  if (page === 'brand-archive') ensureBrandArchivePage(location.hash);
   if (page === 'knowledge') knowledgeApi?.restoreFromHash(location.hash);
   if (page === 'cabinet') renderCabinet();
+  updateRouteSeo(page);
   syncJumpTopButton();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -224,7 +281,7 @@ function syncJumpTopButton() {
   if (!btn) return;
   let route = (location.hash || '#home').slice(1).split('?')[0];
   if (route === 'colour-mixer') route = 'blender';
-  const isLibrary = ['shades', 'library', 'pairings', 'gradient-library'].includes(route);
+  const isLibrary = ['shades', 'library', 'pairings', 'gradient-library', 'brand-archive'].includes(route);
   btn.classList.toggle('hidden', !isLibrary || window.scrollY < 320);
 }
 window.addEventListener('scroll', syncJumpTopButton, { passive: true });
@@ -233,9 +290,24 @@ $('#libraryJumpTop')?.addEventListener('click', () => {
 });
 
 window.addEventListener('hashchange', navigate);
-$('#mobileMenu').addEventListener('click', () => {
+$('#mobileMenu').addEventListener('click', e => {
+  e.stopPropagation();
   const open = $('#mainNav').classList.toggle('open');
   $('#mobileMenu').setAttribute('aria-expanded', String(open));
+  if (!open) closeMobileNavDrawer();
+});
+$('#mainNav')?.addEventListener('click', e => {
+  if (e.target.closest('a[href]')) closeMobileNavDrawer();
+});
+document.addEventListener('click', e => {
+  if ($('#mainNav')?.classList.contains('open') && !e.target.closest('#mainNav') && !e.target.closest('#mobileMenu')) {
+    closeMobileNavDrawer();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#mainNav')?.classList.contains('open')) {
+    closeMobileNavDrawer();
+  }
 });
 $$('[data-open-tool]').forEach(a => a.addEventListener('click', () => { location.hash = a.dataset.openTool; }));
 $('#year').textContent = new Date().getFullYear();

@@ -92,6 +92,7 @@
     import { ALL_PAIRINGS, CURATED_PAIRINGS, SANZO_WADA_PAIRINGS } from '../js/pairings-data.js';
     import { getPairingTitle } from '../js/pairings.js';
     import { loadBrandArchiveData, isBrandArchiveLoaded } from '../js/intelligence/brand-data.js';
+    import { ROUTE_SEO } from '../js/seo.js';
     import {
       setupMobileTabs,
       termBtn,
@@ -530,14 +531,17 @@
       const thumbEntries = getAllToolThumbnails();
       const thumbStatuses = await Promise.all(thumbEntries.map(t => fetch('../' + t.path).then(r => r.ok)));
       const iconHtmlCheck = iconSlot('unlock', 'sm') + iconSlot('pin', 'sm') + iconSlot('eye-off', 'sm');
-      const painterWebpOnly = thumbEntries.filter(t => t.path.includes('painter-lab/')).every(t => t.path.endsWith('.webp'));
-      check('Phase A Central Thumbnail Manifest & Unified Icon Registry resolve cleanly with .webp Painter thumbs & SVG cache',
+      const painterWebpOnly = thumbEntries.filter(t => t.path.includes('painters-lab/')).every(t => t.path.endsWith('.webp'));
+      const allowedThumbDirs = new Set(['creation-and-generation', 'utility-and-experiments', 'theory-and-learning', 'painters-lab']);
+      const thumbDirsClean = thumbEntries.every(t => allowedThumbDirs.has(t.path.split('/')[2]));
+      check('Phase A Central Thumbnail Manifest & Unified Icon Registry resolve cleanly with 4-folder .webp structure & SVG cache',
         thumbEntries.length >= 21
         && thumbEntries.every(t => t.path.startsWith('assets/tool-thumbnails/'))
+        && thumbDirsClean
         && painterWebpOnly
         && thumbStatuses.every(Boolean)
         && iconHtmlCheck.includes('<svg') && !iconHtmlCheck.includes('📌'),
-        `thumbs=${thumbEntries.length}/${thumbStatuses.filter(Boolean).length} ok, painterWebpOnly=${painterWebpOnly}, iconsCached=${iconHtmlCheck.includes('<svg')}`);
+        `thumbs=${thumbEntries.length}/${thumbStatuses.filter(Boolean).length} ok, dirsClean=${thumbDirsClean}, painterWebpOnly=${painterWebpOnly}`);
 
       // --- Phase B: Colour Modifier Alpha + Per-Swatch Override + Multi-HEX + Interactive Divider ---
       const alphaOut = applyColorModifications('#3157D580', { ...neutral, lighten: 15 });
@@ -610,6 +614,18 @@
         && nearDiscord[0]?.id === 'discord' && nearDiscord[0]?.isExactMatch === false && nearDiscord[0]?.deltaE > 0
         && palWhiteOnly[0]?.comparisonNote.includes('Full-palette mean'),
         `lazy=${!beforeArchiveLoaded}->${afterArchiveLoaded}, brands=${BRAND_ARCHIVE.length}, exact=${exactDiscord[0]?.brand}(ΔE=${exactDiscord[0]?.deltaE}), near=${nearDiscord[0]?.label}(ΔE=${nearDiscord[0]?.deltaE})`);
+
+      // --- Final Corrections: Unique per-route SEO titles & descriptions ---
+      const seoValues = Object.values(ROUTE_SEO);
+      const uniqueTitles = new Set(seoValues.map(x => x.title));
+      const uniqueDescs = new Set(seoValues.map(x => x.description));
+      const allSeoValid = seoValues.length >= 29
+        && uniqueTitles.size === seoValues.length
+        && uniqueDescs.size === seoValues.length
+        && seoValues.every(x => x.title.length > 20 && x.description.length >= 90 && x.description.length <= 185);
+      check('SEO Route Metadata provides unique titles and descriptions for all 29 routes without duplicate metadata',
+        allSeoValid,
+        `routes=${seoValues.length}, uniqueTitles=${uniqueTitles.size}, uniqueDescs=${uniqueDescs.size}`);
     } catch (err) {
       check('Unexpected runtime exception', false, `${err?.name}: ${err?.message}`);
     }

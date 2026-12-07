@@ -65,7 +65,7 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
 
   const state = {
     hex: randomHex(),
-    activeTab: 'analysis', // 'analysis' | 'brands' | 'archive'
+    activeTab: 'analysis', // 'analysis' | 'brands'
     brandScope: 'all', // 'all' | 'primary' | 'palette'
     steps: 7,
     scene: 'car',
@@ -75,47 +75,22 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
     uiDark: false,
     cvdType: 'normal',
     cvdSeverity: 1,
-    customFg: '#FFFFFF',
-    pendingBrandId: null
+    customFg: '#FFFFFF'
   };
 
-  let brandArchiveApi = null;
-  let archiveMountPromise = null;
+  let brandLoadPromise = null;
 
-  async function ensureBrandModules() {
-    if (brandArchiveApi && isBrandArchiveLoaded()) return brandArchiveApi;
-    if (!archiveMountPromise) {
-      archiveMountPromise = Promise.all([
-        loadBrandArchiveData(),
-        import('./brand-archive.js')
-      ]).then(([, uiMod]) => {
-        const archMount = document.getElementById('intelBrandArchiveRoot');
-        if (archMount && !brandArchiveApi) {
-          brandArchiveApi = uiMod.initBrandArchiveUI({
-            mount: archMount,
-            getActiveHex: () => state.hex,
-            copy,
-            toast,
-            openSave,
-            onInspectInIntelligence: hex => {
-              setSection('analysis');
-              setColor(hex);
-              toast(`Inspecting ${hex} in Color Intelligence.`);
-            }
-          });
-        }
+  async function ensureBrandData() {
+    if (isBrandArchiveLoaded()) return;
+    if (!brandLoadPromise) {
+      brandLoadPromise = loadBrandArchiveData().then(() => {
         renderBrands();
-        if (state.pendingBrandId && brandArchiveApi) {
-          brandArchiveApi.focusBrand(state.pendingBrandId);
-          state.pendingBrandId = null;
-        }
-        return brandArchiveApi;
       }).catch(err => {
-        archiveMountPromise = null;
+        brandLoadPromise = null;
         throw err;
       });
     }
-    return archiveMountPromise;
+    return brandLoadPromise;
   }
 
   function setColor(nextHex) {
@@ -126,7 +101,7 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
   }
 
   function setSection(tabName) {
-    const allowed = ['analysis', 'brands', 'archive'];
+    const allowed = ['analysis', 'brands'];
     const next = allowed.includes(tabName) ? tabName : 'analysis';
     state.activeTab = next;
 
@@ -138,21 +113,8 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
       panel.classList.toggle('hidden', panel.dataset.intelPanel !== next);
     });
 
-    if (next === 'brands' || next === 'archive') {
-      ensureBrandModules().then(api => {
-        if (next === 'archive' && api) api.render();
-      });
-    }
-  }
-
-  function openBrandInArchive(brandId) {
-    state.pendingBrandId = brandId;
-    setSection('archive');
-    if (brandArchiveApi) {
-      brandArchiveApi.focusBrand(brandId);
-      state.pendingBrandId = null;
-    } else {
-      ensureBrandModules();
+    if (next === 'brands') {
+      ensureBrandData().then(() => renderBrands());
     }
   }
 
@@ -348,7 +310,7 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
     const bHost = document.getElementById('intelBrandsGrid');
     if (!bHost) return;
     if (!isBrandArchiveLoaded()) {
-      bHost.innerHTML = `<div class="intel-brand-loading">Loading verified Brand Color Archive…</div>`;
+      bHost.innerHTML = `<div class="intel-brand-loading">Loading similar brand colour matches…</div>`;
       return;
     }
 
@@ -387,7 +349,6 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
 
           <div class="intel-brand-footer">
             <button type="button" class="small-button" data-intel-pick="${b.matchHex}">Inspect ${b.matchHex}</button>
-            <button type="button" class="small-button button-dark" data-intel-open-brand="${escapeHtml(b.id)}">Open in Archive ↗</button>
           </div>
         </article>
       `;
@@ -395,9 +356,6 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
 
     bHost.querySelectorAll('[data-intel-pick]').forEach(b => {
       b.addEventListener('click', () => setColor(b.dataset.intelPick));
-    });
-    bHost.querySelectorAll('[data-intel-open-brand]').forEach(b => {
-      b.addEventListener('click', () => openBrandInArchive(b.dataset.intelOpenBrand));
     });
   }
 
@@ -464,9 +422,6 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
     renderHarmonies();
     renderContextAndVision();
     renderContrastAndSimilarity();
-    if (brandArchiveApi && state.activeTab === 'archive') {
-      brandArchiveApi.render();
-    }
     hydrateIcons(root);
   }
 
@@ -573,17 +528,12 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
       const q = new URLSearchParams(hashStr.slice(idx + 1));
       const c = normalizeHex(q.get('color'));
       if (c) state.hex = c;
-      const b = q.get('brand');
-      if (b) {
-        state.pendingBrandId = b;
-        tab = 'archive';
-      }
       const reqTab = q.get('tab');
-      if (reqTab) tab = reqTab;
+      if (reqTab === 'analysis' || reqTab === 'brands') tab = reqTab;
     }
     if (tab) setSection(tab);
     render();
-    ensureBrandModules();
+    ensureBrandData();
   }
 
   function restoreFromHash(hashStr) {
@@ -594,10 +544,10 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
     state.hex = randomHex();
     setSection(tab);
     render();
-    ensureBrandModules();
+    ensureBrandData();
   }
 
   // Initial lightweight render of Analysis panels (no brand-archive-data fetch on startup)
   render();
-  return { setColor, setSection, onEnter, restoreFromHash, render, randomizeColor, openBrandInArchive };
+  return { setColor, setSection, onEnter, restoreFromHash, render, randomizeColor, getActiveHex: () => state.hex };
 }

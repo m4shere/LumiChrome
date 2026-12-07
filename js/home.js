@@ -119,7 +119,9 @@ export function initHomeExperience() {
       const subTitle = document.getElementById('megaSubTitle');
       if (subTitle) subTitle.textContent = megaLabels[key] || 'TOOLS';
     };
-    catBtn.addEventListener('mouseenter', activate);
+    catBtn.addEventListener('mouseenter', () => {
+      if (window.innerWidth > 820) activate();
+    });
     catBtn.addEventListener('focus', activate);
     catBtn.addEventListener('click', e => { e.stopPropagation(); activate(); });
   });

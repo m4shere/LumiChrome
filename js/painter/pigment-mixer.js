@@ -89,11 +89,14 @@ export function initPigmentMixer(ctx) {
           </div>
           <div class="painter-field">
             <div class="painter-field-head"><label for="pmixMaxPigs">Max Pigments per Recipe</label></div>
-            <select class="painter-select" id="pmixMaxPigs">
-              <option value="2">Up to 2 pigments</option>
-              <option value="3" selected>Up to 3 pigments</option>
-              <option value="4">Up to 4 pigments</option>
-            </select>
+            <div class="pmix-select-wrap">
+              <select class="painter-select" id="pmixMaxPigs">
+                <option value="2">Up to 2 pigments</option>
+                <option value="3" selected>Up to 3 pigments</option>
+                <option value="4">Up to 4 pigments</option>
+              </select>
+              <span class="lumi-icon pmix-select-chevron" aria-hidden="true">${UI_ICONS.chevronDown}</span>
+            </div>
           </div>
         </div>
 
@@ -105,17 +108,23 @@ export function initPigmentMixer(ctx) {
 
           <div class="painter-field">
             <div class="painter-field-head"><label for="pmixCatFilter">Category Filter</label></div>
-            <select class="painter-select" id="pmixCatFilter">
-              <option value="All">All Commercial Media + Pigments</option>
-              ${ART_SUPPLY_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
-              <option value="Traditional Pigments">Traditional Pigments (C.I. Archive)</option>
-            </select>
+            <div class="pmix-select-wrap">
+              <select class="painter-select" id="pmixCatFilter">
+                <option value="All">All Commercial Media + Pigments</option>
+                ${ART_SUPPLY_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+                <option value="Traditional Pigments">Traditional Pigments (C.I. Archive)</option>
+              </select>
+              <span class="lumi-icon pmix-select-chevron" aria-hidden="true">${UI_ICONS.chevronDown}</span>
+            </div>
           </div>
 
           <div class="painter-field">
             <div class="painter-field-head"><label for="pmixStarterSelect">Active Colour Set / Box</label></div>
             <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;">
-              <select class="painter-select" id="pmixStarterSelect"></select>
+              <div class="pmix-select-wrap">
+                <select class="painter-select" id="pmixStarterSelect"></select>
+                <span class="lumi-icon pmix-select-chevron" aria-hidden="true">${UI_ICONS.chevronDown}</span>
+              </div>
               <button type="button" class="tiny-action" id="pmixApplyStarterBtn">
                 <span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.upload}</span>
                 <span>Apply</span>
@@ -167,12 +176,18 @@ export function initPigmentMixer(ctx) {
               </div>
               <input type="text" class="painter-input" id="pmixCustomBrand" placeholder="Brand / Set (optional)">
               <div class="painter-row">
-                <select class="painter-select" id="pmixCustomTrans" style="flex:1;">
-                  <option>Transparent</option><option>Semi-Transparent</option><option>Semi-Opaque</option><option>Opaque</option>
-                </select>
-                <select class="painter-select" id="pmixCustomTint" style="flex:1;">
-                  <option>Low</option><option selected>Medium</option><option>High</option><option>Very High</option>
-                </select>
+                <div class="pmix-select-wrap" style="flex:1;min-width:120px;">
+                  <select class="painter-select" id="pmixCustomTrans">
+                    <option>Transparent</option><option>Semi-Transparent</option><option>Semi-Opaque</option><option>Opaque</option>
+                  </select>
+                  <span class="lumi-icon pmix-select-chevron" aria-hidden="true">${UI_ICONS.chevronDown}</span>
+                </div>
+                <div class="pmix-select-wrap" style="flex:1;min-width:120px;">
+                  <select class="painter-select" id="pmixCustomTint">
+                    <option>Low</option><option selected>Medium</option><option>High</option><option>Very High</option>
+                  </select>
+                  <span class="lumi-icon pmix-select-chevron" aria-hidden="true">${UI_ICONS.chevronDown}</span>
+                </div>
               </div>
               <button type="button" class="small-button" id="pmixAddCustomBtn">
                 <span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.plus}</span>

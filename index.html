@@ -4,9 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="LUMICHROME — an expressive color studio for exploring, generating, extracting and collecting color.">
-  <title>LUMICHROME — The Art & Science of Color</title>
+  <meta name="description" content="Explore perceptual colour science, OKLCH palette generation, Painter's Lab pigment physics, Color Intelligence, gradients, and open colour libraries.">
+  <title>LUMICHROME — The Art &amp; Science of Color Studio</title>
+  <link rel="canonical" id="canonicalLink" href="./">
   <link rel="icon" href="assets/lumichrome-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/extractor-thumb.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LUMICHROME">
+  <meta property="og:title" content="LUMICHROME — The Art &amp; Science of Color Studio">
+  <meta property="og:description" content="Explore perceptual colour science, OKLCH palette generation, Painter's Lab pigment physics, Color Intelligence, gradients, and open colour libraries.">
+  <meta property="og:image" content="assets/extractor-thumb.jpg">
+  <meta property="og:image:alt" content="LUMICHROME expressive digital colour studio and palette preview">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LUMICHROME — The Art &amp; Science of Color Studio">
+  <meta name="twitter:description" content="Explore perceptual colour science, OKLCH palette generation, Painter's Lab pigment physics, Color Intelligence, gradients, and open colour libraries.">
+  <meta name="twitter:image" content="assets/extractor-thumb.jpg">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "LUMICHROME",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Web Browser",
+      "isAccessibleForFree": true,
+      "description": "Browser-based colour science laboratory, palette generator, OKLCH and WCAG analyser, gradient studio, and Painter's Lab for digital and physical colour workflows.",
+      "codeRepository": "https://github.com/m4shere/LumiChrome"
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -54,7 +78,7 @@
           <button type="button" class="nav-link nav-dropdown-trigger" id="navToolsBtn" data-page="tools" aria-expanded="false" aria-haspopup="true">
             <span class="lumi-icon lumi-icon-sm" data-icon="tools" aria-hidden="true"></span>
             <span>Tools</span>
-            <span class="nav-caret" aria-hidden="true">▾</span>
+            <span class="nav-caret" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
           </button>
           <div class="nav-dropdown-menu nav-mega-menu" role="menu">
             <div class="mega-col mega-cats" role="tablist" aria-label="Tool categories">
@@ -95,7 +119,7 @@
           <button type="button" class="nav-link nav-dropdown-trigger" id="navLibraryBtn" data-page="library" aria-expanded="false" aria-haspopup="true">
             <span class="lumi-icon lumi-icon-sm" data-icon="library" aria-hidden="true"></span>
             <span>Library</span>
-            <span class="nav-caret" aria-hidden="true">▾</span>
+            <span class="nav-caret" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
           </button>
           <div class="nav-dropdown-menu" role="menu">
             <a href="#shades" role="menuitem">Color Library</a>
@@ -106,6 +130,10 @@
           </div>
         </div>
         <a href="#about" class="nav-link" data-page="about"><span class="lumi-icon lumi-icon-sm" data-icon="about" aria-hidden="true"></span><span>About</span></a>
+        <div class="mobile-nav-footer">
+          <a href="#cabinet" class="mobile-nav-util-btn">Open Cabinet ↗</a>
+          <a href="https://github.com/m4shere/LumiChrome" target="_blank" rel="noopener noreferrer" class="mobile-nav-util-btn">GitHub ↗</a>
+        </div>
       </nav>
       <div class="top-actions">
         <a class="icon-button topbar-gh" href="https://github.com/m4shere/LumiChrome" target="_blank" rel="noopener noreferrer" title="Star LumiChrome on GitHub" aria-label="LumiChrome GitHub repository">
@@ -239,11 +267,10 @@
             <div class="home-about-copy">
               <p class="eyebrow">ABOUT LUMICHROME</p>
               <h2>Between eye, pigment &amp; perceptual science.</h2>
-              <p>LUMICHROME unites digital colour tools, mathematical palette generation (Golden Angle &amp; OKLCH), gradient exploration, Color Intelligence, colour inspiration references, a documented Brand Color Archive, interactive learning guides, and the 8-tool Painter's Lab for pigment mixing, glazing, and tonal study.</p>
+              <p>LUMICHROME unites digital colour tools, mathematical palette generation (Golden Angle &amp; OKLCH), gradient exploration, Color Intelligence, interactive learning guides, and the 8-tool Painter's Lab for pigment mixing, glazing, and tonal study.</p>
             </div>
             <div class="home-about-actions">
               <a class="button button-dark" href="#about">Read more about LUMICHROME ↗</a>
-              <a class="button button-outline" href="#brand-archive">Explore Brand Archive</a>
               <a class="button button-outline" href="#knowledge">Browse Reference Guides</a>
             </div>
           </div>
@@ -1313,7 +1340,6 @@
         <nav class="intel-section-tabs" id="intelSectionTabs" aria-label="Color Intelligence sections">
           <button type="button" class="intel-tab-btn active" data-intel-tab="analysis">Color Analysis</button>
           <button type="button" class="intel-tab-btn" data-intel-tab="brands">Similar Brand Colors</button>
-          <button type="button" class="intel-tab-btn" data-intel-tab="archive">Brand Color Archive</button>
         </nav>
 
         <div class="intel-tab-panel" id="intelPanelAnalysis" data-intel-panel="analysis">
@@ -1395,7 +1421,6 @@
               <div><p class="eyebrow">06 / PERCEPTUAL DISTANCE (OKLAB ΔE)</p><h2>Visual Similarity</h2></div>
               <div class="intel-actions">
                 <button type="button" class="small-button" data-intel-jump="brands">Similar Brand Colors ↗</button>
-                <button type="button" class="small-button button-dark" data-intel-jump="archive">Open Brand Color Archive ↗</button>
               </div>
             </div>
             <div class="intel-sim-grid" id="intelSimilarityGrid"></div>
@@ -1408,7 +1433,7 @@
               <div>
                 <p class="eyebrow">07 / PERCEPTUAL BRAND MATCHING (OKLAB ΔE)</p>
                 <h2>Similar Brand Colors</h2>
-                <p class="muted" style="margin:6px 0 0;font-size:13.5px;">Compares your active colour or generated harmony palette against the documented Brand Color Archive. Exact HEX matches (ΔE 0.0) are explicitly distinguished from perceptual similarity.</p>
+                <p class="muted" style="margin:6px 0 0;font-size:13.5px;">Compares your active colour or generated harmony palette against curated documented brand colour palettes. Exact HEX matches (ΔE 0.0) are explicitly distinguished from perceptual similarity.</p>
               </div>
               <div class="intel-brand-scope-pills" id="intelBrandScopeTabs" role="group" aria-label="Brand comparison mode">
                 <button type="button" class="small-button active" data-brand-scope="all">Any Documented Color</button>
@@ -1419,10 +1444,13 @@
             <div class="intel-brands-grid" id="intelBrandsGrid"></div>
           </section>
         </div>
+      </section>
 
-        <div class="intel-tab-panel hidden" id="intelPanelArchive" data-intel-panel="archive">
-          <div id="intelBrandArchiveRoot"></div>
-        </div>
+      <!-- BRAND COLOR ARCHIVE (Standalone Library Page) -->
+      <section class="page intelligence-page" id="page-brand-archive" data-route="brand-archive">
+        <div class="tool-topline"><a href="#library">← Palette Library</a><span>LIBRARY 05 / BRAND COLOR ARCHIVE</span><a href="#intelligence">Color Intelligence ↗</a></div>
+        <div class="tool-title-row"><div><p class="eyebrow">DOCUMENTED BRAND IDENTITIES / SEARCH &amp; COMPARE</p><h1>Brand Color <em>Archive.</em></h1><p>Explore verified primary and secondary brand colour palettes across categories, filter by provenance status, inspect historical transitions, and sort by OKLab similarity.</p></div><div class="tool-stamp">VERIFIED<br><b>ΔE SORT</b></div></div>
+        <div id="brandArchiveMount"></div>
       </section>
 
       <!-- COLOR LEARNING LAB -->
@@ -1519,14 +1547,14 @@
         <div class="page-heading">
           <p class="eyebrow">ABOUT LUMICHROME / STUDIO CAPABILITIES</p>
           <h1>Between the<br><em>eye, pigment &amp; idea.</em></h1>
-          <p>LUMICHROME is an open colour studio uniting perceptual colour science, palette generation, gradient exploration, Color Intelligence, colour inspiration, a documented Brand Color Archive, learning resources, and the traditional Painter's Lab.</p>
+          <p>LUMICHROME is an open colour studio uniting perceptual colour science, palette generation, gradient exploration, Color Intelligence, colour libraries, learning resources, and the traditional Painter's Lab.</p>
         </div>
         <div class="about-grid">
           <div class="about-graphic"><span>LIGHT</span><div class="about-spectrum"></div><span>PIGMENT</span></div>
           <div class="about-copy">
             <p class="eyebrow">THE ART &amp; SCIENCE OF COLOR</p>
             <h2>Built for designers,<br>developers &amp; painters.</h2>
-            <p>Digital interfaces demand mathematical precision: Golden Angle &amp; OKLCH palette generation, multi-format conversion, WCAG 2.x luminance contrast verification, Machado (2009) colour-vision simulation, gradient studio exploration, and perceptual distance comparison against the Brand Color Archive and external visual inspiration references.</p>
+            <p>Digital interfaces demand mathematical precision: Golden Angle &amp; OKLCH palette generation, multi-format conversion, WCAG 2.x luminance contrast verification, Machado (2009) colour-vision simulation, gradient studio exploration, and perceptual distance comparison across open colour collections.</p>
             <p>Physical studio work demands material behaviour: Painter's Lab models commercial paint, watercolour &amp; marker sets alongside C.I. pigments in Pigment Mixer, subtractive washes in Watercolour Layering Lab, multi-pen hatching and comic halftones in Optical Mixing Studio, Light &amp; Atmosphere colour shifts, Value &amp; Tonal checking, and educational guides in Color Learning Lab &amp; Reference Guides.</p>
             <p class="about-signoff">Explore. Perceive. Paint. Create.</p>
           </div>
@@ -1552,10 +1580,10 @@
               <h3>Color Science &amp; Color Intelligence</h3>
               <p>Inspect OKLCH/OKLab coordinates, WCAG AAA/AA readability, real-world UI &amp; product contexts, Machado CVD simulation, and perceptual OKLab ΔE library comparison.</p>
             </a>
-            <a class="about-pillar-card" href="#brand-archive">
-              <span class="micro-label">04 / BRAND SYSTEMS &amp; REFERENCES</span>
-              <h3>Brand Color Archive &amp; Inspiration</h3>
-              <p>Browse documented brand palettes across Social Media, Technology, Design Tools, Finance, Entertainment &amp; Gaming with source provenance, role labels, similarity matching and inspiration discovery.</p>
+            <a class="about-pillar-card" href="#pairings">
+              <span class="micro-label">04 / TWO-COLOUR EDITORIAL SYSTEMS</span>
+              <h3>Duo Archive &amp; Color Pairing</h3>
+              <p>Browse editorial two-colour pairings alongside Sanzo Wada Vol. 1 combinations, evaluate graphic contrast ratios, and preview ink-on-surface compositions live.</p>
             </a>
             <a class="about-pillar-card" href="#pigment-mixer">
               <span class="micro-label">05 / TRADITIONAL ART WORKSHOP</span>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!--
+    LUMICHROME is currently structured as a hash-routed single-page application (#route).
+    Search engines treat #fragment URLs as client-side jumps within the root document, so
+    only the canonical indexable root HTML URL is listed here.
+    Update <loc> if deployed to a custom production domain instead of GitHub Pages.
+  -->
+  <url>
+    <loc>https://m4shere.github.io/LumiChrome/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
