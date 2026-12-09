@@ -219,7 +219,7 @@ export function renderPairingPreview([c1, c2], layout = 'pigment', names = [], l
   if (layout === 'image') {
     return `
       <div class="duo-preview duo-prev-image${sizeClass}" style="background:${c2}">
-        <img src="assets/Duo-color-test-image.webp" alt="" loading="lazy">
+        <img src="assets/tool-thumbnails/Duo-color-test-image.webp" alt="" loading="lazy">
         <div class="duo-img-wash" style="background:${c1}"></div>
         <div class="duo-img-accent" style="background:${c2};color:${ink2}">${c1} + ${c2}</div>
       </div>
