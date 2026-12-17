@@ -637,6 +637,8 @@ export function initColourModifier(ctx) {
 
   imgDock = ctx.mountImageWorkflowPanel?.(mount.querySelector('#modImageDock'), {
     title: 'IMAGE COMPARISON (DRAG DIVIDER FOR BEFORE ↔ AFTER)',
+    initialSampleUrl: 'assets/tool-thumbnails/Sample-images/colour-modifier.webp',
+    initialName: 'Sample Modifier Study',
     defaultCount: 5,
     autoExtract: true,
     extractLabel: 'Extract & Load Palette',

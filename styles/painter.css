@@ -214,17 +214,48 @@ select.painter-select {
   color: #081214;
 }
 
+.painter-collapsible {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--panel);
+}
 .painter-collapsible summary {
   cursor: pointer;
-  font: 11px 'DM Mono', monospace;
-  letter-spacing: 0.08em;
+  font: 600 11px 'DM Mono', monospace;
+  letter-spacing: 0.06em;
   color: var(--muted);
-  padding: 6px 0;
+  padding: 2px 0;
   user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.painter-collapsible summary::-webkit-details-marker {
+  display: none;
+}
+.painter-collapsible summary .painter-summary-chevron {
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+.painter-collapsible summary .painter-summary-chevron svg {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 .painter-collapsible[open] summary {
   color: var(--brand);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+}
+.painter-collapsible[open] summary .painter-summary-chevron {
+  transform: rotate(180deg);
 }
 
 .painter-palette-modal {
@@ -607,7 +638,7 @@ select.painter-select {
   .painter-img-dock .painter-tab,
   .painter-img-dock .painter-select {
     min-height: 28px !important;
-    padding: 4px 8px !important;
+    padding: 4px 28px 4px 10px !important;
     font-size: 11.5px !important;
   }
   .painter-wipe-bar {

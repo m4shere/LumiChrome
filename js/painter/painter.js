@@ -8,7 +8,7 @@ import { LIBRARY_PALETTES } from '../library-data.js';
 import { escapeHtml } from '../export.js';
 import { clamp, normalizeHex, hexToRgb, rgbToHex, rgbToOklab, oklabDistance, colorName } from '../color.js';
 import { parsePaletteInput } from '../palette-input.js';
-import { decodeImageFile, bindImageDropzone, IMAGE_ACCEPT_ATTR } from '../image-upload.js';
+import { decodeImageFile, bindImageDropzone, mapPointerToSourcePixel, IMAGE_ACCEPT_ATTR } from '../image-upload.js';
 import { UI_ICONS } from '../assets.js';
 
 export function srgbToLin(c) {
@@ -114,6 +114,69 @@ export const PAINTER_LAB_TOOLS = [
 ];
 
 export const PAINTER_ROUTES = PAINTER_LAB_TOOLS.map(t => t.route);
+
+export function loadSampleImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Unable to load sample image: ${url}`));
+    img.src = url;
+  });
+}
+
+export function renderTargetColorControl({ colorId, hexId, hex = '#25C7C9', label = 'Target colour', eyedropperId = '', copyId = '' }) {
+  const clean = normalizeHex(hex) || '#25C7C9';
+  return `
+    <div class="lumi-color-control">
+      <input type="color" class="lumi-color-swatch" id="${escapeHtml(colorId)}" value="${clean}" aria-label="${escapeHtml(label)}">
+      <input type="text" class="lumi-color-hex" id="${escapeHtml(hexId)}" value="${clean}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="${escapeHtml(label)} HEX">
+      ${copyId ? `<button type="button" class="lumi-color-icon-btn" id="${escapeHtml(copyId)}" data-tip="Copy HEX" aria-label="Copy HEX">${UI_ICONS.copy}</button>` : ''}
+      ${eyedropperId && 'EyeDropper' in window ? `<button type="button" class="lumi-color-icon-btn" id="${escapeHtml(eyedropperId)}" data-tip="Screen Eyedropper" aria-label="Screen Eyedropper">${UI_ICONS.eyedropper}</button>` : ''}
+    </div>
+  `;
+}
+
+export function bindTargetColorControl({ container = document, colorId, hexId, onChange, copyId = '', eyedropperId = '', copyFn, toastFn }) {
+  const colEl = container.querySelector(`#${colorId}`);
+  const hexEl = container.querySelector(`#${hexId}`);
+  const apply = raw => {
+    const clean = normalizeHex(raw);
+    if (!clean) return false;
+    if (colEl && colEl.value.toUpperCase() !== clean) colEl.value = clean;
+    if (hexEl && document.activeElement !== hexEl) hexEl.value = clean;
+    onChange?.(clean);
+    return true;
+  };
+  colEl?.addEventListener('input', e => apply(e.target.value));
+  hexEl?.addEventListener('input', e => {
+    const clean = normalizeHex(e.target.value);
+    if (clean) {
+      if (colEl) colEl.value = clean;
+      onChange?.(clean);
+    }
+  });
+  hexEl?.addEventListener('change', e => {
+    if (!apply(e.target.value) && colEl) {
+      hexEl.value = colEl.value.toUpperCase();
+      toastFn?.('Enter a valid HEX colour.');
+    }
+  });
+  if (copyId) {
+    container.querySelector(`#${copyId}`)?.addEventListener('click', () => {
+      const val = normalizeHex(hexEl?.value) || colEl?.value?.toUpperCase();
+      if (val) copyFn?.(val);
+    });
+  }
+  if (eyedropperId && 'EyeDropper' in window) {
+    container.querySelector(`#${eyedropperId}`)?.addEventListener('click', async () => {
+      try {
+        const res = await new window.EyeDropper().open();
+        if (res?.sRGBHex) apply(res.sRGBHex);
+      } catch { /* cancelled */ }
+    });
+  }
+  return { setHex: apply };
+}
 
 export function termBtn(termId, label = termId) {
   return `<button type="button" class="term-info-btn" data-term="${escapeHtml(termId)}" aria-label="Learn about ${escapeHtml(label)}" title="Quick definition">i</button>`;
@@ -383,6 +446,7 @@ export function mountImageWorkflowPanel(containerEl, {
   initialName = 'Sample Study',
   modePills = null,
   defaultMode = 'changed',
+  initialSampleUrl = '',
   renderProcessed = null,
   onModeChange = null,
   onSamplePixel = null,
@@ -410,9 +474,9 @@ export function mountImageWorkflowPanel(containerEl, {
             <span>Eye Picker</span>
           </button>
           ${hasNativeEye ? `<button type="button" class="tiny-action" id="${uid}_nativeEye" title="Pick colour from anywhere on screen">Screen Picker</button>` : ''}
-          <button type="button" class="tiny-action painter-pin-btn is-active" id="${uid}_pinBtn" title="Pin or unpin image while scrolling mobile sliders">
-            <span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.pin}</span>
-            <span>Pinned</span>
+          <button type="button" class="tiny-action painter-collapse-btn" id="${uid}_collapseBtn" title="Collapse or expand workspace preview" aria-expanded="true">
+            <span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.chevronDown}</span>
+            <span>Collapse</span>
           </button>
           ${showExtract ? `
             <select class="painter-select" id="${uid}_k" style="width:auto;" aria-label="Palette extract count">
@@ -482,7 +546,7 @@ export function mountImageWorkflowPanel(containerEl, {
   const countSel = containerEl.querySelector(`#${uid}_k`);
   const eyeBtn = containerEl.querySelector(`#${uid}_eyeBtn`);
   const nativeEyeBtn = containerEl.querySelector(`#${uid}_nativeEye`);
-  const pinBtn = containerEl.querySelector(`#${uid}_pinBtn`);
+  const collapseBtn = containerEl.querySelector(`#${uid}_collapseBtn`);
   const wipeOverlay = containerEl.querySelector(`#${uid}_wipeOverlay`);
   const wipeLine = containerEl.querySelector(`#${uid}_wipeLine`);
   const wipeHandle = containerEl.querySelector(`#${uid}_wipeHandle`);
@@ -494,6 +558,7 @@ export function mountImageWorkflowPanel(containerEl, {
   const stripEl = containerEl.querySelector(`#${uid}_strip`);
 
   const origOff = document.createElement('canvas');
+  const fullResOff = document.createElement('canvas');
   const procOff = document.createElement('canvas');
 
   let currentImg = null;
@@ -608,6 +673,14 @@ export function mountImageWorkflowPanel(containerEl, {
   function showImage(img, name, { triggerExtract = false, notifyCallback = false } = {}) {
     currentImg = img;
     lastSamplePt = null;
+    const natW = Math.max(1, img.naturalWidth || img.width || 1);
+    const natH = Math.max(1, img.naturalHeight || img.height || 1);
+    fullResOff.width = natW;
+    fullResOff.height = natH;
+    const fctx = fullResOff.getContext('2d', { willReadFrequently: true });
+    fctx.imageSmoothingEnabled = false;
+    fctx.clearRect(0, 0, natW, natH);
+    fctx.drawImage(img, 0, 0, natW, natH);
     drawScaledImageToCanvas(img, origOff, 640);
     canvas.classList.remove('hidden');
     emptyEl.classList.add('hidden');
@@ -634,11 +707,11 @@ export function mountImageWorkflowPanel(containerEl, {
     onError: msg => toast(msg || 'Image could not be loaded.')
   });
 
-  pinBtn?.addEventListener('click', () => {
-    const unpinned = containerEl.classList.toggle('is-unpinned');
-    pinBtn.classList.toggle('is-active', !unpinned);
-    const labelSpan = pinBtn.querySelector('span:last-child');
-    if (labelSpan) labelSpan.textContent = unpinned ? 'Pin Preview' : 'Pinned';
+  collapseBtn?.addEventListener('click', () => {
+    const collapsed = containerEl.classList.toggle('is-collapsed');
+    collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+    const lbl = collapseBtn.querySelector('span:last-child');
+    if (lbl) lbl.textContent = collapsed ? 'Expand' : 'Collapse';
   });
 
   eyeBtn?.addEventListener('click', () => {
@@ -665,13 +738,16 @@ export function mountImageWorkflowPanel(containerEl, {
 
   function sampleCanvasAt(clientX, clientY) {
     if (!currentImg || origOff.width === 0) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = clamp(Math.floor(((clientX - rect.left) / Math.max(1, rect.width)) * origOff.width), 0, origOff.width - 1);
-    const y = clamp(Math.floor(((clientY - rect.top) / Math.max(1, rect.height)) * origOff.height), 0, origOff.height - 1);
-    const d = origOff.getContext('2d').getImageData(x, y, 1, 1).data;
+    const src = fullResOff.width > 0 ? fullResOff : origOff;
+    const mapped = mapPointerToSourcePixel(clientX, clientY, canvas, src.width, src.height);
+    if (!mapped) return;
+    const d = src.getContext('2d', { willReadFrequently: true }).getImageData(mapped.x, mapped.y, 1, 1).data;
     const hex = rgbToHex({ r: d[0], g: d[1], b: d[2] });
     lastSampleHex = hex;
-    lastSamplePt = { x, y };
+    lastSamplePt = {
+      x: clamp(Math.floor(mapped.nx * origOff.width), 0, origOff.width - 1),
+      y: clamp(Math.floor(mapped.ny * origOff.height), 0, origOff.height - 1)
+    };
     sampleChip.style.background = hex;
     sampleText.textContent = `Picked ${hex} (${colorName(hex)})`;
     useSampleBtn?.classList.remove('hidden');
@@ -816,8 +892,16 @@ export function mountImageWorkflowPanel(containerEl, {
   }
 
   // Initialize from shared image if user uploaded one earlier, else optional initial sample image
-  if (!syncFromShared(true) && initialImage) {
-    showImage(initialImage, initialName, { triggerExtract: false, notifyCallback: false });
+  if (!syncFromShared(true)) {
+    if (initialImage) {
+      showImage(initialImage, initialName, { triggerExtract: false, notifyCallback: false });
+    } else if (initialSampleUrl) {
+      loadSampleImage(initialSampleUrl).then(img => {
+        if (!currentImg && !getSharedImage()) {
+          showImage(img, initialName || 'Sample image', { triggerExtract: false, notifyCallback: false });
+        }
+      }).catch(() => {});
+    }
   }
 
   return {
@@ -939,6 +1023,45 @@ export function openPaletteImportModal(onSelect, { hasExisting = false, getToolP
   dlg.showModal();
 }
 
+function enhancePainterSection(sectionEl) {
+  if (!sectionEl) return;
+  sectionEl.querySelectorAll('.painter-collapsible > summary').forEach(sum => {
+    if (!sum.querySelector('.painter-summary-chevron')) {
+      sum.insertAdjacentHTML('beforeend', `<span class="lumi-icon lumi-icon-sm painter-summary-chevron" aria-hidden="true">${UI_ICONS.chevronDown}</span>`);
+    }
+  });
+  const ws = sectionEl.querySelector('.painter-workspace');
+  const stage = ws?.querySelector(':scope > .painter-stage');
+  const panel = ws?.querySelector(':scope > .painter-panel');
+  const imgHost = stage?.querySelector(':scope > .painter-img-host');
+  if (!ws || !stage || !panel || !imgHost) return;
+
+  let scrollWrap = ws.querySelector(':scope > .painter-scroll-area');
+  if (!scrollWrap) {
+    scrollWrap = document.createElement('div');
+    scrollWrap.className = 'painter-scroll-area';
+  }
+
+  const mq = window.matchMedia('(max-width: 960px)');
+  const syncDockLayout = () => {
+    if (mq.matches) {
+      ws.classList.add('has-top-dock');
+      if (imgHost.parentElement !== ws) ws.prepend(imgHost);
+      if (scrollWrap.parentElement !== ws) ws.appendChild(scrollWrap);
+      if (panel.parentElement !== scrollWrap) scrollWrap.appendChild(panel);
+      if (stage.parentElement !== scrollWrap) scrollWrap.appendChild(stage);
+    } else {
+      ws.classList.remove('has-top-dock');
+      if (panel.parentElement !== ws) ws.appendChild(panel);
+      if (stage.parentElement !== ws) ws.appendChild(stage);
+      if (imgHost.parentElement !== stage) stage.prepend(imgHost);
+      if (scrollWrap.parentElement === ws) scrollWrap.remove();
+    }
+  };
+  syncDockLayout();
+  mq.addEventListener?.('change', syncDockLayout);
+}
+
 export function initPaintersLab(ctx) {
   // 1. Populate mega-menu panel dynamically
   const megaPanel = document.getElementById('megaPainterPanel');
@@ -984,6 +1107,9 @@ export function initPaintersLab(ctx) {
           termBtn,
           setupMobileTabs,
           parseHexList,
+          renderTargetColorControl,
+          bindTargetColorControl,
+          loadSampleImage,
           mountImageWorkflowPanel: (el, o) => mountImageWorkflowPanel(el, { toast: ctx.toast, ...o }),
           getSharedImage,
           setSharedImage,
@@ -995,6 +1121,7 @@ export function initPaintersLab(ctx) {
           linToSrgb
         });
         instances.set(route, api || {});
+        enhancePainterSection(document.getElementById(`page-${route}`));
         api?.onEnter?.(hashStr);
         return api;
       }).catch(err => {

@@ -324,3 +324,59 @@ export function mountSharedImageDropzone(containerEl, {
     destroy: unbind
   };
 }
+
+/**
+ * Map a pointer event (clientX, clientY) on a displayed <img> or <canvas>
+ * to exact intrinsic source-image pixel coordinates (0..srcW-1, 0..srcH-1),
+ * accounting for CSS border, padding, scaling, aspect ratio, and object-fit.
+ */
+export function mapPointerToSourcePixel(clientX, clientY, displayEl, srcW, srcH) {
+  if (!displayEl || !srcW || !srcH) return null;
+  const rect = displayEl.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const cs = getComputedStyle(displayEl);
+  const padL = parseFloat(cs.paddingLeft) || 0;
+  const padR = parseFloat(cs.paddingRight) || 0;
+  const padT = parseFloat(cs.paddingTop) || 0;
+  const padB = parseFloat(cs.paddingBottom) || 0;
+  const brdL = parseFloat(cs.borderLeftWidth) || 0;
+  const brdR = parseFloat(cs.borderRightWidth) || 0;
+  const brdT = parseFloat(cs.borderTopWidth) || 0;
+  const brdB = parseFloat(cs.borderBottomWidth) || 0;
+
+  const boxLeft = rect.left + brdL + padL;
+  const boxTop = rect.top + brdT + padT;
+  const boxW = Math.max(1, rect.width - brdL - brdR - padL - padR);
+  const boxH = Math.max(1, rect.height - brdT - brdB - padT - padB);
+
+  const fit = cs.objectFit || 'fill';
+  let dispW = boxW, dispH = boxH, offX = 0, offY = 0;
+  if (fit === 'contain' || fit === 'scale-down') {
+    const ratio = fit === 'scale-down'
+      ? Math.min(1, boxW / srcW, boxH / srcH)
+      : Math.min(boxW / srcW, boxH / srcH);
+    dispW = srcW * ratio;
+    dispH = srcH * ratio;
+    offX = (boxW - dispW) / 2;
+    offY = (boxH - dispH) / 2;
+  } else if (fit === 'cover') {
+    const ratio = Math.max(boxW / srcW, boxH / srcH);
+    dispW = srcW * ratio;
+    dispH = srcH * ratio;
+    offX = (boxW - dispW) / 2;
+    offY = (boxH - dispH) / 2;
+  } else if (fit === 'none') {
+    dispW = srcW;
+    dispH = srcH;
+    offX = (boxW - dispW) / 2;
+    offY = (boxH - dispH) / 2;
+  }
+
+  const relX = clientX - (boxLeft + offX);
+  const relY = clientY - (boxTop + offY);
+  const nx = Math.min(1 - 1e-7, Math.max(0, relX / Math.max(1, dispW)));
+  const ny = Math.min(1 - 1e-7, Math.max(0, relY / Math.max(1, dispH)));
+  const x = Math.min(srcW - 1, Math.max(0, Math.floor(nx * srcW)));
+  const y = Math.min(srcH - 1, Math.max(0, Math.floor(ny * srcH)));
+  return { x, y, nx, ny, inside: relX >= 0 && relY >= 0 && relX <= dispW && relY <= dispH };
+}

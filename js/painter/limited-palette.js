@@ -9,6 +9,7 @@ import { normalizeHex, oklabDistance, colorName } from '../color.js';
 import { PIGMENT_CATALOG, loadPigmentInventory } from './pigment-data.js';
 import { escapeHtml } from '../export.js';
 import { UI_ICONS } from '../assets.js';
+import { loadSampleImage } from './painter.js';
 
 function closestPigment(hex, pool) {
   let best = pool[0];
@@ -23,56 +24,6 @@ function closestPigment(hex, pool) {
   return { pigment: best, dist: bestDist };
 }
 
-// Rich multi-hue painterly reference scene used on initial boot until user uploads an image
-function createPainterlySampleCanvas() {
-  const c = document.createElement('canvas');
-  c.width = 560;
-  c.height = 360;
-  const x = c.getContext('2d');
-
-  // Atmospheric golden dusk sky
-  const sky = x.createLinearGradient(0, 0, 0, 175);
-  sky.addColorStop(0, '#2F5588');
-  sky.addColorStop(0.55, '#6C92B4');
-  sky.addColorStop(1, '#F2BE79');
-  x.fillStyle = sky;
-  x.fillRect(0, 0, 560, 180);
-
-  // Warm sunlit clouds
-  x.fillStyle = '#F7DEC0';
-  x.beginPath(); x.ellipse(150, 74, 90, 22, 0, 0, Math.PI * 2); x.fill();
-  x.fillStyle = '#E8AA74';
-  x.beginPath(); x.ellipse(390, 96, 110, 20, -0.05, 0, Math.PI * 2); x.fill();
-
-  // Distant cool mountains
-  x.fillStyle = '#4B5B78';
-  x.beginPath(); x.moveTo(0, 175); x.lineTo(130, 125); x.lineTo(290, 168); x.lineTo(440, 118); x.lineTo(560, 162); x.lineTo(560, 210); x.lineTo(0, 210); x.closePath(); x.fill();
-
-  // Midground warm hillside & terracotta roof accent
-  x.fillStyle = '#536D4B';
-  x.beginPath(); x.moveTo(0, 195); x.quadraticCurveTo(220, 155, 560, 205); x.lineTo(560, 360); x.lineTo(0, 360); x.closePath(); x.fill();
-
-  x.fillStyle = '#868E51';
-  x.beginPath(); x.moveTo(0, 255); x.quadraticCurveTo(280, 220, 560, 268); x.lineTo(560, 360); x.lineTo(0, 360); x.closePath(); x.fill();
-
-  // Deep foliage & sunlit terracotta structure
-  x.fillStyle = '#25382B';
-  x.beginPath(); x.ellipse(95, 250, 88, 65, 0, 0, Math.PI * 2); x.fill();
-  x.fillStyle = '#B85134';
-  x.fillRect(285, 205, 92, 62);
-  x.fillStyle = '#EDE3CE';
-  x.fillRect(305, 224, 52, 43);
-
-  // Foreground warm ochre path
-  const pathGrad = x.createLinearGradient(0, 270, 0, 360);
-  pathGrad.addColorStop(0, '#C78F4A');
-  pathGrad.addColorStop(1, '#784A32');
-  x.fillStyle = pathGrad;
-  x.beginPath(); x.moveTo(190, 360); x.lineTo(295, 268); x.lineTo(355, 268); x.lineTo(465, 360); x.closePath(); x.fill();
-
-  return c;
-}
-
 export function initLimitedPalette(ctx) {
   const mount = document.getElementById('limitedPaletteMount');
   const section = document.getElementById('page-limited-palette');
@@ -80,11 +31,9 @@ export function initLimitedPalette(ctx) {
 
   ctx.setupMobileTabs(section);
 
-  const sampleCanvas = createPainterlySampleCanvas();
-
   const state = {
-    sourceImg: sampleCanvas,
-    sourceName: 'Sample Landscape Study',
+    sourceImg: null,
+    sourceName: 'Sample Study',
     lastSharedId: -1,
     size: 5,
     mode: 'balanced', // 'balanced' | 'contrast' | 'vibrant'
@@ -413,6 +362,7 @@ export function initLimitedPalette(ctx) {
     showExtract: false,
     autoExtract: false,
     initialImage: state.sourceImg,
+    initialSampleUrl: 'assets/tool-thumbnails/Sample-images/limited-palette.webp',
     initialName: state.sourceName,
     renderProcessed: (origOff, procOff) => {
       const hexes = state.swatches.map(s => s.hex);

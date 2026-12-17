@@ -207,6 +207,9 @@ export function initPigmentEncyclopedia(ctx) {
         <div id="encSetHeaderCard" class="enc-set-header hidden"></div>
         <div id="encCollectionGrid" class="enc-cat-stack"></div>
       </section>
+      <dialog class="lumi-detail-modal" id="encDetailModal" aria-labelledby="encModalTitle">
+        <div class="lumi-detail-modal-inner" id="encDetailBody"></div>
+      </dialog>
     </div>
   `;
 
@@ -242,29 +245,21 @@ export function initPigmentEncyclopedia(ctx) {
       : (c.code ? `<span class="mod-card-tag">${escapeHtml(c.code)}</span>` : `<span class="mod-card-tag">${escapeHtml(c.brand)}</span>`);
 
     return `
-      <article class="painter-panel" style="padding:0;overflow:hidden;gap:0;">
-        <div style="height:82px;background:${escapeHtml(c.hex)};padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:6px;">
+      <article class="painter-panel enc-clean-card" style="padding:0;overflow:hidden;gap:0;">
+        <div style="height:78px;background:${escapeHtml(c.hex)};padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:6px;">
           ${codeHtml}
           <span class="mod-card-tag">${escapeHtml(c.hex)}</span>
         </div>
         <div style="padding:12px 14px;display:grid;gap:8px;">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
-            <div>
-              <h4 style="margin:0;font-size:15.5px;">${escapeHtml(c.name)}</h4>
-              <span class="muted" style="font-size:11.5px;">${escapeHtml(c.brand)} · ${escapeHtml(c.range)}</span>
-            </div>
-            <span class="val-src-badge is-${escapeHtml(c.valueSource)}" title="${escapeHtml(cMeta.description)}">${escapeHtml(cMeta.shortLabel)}</span>
+          <div>
+            <h4 style="margin:0;font-size:15px;">${escapeHtml(c.name)}</h4>
+            <span class="muted" style="font-size:11.5px;">${escapeHtml(c.brand)} · ${escapeHtml(c.medium)}</span>
           </div>
-          <div class="enc-card-meta">
-            <div><span class="muted">Medium:</span><br><strong>${escapeHtml(c.medium)}</strong></div>
-            <div><span class="muted">Transparency:</span><br><strong>${escapeHtml(c.transparency)}</strong></div>
-          </div>
-          <p class="muted" style="margin:0;font-size:11.5px;line-height:1.45;">${escapeHtml(c.notes)}</p>
-          <div class="painter-row" style="margin-top:2px;">
+          <div class="painter-row" style="margin-top:2px;justify-content:space-between;">
             <button type="button" class="small-button" data-col-add="${escapeHtml(c.id)}" ${inInv ? 'disabled' : ''}>
               ${inInv ? 'In Mixer' : 'Add to Mixer'}
             </button>
-            <button type="button" class="tiny-action" data-enc-mix="${escapeHtml(c.hex)}">Target ↗</button>
+            <button type="button" class="tiny-action" data-enc-detail-col="${escapeHtml(c.id)}">Details</button>
           </div>
         </div>
       </article>
@@ -304,28 +299,21 @@ export function initPigmentEncyclopedia(ctx) {
             ${sorted.map(p => {
               const inInv = inventoryIds.has(p.id);
               return `
-                <article class="painter-panel" style="padding:0;overflow:hidden;gap:0;">
-                  <div style="height:96px;background:${escapeHtml(p.swatch)};padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-end;">
+                <article class="painter-panel enc-clean-card" style="padding:0;overflow:hidden;gap:0;">
+                  <div style="height:82px;background:${escapeHtml(p.swatch)};padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-end;">
                     <span class="mod-card-tag">${escapeHtml(p.ci)}</span>
-                    <span class="mod-card-tag">${escapeHtml(p.family)}</span>
+                    <span class="mod-card-tag">${escapeHtml(p.swatch)}</span>
                   </div>
-                  <div style="padding:14px 16px;display:grid;gap:10px;">
+                  <div style="padding:12px 14px;display:grid;gap:8px;">
                     <div>
-                      <h4 style="margin:0;font-size:17px;">${escapeHtml(p.name)}</h4>
-                      <span class="painter-val">${escapeHtml(p.swatch)} · ${escapeHtml(p.lightfastness)}</span>
+                      <h4 style="margin:0;font-size:15.5px;">${escapeHtml(p.name)}</h4>
+                      <span class="muted" style="font-size:11.5px;">${escapeHtml(p.family)} · ${escapeHtml(p.transparency)}</span>
                     </div>
-                    <div class="enc-card-meta">
-                      <div><span class="muted">Transparency:</span><br><strong>${escapeHtml(p.transparency)}</strong></div>
-                      <div><span class="muted">Tinting Strength:</span><br><strong>${escapeHtml(p.tintingStrength)}</strong></div>
-                      <div><span class="muted">Granulation:</span><br><strong>${escapeHtml(p.granulation)}</strong></div>
-                      <div><span class="muted">Staining:</span><br><strong>${escapeHtml(p.staining)}</strong></div>
-                    </div>
-                    <p class="muted" style="margin:0;font-size:12.5px;line-height:1.5;">${escapeHtml(p.mixingNotes)}</p>
-                    <div class="painter-row" style="margin-top:4px;">
+                    <div class="painter-row" style="margin-top:2px;justify-content:space-between;">
                       <button type="button" class="small-button" data-enc-add="${escapeHtml(p.id)}" ${inInv ? 'disabled' : ''}>
-                        ${inInv ? 'In Mixer Inventory' : 'Add to Pigment Mixer'}
+                        ${inInv ? 'In Mixer' : 'Add to Mixer'}
                       </button>
-                      <button type="button" class="tiny-action" data-enc-mix="${escapeHtml(p.swatch)}">Target in Mixer ↗</button>
+                      <button type="button" class="tiny-action" data-enc-detail-pig="${escapeHtml(p.id)}">Details</button>
                     </div>
                   </div>
                 </article>
@@ -351,6 +339,13 @@ export function initPigmentEncyclopedia(ctx) {
     grid.querySelectorAll('[data-enc-mix]').forEach(btn => {
       btn.addEventListener('click', () => {
         ctx.navigateTo(`#pigment-mixer?target=${encodeURIComponent(btn.dataset.encMix)}`);
+      });
+    });
+
+    grid.querySelectorAll('[data-enc-detail-pig]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = PIGMENT_CATALOG.find(x => x.id === btn.dataset.encDetailPig);
+        if (p) openEncDetailModal(p, 'pigment');
       });
     });
   }
@@ -627,11 +622,107 @@ export function initPigmentEncyclopedia(ctx) {
         ctx.navigateTo(`#pigment-mixer?target=${encodeURIComponent(btn.dataset.encMix)}`);
       });
     });
+
+    grid.querySelectorAll('[data-enc-detail-col]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = COMMERCIAL_COLOURS[btn.dataset.encDetailCol];
+        if (c) openEncDetailModal(c, 'commercial');
+      });
+    });
+  }
+
+  function openEncDetailModal(item, kind) {
+    const modal = mount.querySelector('#encDetailModal');
+    const body = mount.querySelector('#encDetailBody');
+    if (!modal || !body) return;
+    const isPig = kind === 'pigment';
+    const hex = isPig ? item.swatch : item.hex;
+    const code = isPig ? item.ci : (item.code || item.brand);
+    const meta = !isPig ? (VALUE_SOURCE_META[item.valueSource] || VALUE_SOURCE_META.estimated) : null;
+    body.innerHTML = `
+      <div class="lumi-detail-head">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="width:46px;height:46px;border-radius:12px;background:${escapeHtml(hex)};border:1px solid var(--line);flex-shrink:0;"></span>
+          <div>
+            <span class="mod-card-tag">${escapeHtml(code)} · ${escapeHtml(hex)}</span>
+            <h2 id="encModalTitle" style="margin:4px 0 0;">${escapeHtml(item.name)}</h2>
+          </div>
+        </div>
+        <button type="button" class="small-button" id="encModalClose">Close</button>
+      </div>
+      <div class="enc-card-meta">
+        ${isPig ? `
+          <div><span class="muted">Colour Index:</span><br><strong>${escapeHtml(item.ci)}</strong></div>
+          <div><span class="muted">Lightfastness:</span><br><strong>${escapeHtml(item.lightfastness)}</strong></div>
+          <div><span class="muted">Transparency:</span><br><strong>${escapeHtml(item.transparency)}</strong></div>
+          <div><span class="muted">Tinting Strength:</span><br><strong>${escapeHtml(item.tintingStrength)}</strong></div>
+          <div><span class="muted">Granulation:</span><br><strong>${escapeHtml(item.granulation)}</strong></div>
+          <div><span class="muted">Staining:</span><br><strong>${escapeHtml(item.staining)}</strong></div>
+        ` : `
+          <div><span class="muted">Brand / Range:</span><br><strong>${escapeHtml(item.brand)} · ${escapeHtml(item.range)}</strong></div>
+          <div><span class="muted">Medium:</span><br><strong>${escapeHtml(item.medium)}</strong></div>
+          <div><span class="muted">Transparency:</span><br><strong>${escapeHtml(item.transparency)}</strong></div>
+          <div><span class="muted">Value Source:</span><br><strong>${escapeHtml(meta?.shortLabel || item.valueSource)}</strong></div>
+        `}
+      </div>
+      <p class="muted" style="margin:0;font-size:13px;line-height:1.5;">${escapeHtml(isPig ? item.mixingNotes : item.notes)}</p>
+      <div class="painter-row">
+        <button type="button" class="small-button" id="encModalAdd">Add to Pigment Mixer</button>
+        <button type="button" class="small-button button-dark" id="encModalTarget">Target in Mixer ↗</button>
+      </div>
+    `;
+    body.querySelector('#encModalClose')?.addEventListener('click', () => modal.close());
+    body.querySelector('#encModalAdd')?.addEventListener('click', () => {
+      const paint = isPig ? item : colourToInventoryPaint(item, null);
+      const res = addPigmentToInventory(paint);
+      if (res.added) ctx.toast(`Added ${item.name} to Pigment Mixer.`);
+      modal.close();
+      renderAll();
+    });
+    body.querySelector('#encModalTarget')?.addEventListener('click', () => {
+      modal.close();
+      ctx.navigateTo(`#pigment-mixer?target=${encodeURIComponent(hex)}`);
+    });
+    modal.showModal();
+  }
+
+  function syncEncCollectionFilterOptions() {
+    const catSel = mount.querySelector('#encColCat');
+    const brandSel = mount.querySelector('#encColBrand');
+    const sizeSel = mount.querySelector('#encColSize');
+    const match = ({ igCat = false, igBrand = false, igSize = false } = {}) => COMMERCIAL_SETS.filter(s => {
+      if (!igCat && state.colCategory !== 'All' && s.category !== state.colCategory) return false;
+      if (!igBrand && state.colBrand !== 'All' && s.brand !== state.colBrand) return false;
+      if (!igSize && state.colSize !== 'All') {
+        if (state.colSize === 'Full Range') { if (!s.isFullRange) return false; }
+        else if (s.setSize !== Number(state.colSize)) return false;
+      }
+      return true;
+    });
+    if (catSel) {
+      const cats = [...new Set(match({ igCat: true }).map(s => s.category))];
+      if (state.colCategory !== 'All' && !cats.includes(state.colCategory)) state.colCategory = 'All';
+      catSel.innerHTML = `<option value="All">All Media (${cats.length})</option>` + cats.map(c => `<option value="${escapeHtml(c)}" ${c === state.colCategory ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+    }
+    if (brandSel) {
+      const brands = [...new Set(match({ igBrand: true }).map(s => s.brand))].sort();
+      if (state.colBrand !== 'All' && !brands.includes(state.colBrand)) state.colBrand = 'All';
+      brandSel.innerHTML = `<option value="All">All Brands (${brands.length})</option>` + brands.map(b => `<option value="${escapeHtml(b)}" ${b === state.colBrand ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('');
+    }
+    if (sizeSel) {
+      const sets = match({ igSize: true });
+      const sizes = [...new Set(sets.filter(s => !s.isFullRange).map(s => s.setSize))].sort((a, b) => a - b);
+      const hasFull = sets.some(s => s.isFullRange);
+      if (state.colSize !== 'All' && state.colSize !== 'Full Range' && !sizes.includes(Number(state.colSize))) state.colSize = 'All';
+      if (state.colSize === 'Full Range' && !hasFull) state.colSize = 'All';
+      sizeSel.innerHTML = `<option value="All">All Sizes</option>` + sizes.map(n => `<option value="${n}" ${String(n) === String(state.colSize) ? 'selected' : ''}>${n} colours</option>`).join('') + (hasFull ? `<option value="Full Range" ${state.colSize === 'Full Range' ? 'selected' : ''}>Open-Stock / Full Charts</option>` : '');
+    }
   }
 
   function renderAll() {
     updateSectionTabs();
     updateSortUi();
+    syncEncCollectionFilterOptions();
     renderPigments();
     renderCollections();
   }

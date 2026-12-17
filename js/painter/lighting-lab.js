@@ -322,6 +322,8 @@ export function initLightingLab(ctx) {
 
   imgDock = ctx.mountImageWorkflowPanel?.(mount.querySelector('#litImageDock'), {
     title: 'LIGHTING COMPARISON (ORIGINAL ↔ LIT RESULT)',
+    initialSampleUrl: 'assets/tool-thumbnails/Sample-images/light-atmosphere.webp',
+    initialName: 'Sample Lighting Study',
     defaultCount: 5,
     autoExtract: true,
     extractLabel: 'Extract & Study Palette',

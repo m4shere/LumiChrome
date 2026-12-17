@@ -106,6 +106,9 @@ export function initBrandArchiveUI({
       </div>
 
       <div class="brand-arch-grid" id="brandArchGrid"></div>
+      <dialog class="lumi-detail-modal" id="brandDetailModal" aria-labelledby="brandModalTitle">
+        <div class="lumi-detail-modal-inner" id="brandDetailBody"></div>
+      </dialog>
     </div>
   `;
 
@@ -158,108 +161,123 @@ export function initBrandArchiveUI({
 
     grid.innerHTML = items.map(({ entry, dist }) => {
       const focused = state.focusedBrandId === entry.id;
-      const badgeCls = verBadgeClass(entry.sourceType);
-      const badgeText = entry.sourceMeta?.shortLabel || entry.verificationStatus;
       const isExact = dist === 0;
+      const keySwatches = entry.colors.slice(0, 5);
 
       return `
-        <article class="brand-arch-card${focused ? ' is-focused' : ''}" data-brand-card="${escapeHtml(entry.id)}" style="--card-hue:${entry.hue || 215}">
+        <article class="brand-arch-card brand-card-clean${focused ? ' is-focused' : ''}" data-brand-card="${escapeHtml(entry.id)}" style="--card-hue:${entry.hue || 215}">
           <span class="brand-arch-accent" aria-hidden="true"></span>
           <div class="brand-arch-title-row">
             <h3>${escapeHtml(entry.brand)}</h3>
             <span class="brand-cat-tag">${escapeHtml(entry.category)}</span>
           </div>
 
-          <div class="brand-prov-row">
-            <span class="brand-ver-badge ${badgeCls}">${escapeHtml(badgeText)}</span>
-            <span class="brand-dist-pill ${isExact ? 'is-exact' : ''}">${isExact ? 'Exact ΔE 0.0' : `Nearest ΔE ${dist}`}</span>
-            <span class="brand-ver-date">Audited ${escapeHtml(entry.lastVerified)}</span>
-          </div>
-
           <div class="brand-swatch-strip">
-            ${entry.colors.map(c => {
+            ${keySwatches.map(c => {
               const rgb = hexToRgb(c.hex);
               const lum = (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
               const ink = lum < 0.56 ? '#FFFFFF' : '#171717';
               return `
                 <button type="button" class="brand-swatch-chip" style="background:${c.hex};color:${ink}" data-arch-copy="${c.hex}" title="Copy ${escapeHtml(c.name)} (${c.hex})">
                   <strong>${c.hex}</strong>
-                  <small>${escapeHtml(c.name)}</small>
                 </button>
               `;
             }).join('')}
           </div>
 
-          <div class="brand-color-table">
-            ${entry.colors.map(c => {
-              const rgb = rgbString(hexToRgb(c.hex));
-              return `
-                <div class="brand-color-row">
-                  <span class="brand-color-dot" style="background:${c.hex}"></span>
-                  <span class="brand-color-name" title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</span>
-                  <span class="brand-color-role">${escapeHtml(c.role)}</span>
-                  <button type="button" class="brand-hex-inline" data-arch-copy="${c.hex}">${c.hex}</button>
-                  <span class="brand-rgb-inline">rgb(${rgb})</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
+          ${entry.notes ? `<p class="brand-arch-notes brand-notes-clamp">${escapeHtml(entry.notes)}</p>` : ''}
 
-          ${entry.notes ? `<p class="brand-arch-notes">${escapeHtml(entry.notes)}</p>` : ''}
-
-          ${Array.isArray(entry.historical) && entry.historical.length ? `
-            <div class="brand-history-box">
-              <span class="micro-label">HISTORICAL PALETTE TRANSITIONS</span>
-              ${entry.historical.map(h => `
-                <div class="brand-history-row">
-                  <span class="micro-label">${escapeHtml(h.era)}:</span>
-                  ${h.colors.map(hc => `
-                    <button type="button" class="brand-hist-chip" data-arch-copy="${hc.hex}" title="Copy ${escapeHtml(hc.name)} (${hc.hex})">
-                      <i style="background:${hc.hex}"></i>
-                      <span>${hc.hex} · ${escapeHtml(hc.name)}</span>
-                    </button>
-                  `).join('')}
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-
-          <div class="brand-arch-source-line">
-            <span>Source: ${entry.sourceUrl ? `<a class="brand-src-link" href="${escapeHtml(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.sourceLabel)} ↗</a>` : escapeHtml(entry.sourceLabel)}</span>
-          </div>
-
-          <div class="brand-arch-actions">
-            ${onInspectInIntelligence ? `<button type="button" class="small-button" data-arch-inspect="${entry.primaryColor}">Inspect in Intelligence ↗</button>` : ''}
-            ${onLoadToGenerator ? `<button type="button" class="small-button" data-arch-load="${escapeHtml(entry.id)}">Load to Generator</button>` : ''}
-            ${openSave ? `<button type="button" class="small-button button-dark" data-arch-save="${escapeHtml(entry.id)}">Save to Cabinet</button>` : ''}
+          <div class="brand-card-foot">
+            <span class="brand-dist-pill ${isExact ? 'is-exact' : ''}">${isExact ? 'Exact ΔE 0.0' : `ΔE ${dist}`}</span>
+            <button type="button" class="small-button" data-brand-detail="${escapeHtml(entry.id)}">Details</button>
           </div>
         </article>
       `;
     }).join('');
 
+    const modal = mount.querySelector('#brandDetailModal');
+    const modalBody = mount.querySelector('#brandDetailBody');
+
+    const openBrandModal = brandId => {
+      const item = items.find(x => x.entry.id === brandId) || { entry: getBrandById(brandId), dist: brandDistanceToHex(getBrandById(brandId), refHex) };
+      const entry = item?.entry;
+      if (!entry || !modal || !modalBody) return;
+      const badgeCls = verBadgeClass(entry.sourceType);
+      const badgeText = entry.sourceMeta?.shortLabel || entry.verificationStatus;
+      const isExact = item.dist === 0;
+      modalBody.innerHTML = `
+        <div class="lumi-detail-head">
+          <div>
+            <span class="brand-cat-tag">${escapeHtml(entry.category)}</span>
+            <h2 id="brandModalTitle" style="margin:6px 0 4px;">${escapeHtml(entry.brand)}</h2>
+            <div class="brand-prov-row">
+              <span class="brand-ver-badge ${badgeCls}">${escapeHtml(badgeText)}</span>
+              <span class="brand-dist-pill ${isExact ? 'is-exact' : ''}">${isExact ? 'Exact ΔE 0.0' : `Nearest ΔE ${item.dist}`}</span>
+              <span class="brand-ver-date">Audited ${escapeHtml(entry.lastVerified)}</span>
+            </div>
+          </div>
+          <button type="button" class="small-button" id="brandModalClose" aria-label="Close brand details">Close</button>
+        </div>
+
+        <div class="brand-color-table">
+          ${entry.colors.map(c => {
+            const rgb = rgbString(hexToRgb(c.hex));
+            return `
+              <div class="brand-color-row">
+                <span class="brand-color-dot" style="background:${c.hex}"></span>
+                <span class="brand-color-name">${escapeHtml(c.name)}</span>
+                <span class="brand-color-role">${escapeHtml(c.role)}</span>
+                <button type="button" class="brand-hex-inline" data-modal-copy="${c.hex}">${c.hex}</button>
+                <span class="brand-rgb-inline">rgb(${rgb})</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${entry.notes ? `<p class="brand-arch-notes">${escapeHtml(entry.notes)}</p>` : ''}
+
+        ${Array.isArray(entry.historical) && entry.historical.length ? `
+          <div class="brand-history-box">
+            <span class="micro-label">HISTORICAL PALETTE TRANSITIONS</span>
+            ${entry.historical.map(h => `
+              <div class="brand-history-row">
+                <span class="micro-label">${escapeHtml(h.era)}:</span>
+                ${h.colors.map(hc => `
+                  <button type="button" class="brand-hist-chip" data-modal-copy="${hc.hex}">
+                    <i style="background:${hc.hex}"></i>
+                    <span>${hc.hex} · ${escapeHtml(hc.name)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="brand-arch-source-line">
+          <span>Source: ${entry.sourceUrl ? `<a class="brand-src-link" href="${escapeHtml(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.sourceLabel)} ↗</a>` : escapeHtml(entry.sourceLabel)}</span>
+        </div>
+
+        <div class="brand-arch-actions">
+          ${onInspectInIntelligence ? `<button type="button" class="small-button" data-modal-inspect="${entry.primaryColor}">Inspect in Intelligence ↗</button>` : ''}
+          ${onLoadToGenerator ? `<button type="button" class="small-button" data-modal-load="${escapeHtml(entry.id)}">Load to Generator</button>` : ''}
+          ${openSave ? `<button type="button" class="small-button button-dark" data-modal-save="${escapeHtml(entry.id)}">Save to Cabinet</button>` : ''}
+        </div>
+      `;
+      modalBody.querySelector('#brandModalClose')?.addEventListener('click', () => modal.close());
+      modalBody.querySelectorAll('[data-modal-copy]').forEach(b => b.addEventListener('click', () => copy?.(b.dataset.modalCopy)));
+      modalBody.querySelector('[data-modal-inspect]')?.addEventListener('click', e => { modal.close(); onInspectInIntelligence?.(e.currentTarget.dataset.modalInspect); });
+      modalBody.querySelector('[data-modal-load]')?.addEventListener('click', () => { modal.close(); onLoadToGenerator?.(entry.hexList, `${entry.brand} Brand Palette`); });
+      modalBody.querySelector('[data-modal-save]')?.addEventListener('click', () => {
+        openSave?.({ type: entry.hexList.length > 1 ? 'palette' : 'color', colors: entry.hexList, defaultName: `${entry.brand} (${entry.category})` });
+      });
+      modal.showModal();
+    };
+
     grid.querySelectorAll('[data-arch-copy]').forEach(btn => {
-      btn.addEventListener('click', () => copy?.(btn.dataset.archCopy));
+      btn.addEventListener('click', e => { e.stopPropagation(); copy?.(btn.dataset.archCopy); });
     });
-    grid.querySelectorAll('[data-arch-inspect]').forEach(btn => {
-      btn.addEventListener('click', () => onInspectInIntelligence?.(btn.dataset.archInspect));
-    });
-    grid.querySelectorAll('[data-arch-load]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const b = getBrandById(btn.dataset.archLoad);
-        if (b && onLoadToGenerator) onLoadToGenerator(b.hexList, `${b.brand} Brand Palette`);
-      });
-    });
-    grid.querySelectorAll('[data-arch-save]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const b = getBrandById(btn.dataset.archSave);
-        if (b && openSave) {
-          openSave({
-            type: b.hexList.length > 1 ? 'palette' : 'color',
-            colors: b.hexList,
-            defaultName: `${b.brand} (${b.category})`
-          });
-        }
-      });
+    grid.querySelectorAll('[data-brand-detail]').forEach(btn => {
+      btn.addEventListener('click', () => openBrandModal(btn.dataset.brandDetail));
     });
 
     if (state.focusedBrandId) {

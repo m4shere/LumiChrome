@@ -124,47 +124,6 @@ function adjustPixelRgb(r, g, b, adj) {
   return { r: Math.round(sr), g: Math.round(sg), b: Math.round(sb) };
 }
 
-function createSampleSceneCanvas() {
-  const c = document.createElement('canvas');
-  c.width = 480;
-  c.height = 300;
-  const x = c.getContext('2d');
-  // Sky / studio backdrop
-  const bg = x.createLinearGradient(0, 0, 0, 210);
-  bg.addColorStop(0, '#3B7EA1');
-  bg.addColorStop(1, '#7CA6B8');
-  x.fillStyle = bg;
-  x.fillRect(0, 0, 480, 210);
-  // Tabletop
-  x.fillStyle = '#6E5544';
-  x.fillRect(0, 210, 480, 90);
-  // Cast shadow
-  x.fillStyle = 'rgba(32, 24, 38, 0.55)';
-  x.beginPath();
-  x.ellipse(275, 232, 95, 22, 0, 0, Math.PI * 2);
-  x.fill();
-  // Ceramic pitcher (high value)
-  x.fillStyle = '#F2EAD9';
-  x.beginPath();
-  x.ellipse(165, 165, 48, 66, 0, 0, Math.PI * 2);
-  x.fill();
-  // Orange / persimmon (similar luminance to backdrop blue!)
-  x.fillStyle = '#D95F38';
-  x.beginPath();
-  x.arc(265, 194, 42, 0, Math.PI * 2);
-  x.fill();
-  x.fillStyle = '#F39C6B';
-  x.beginPath();
-  x.arc(250, 178, 14, 0, Math.PI * 2);
-  x.fill();
-  // Leaf
-  x.fillStyle = '#4C7A47';
-  x.beginPath();
-  x.ellipse(318, 175, 30, 14, -0.45, 0, Math.PI * 2);
-  x.fill();
-  return c;
-}
-
 export function initValueChecker(ctx) {
   const mount = document.getElementById('valueCheckerMount');
   const section = document.getElementById('page-value-checker');
@@ -665,8 +624,8 @@ export function initValueChecker(ctx) {
     defaultCount: 5,
     autoExtract: true,
     extractLabel: 'Re-extract',
-    initialImage: createSampleSceneCanvas(),
-    initialName: 'Built-in Still-Life Value Study',
+    initialSampleUrl: 'assets/tool-thumbnails/Sample-images/tone-value-checker.webp',
+    initialName: 'Sample Tonal Study',
     modePills: [
       { id: 'grayscale', label: 'True Value (Grayscale)' },
       { id: 'adjusted', label: 'Adjusted Image' }

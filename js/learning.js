@@ -193,10 +193,10 @@ export function initColorLearningLab({ copy }) {
         <div class="learn-ch-head">
           <span class="micro-label">PRACTICAL TEST · MATCH TARGET</span>
           <div class="learn-target-actions">
-            <label class="learn-target-pick" title="Choose custom test color">
-              <input type="color" id="rgbTargetPicker" value="${state.rgbTargetHex}" aria-label="Change RGB test color">
-              <span>Test color</span>
-            </label>
+            <div class="lumi-color-control">
+              <input type="color" class="lumi-color-swatch" id="rgbTargetPicker" value="${state.rgbTargetHex}" aria-label="Change RGB test color">
+              <input type="text" class="lumi-color-hex" id="rgbTargetHex" value="${state.rgbTargetHex}" maxlength="7" spellcheck="false" aria-label="RGB target HEX">
+            </div>
             <button type="button" class="button button-dark learn-target-cta" id="rgbNextTarget">New test color</button>
           </div>
         </div>
@@ -279,6 +279,16 @@ export function initColorLearningLab({ copy }) {
     bind('m1R', 'r'); bind('m1G', 'g'); bind('m1B', 'b');
     document.getElementById('rgbTargetPicker')?.addEventListener('input', e => {
       state.rgbTargetHex = e.target.value.toUpperCase();
+      const hx = document.getElementById('rgbTargetHex');
+      if (hx) hx.value = state.rgbTargetHex;
+      syncRgb();
+    });
+    document.getElementById('rgbTargetHex')?.addEventListener('input', e => {
+      const n = normalizeHex(e.target.value);
+      if (!n) return;
+      state.rgbTargetHex = n;
+      const pk = document.getElementById('rgbTargetPicker');
+      if (pk) pk.value = n;
       syncRgb();
     });
     document.getElementById('rgbNextTarget')?.addEventListener('click', () => {
@@ -304,10 +314,10 @@ export function initColorLearningLab({ copy }) {
         <div class="learn-ch-head">
           <span class="micro-label">PRACTICAL TEST · MIX INK TO MATCH</span>
           <div class="learn-target-actions">
-            <label class="learn-target-pick" title="Choose custom test ink color">
-              <input type="color" id="cmykTargetPicker" value="${state.cmykTargetHex}" aria-label="Change CMYK test color">
-              <span>Test color</span>
-            </label>
+            <div class="lumi-color-control">
+              <input type="color" class="lumi-color-swatch" id="cmykTargetPicker" value="${state.cmykTargetHex}" aria-label="Change CMYK test color">
+              <input type="text" class="lumi-color-hex" id="cmykTargetHex" value="${state.cmykTargetHex}" maxlength="7" spellcheck="false" aria-label="CMYK target HEX">
+            </div>
             <button type="button" class="button button-dark learn-target-cta" id="cmykNextTarget">New test ink</button>
           </div>
         </div>
@@ -385,6 +395,16 @@ export function initColorLearningLab({ copy }) {
     bind('m2C', 'c'); bind('m2M', 'm'); bind('m2Y', 'y'); bind('m2K', 'k');
     document.getElementById('cmykTargetPicker')?.addEventListener('input', e => {
       state.cmykTargetHex = e.target.value.toUpperCase();
+      const hx = document.getElementById('cmykTargetHex');
+      if (hx) hx.value = state.cmykTargetHex;
+      syncCmyk();
+    });
+    document.getElementById('cmykTargetHex')?.addEventListener('input', e => {
+      const n = normalizeHex(e.target.value);
+      if (!n) return;
+      state.cmykTargetHex = n;
+      const pk = document.getElementById('cmykTargetPicker');
+      if (pk) pk.value = n;
       syncCmyk();
     });
     document.getElementById('cmykNextTarget')?.addEventListener('click', () => {

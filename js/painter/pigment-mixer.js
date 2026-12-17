@@ -46,6 +46,9 @@ export function initPigmentMixer(ctx) {
     invCategory: 'All',
     invQuery: '',
     collectionFilterCat: 'All',
+    collectionFilterBrand: 'All',
+    collectionSearch: '',
+    setMode: 'single',
     combineSetIds: new Set(initialMeta.setIds?.length ? initialMeta.setIds : [DEFAULT_MIXER_SET_ID]),
     inspectIdx: -1,
     importedPalette: [],
@@ -74,9 +77,7 @@ export function initPigmentMixer(ctx) {
             </button>
           </div>
           <div class="painter-row">
-            <input type="color" id="pmixTargetColor" value="${state.targetHex}" aria-label="Target colour">
-            <input type="text" class="painter-input" id="pmixTargetHex" value="${state.targetHex}" maxlength="7" style="width:105px;font:13px 'DM Mono',monospace;">
-            ${'EyeDropper' in window ? `<button type="button" class="tiny-action" id="pmixEyedropBtn"><span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.eyedropper}</span><span>Eyedropper</span></button>` : ''}
+            ${ctx.renderTargetColorControl({ colorId: 'pmixTargetColor', hexId: 'pmixTargetHex', hex: state.targetHex, label: 'Target colour', copyId: 'pmixCopyTarget', eyedropperId: 'pmixEyedropBtn' })}
           </div>
           <div class="painter-extract-strip hidden" id="pmixImportedStrip"></div>
         </div>
@@ -102,24 +103,39 @@ export function initPigmentMixer(ctx) {
 
         <div class="painter-sec">
           <div class="painter-sec-head">
-            <span class="eyebrow">03 / ART-SUPPLY COLLECTION &amp; INVENTORY</span>
+            <span class="eyebrow">03 / PAINT SET &amp; INVENTORY</span>
             <a href="#pigment-encyclopedia" class="tiny-action" style="text-decoration:none;"><span>Set Library</span><span class="lumi-icon lumi-icon-xs" aria-hidden="true">${UI_ICONS.external}</span></a>
           </div>
 
-          <div class="painter-field">
-            <div class="painter-field-head"><label for="pmixCatFilter">Category Filter</label></div>
-            <div class="pmix-select-wrap">
-              <select class="painter-select" id="pmixCatFilter">
-                <option value="All">All Commercial Media + Pigments</option>
-                ${ART_SUPPLY_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
-                <option value="Traditional Pigments">Traditional Pigments (C.I. Archive)</option>
-              </select>
-              <span class="lumi-icon pmix-select-chevron" aria-hidden="true">${UI_ICONS.chevronDown}</span>
+          <div class="painter-tabs" id="pmixSetModeTabs" role="tablist" aria-label="Set selection mode">
+            <button type="button" class="painter-tab active" data-set-mode="single" role="tab" aria-selected="true">Single Set</button>
+            <button type="button" class="painter-tab" data-set-mode="multi" role="tab" aria-selected="false">Combine Sets</button>
+          </div>
+
+          <div class="painter-row" style="gap:6px;">
+            <input type="search" class="painter-input" id="pmixSetSearch" placeholder="Search set, brand, medium or code (YR209)..." style="flex:1;min-width:150px;" aria-label="Search paint sets or colour codes">
+            <button type="button" class="tiny-action" id="pmixClearFilters" title="Reset all set filters">Clear All</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="painter-field">
+              <div class="painter-field-head"><label for="pmixBrandFilter">Brand</label></div>
+              <div class="pmix-select-wrap">
+                <select class="painter-select" id="pmixBrandFilter"></select>
+                <span class="lumi-icon pmix-select-chevron" aria-hidden="true">${UI_ICONS.chevronDown}</span>
+              </div>
+            </div>
+            <div class="painter-field">
+              <div class="painter-field-head"><label for="pmixCatFilter">Medium</label></div>
+              <div class="pmix-select-wrap">
+                <select class="painter-select" id="pmixCatFilter"></select>
+                <span class="lumi-icon pmix-select-chevron" aria-hidden="true">${UI_ICONS.chevronDown}</span>
+              </div>
             </div>
           </div>
 
-          <div class="painter-field">
-            <div class="painter-field-head"><label for="pmixStarterSelect">Active Colour Set / Box</label></div>
+          <div class="painter-field" id="pmixSingleSetWrap">
+            <div class="painter-field-head"><label for="pmixStarterSelect">Active Paint Set</label></div>
             <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;">
               <div class="pmix-select-wrap">
                 <select class="painter-select" id="pmixStarterSelect"></select>
@@ -127,13 +143,13 @@ export function initPigmentMixer(ctx) {
               </div>
               <button type="button" class="tiny-action" id="pmixApplyStarterBtn">
                 <span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.upload}</span>
-                <span>Apply</span>
+                <span>Use Set</span>
               </button>
             </div>
           </div>
 
-          <details class="painter-collapsible" id="pmixCombineBox">
-            <summary><span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.plus}</span> COMBINE MULTIPLE COMMERCIAL SETS</summary>
+          <details class="painter-collapsible hidden" id="pmixCombineBox">
+            <summary><span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.plus}</span> SELECT SETS TO COMBINE</summary>
             <div style="display:grid;gap:8px;padding-top:6px;">
               <span class="muted" style="font-size:11.5px;">Select two or more boxes (duplicates auto-merged; multi-medium notice shown if binders differ):</span>
               <div class="pmix-multi-list" id="pmixCombineList"></div>
@@ -250,9 +266,44 @@ export function initPigmentMixer(ctx) {
     return state.inventory.filter(p => p.enabled !== false);
   }
 
+  function matchingSets({ ignoreBrand = false, ignoreCat = false } = {}) {
+    const q = state.collectionSearch.trim().toLowerCase();
+    return COMMERCIAL_SETS.filter(s => {
+      if (!ignoreBrand && state.collectionFilterBrand !== 'All' && s.brand !== state.collectionFilterBrand) return false;
+      if (!ignoreCat && state.collectionFilterCat !== 'All' && s.category !== state.collectionFilterCat) return false;
+      if (q) {
+        const hay = `${s.setName} ${s.brand} ${s.category} ${s.productRange || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
   function populateCollectionSelect() {
+    const brandSel = mount.querySelector('#pmixBrandFilter');
+    const catSel = mount.querySelector('#pmixCatFilter');
     const sel = mount.querySelector('#pmixStarterSelect');
     if (!sel) return;
+
+    if (brandSel) {
+      const availBrands = [...new Set(matchingSets({ ignoreBrand: true }).map(s => s.brand))].sort();
+      if (state.collectionFilterBrand !== 'All' && !availBrands.includes(state.collectionFilterBrand)) {
+        state.collectionFilterBrand = 'All';
+      }
+      brandSel.innerHTML = `<option value="All">All Brands (${availBrands.length})</option>` +
+        availBrands.map(b => `<option value="${escapeHtml(b)}" ${b === state.collectionFilterBrand ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('');
+    }
+
+    if (catSel) {
+      const availCats = [...new Set(matchingSets({ ignoreCat: true }).map(s => s.category))];
+      if (state.collectionFilterCat !== 'All' && state.collectionFilterCat !== 'Traditional Pigments' && !availCats.includes(state.collectionFilterCat)) {
+        state.collectionFilterCat = 'All';
+      }
+      catSel.innerHTML = `<option value="All">All Media</option>` +
+        availCats.map(c => `<option value="${escapeHtml(c)}" ${c === state.collectionFilterCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('') +
+        (state.collectionFilterBrand === 'All' ? `<option value="Traditional Pigments" ${state.collectionFilterCat === 'Traditional Pigments' ? 'selected' : ''}>Traditional Pigments (C.I.)</option>` : '');
+    }
+
     const cat = state.collectionFilterCat;
     const activeVal = state.invMeta.mode === 'traditional-preset'
       ? `preset:${state.invMeta.presetKey || 'essentials'}`
@@ -260,7 +311,7 @@ export function initPigmentMixer(ctx) {
 
     const htmlParts = [];
     if (cat !== 'Traditional Pigments') {
-      const sets = COMMERCIAL_SETS.filter(s => cat === 'All' || s.category === cat);
+      const sets = matchingSets();
       const byCat = {};
       sets.forEach(s => (byCat[s.category] = byCat[s.category] || []).push(s));
       Object.entries(byCat).forEach(([cName, list]) => {
@@ -271,14 +322,14 @@ export function initPigmentMixer(ctx) {
         `);
       });
     }
-    if (cat === 'All' || cat === 'Traditional Pigments') {
+    if ((cat === 'All' || cat === 'Traditional Pigments') && state.collectionFilterBrand === 'All') {
       htmlParts.push(`
         <optgroup label="Traditional Pigments (C.I. Reference Presets)">
           ${Object.entries(STARTER_INVENTORY_PRESETS).map(([k, v]) => `<option value="preset:${k}" ${`preset:${k}` === activeVal ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
         </optgroup>
       `);
     }
-    sel.innerHTML = htmlParts.join('');
+    sel.innerHTML = htmlParts.join('') || '<option value="">No sets match filters</option>';
   }
 
   function renderCombineList() {
@@ -637,7 +688,12 @@ export function initPigmentMixer(ctx) {
   }
 
   mount.querySelector('#pmixTargetColor')?.addEventListener('input', e => setTargetHex(e.target.value));
+  mount.querySelector('#pmixTargetHex')?.addEventListener('input', e => {
+    const clean = normalizeHex(e.target.value);
+    if (clean) setTargetHex(clean);
+  });
   mount.querySelector('#pmixTargetHex')?.addEventListener('change', e => setTargetHex(e.target.value));
+  mount.querySelector('#pmixCopyTarget')?.addEventListener('click', () => ctx.copy?.(state.targetHex));
   mount.querySelector('#pmixEyedropBtn')?.addEventListener('click', async () => {
     try {
       const res = await new window.EyeDropper().open();
@@ -676,9 +732,56 @@ export function initPigmentMixer(ctx) {
     }
   });
 
+  mount.querySelectorAll('#pmixSetModeTabs [data-set-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.setMode = btn.dataset.setMode;
+      mount.querySelectorAll('#pmixSetModeTabs [data-set-mode]').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      mount.querySelector('#pmixSingleSetWrap')?.classList.toggle('hidden', state.setMode !== 'single');
+      const comb = mount.querySelector('#pmixCombineBox');
+      if (comb) {
+        comb.classList.toggle('hidden', state.setMode !== 'multi');
+        if (state.setMode === 'multi') comb.open = true;
+      }
+    });
+  });
+
+  mount.querySelector('#pmixBrandFilter')?.addEventListener('change', e => {
+    state.collectionFilterBrand = e.target.value;
+    populateCollectionSelect();
+  });
+
   mount.querySelector('#pmixCatFilter')?.addEventListener('change', e => {
     state.collectionFilterCat = e.target.value;
     populateCollectionSelect();
+  });
+
+  mount.querySelector('#pmixSetSearch')?.addEventListener('input', e => {
+    state.collectionSearch = e.target.value;
+    state.invQuery = e.target.value;
+    populateCollectionSelect();
+    renderInventory();
+  });
+
+  mount.querySelector('#pmixClearFilters')?.addEventListener('click', () => {
+    state.collectionFilterBrand = 'All';
+    state.collectionFilterCat = 'All';
+    state.collectionSearch = '';
+    state.invQuery = '';
+    const s1 = mount.querySelector('#pmixSetSearch'); if (s1) s1.value = '';
+    const s2 = mount.querySelector('#pmixInvSearch'); if (s2) s2.value = '';
+    populateCollectionSelect();
+    renderInventory();
+  });
+
+  mount.querySelector('#pmixStarterSelect')?.addEventListener('change', e => {
+    if (state.setMode === 'single' && e.target.value) {
+      applyCollectionSelection(e.target.value);
+      ctx.toast(`Loaded "${state.invMeta.label}".`);
+    }
   });
 
   mount.querySelector('#pmixInvSearch')?.addEventListener('input', e => {

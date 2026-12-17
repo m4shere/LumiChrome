@@ -39,7 +39,7 @@ import { initPaintersLab, PAINTER_ROUTES } from './painter/painter.js';
 import { initHomeExperience } from './home.js';
 import { hydrateIcons, iconSlot, observeIcons, preloadIcons } from './icons.js';
 import { mountPaletteInputWidget } from './palette-input.js';
-import { bindImageDropzone, decodeImageFile, IMAGE_ACCEPT_ATTR } from './image-upload.js';
+import { bindImageDropzone, decodeImageFile, mapPointerToSourcePixel, IMAGE_ACCEPT_ATTR } from './image-upload.js';
 import { updateRouteSeo } from './seo.js';
 
 const $ = s => document.querySelector(s);
@@ -1478,18 +1478,28 @@ $('#pickerEyedropper')?.addEventListener('click', async () => {
   } catch { /* cancelled */ }
 });
 
+let pickerSourceCanvas = null;
 const drawPickerImage = decoded => {
   const img = decoded?.img;
   const canvas = $('#pickerImageCanvas');
   if (!img || !canvas) return;
   const natW = Math.max(1, decoded.width || img.naturalWidth || img.width || 1);
   const natH = Math.max(1, decoded.height || img.naturalHeight || img.height || 1);
+  if (!pickerSourceCanvas) pickerSourceCanvas = document.createElement('canvas');
+  pickerSourceCanvas.width = natW;
+  pickerSourceCanvas.height = natH;
+  const sctx = pickerSourceCanvas.getContext('2d', { willReadFrequently: true });
+  sctx.imageSmoothingEnabled = false;
+  sctx.clearRect(0, 0, natW, natH);
+  sctx.drawImage(img, 0, 0, natW, natH);
+
   const scale = Math.min(1, 640 / natW);
   canvas.width = Math.max(1, Math.round(natW * scale));
   canvas.height = Math.max(1, Math.round(natH * scale));
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(pickerSourceCanvas, 0, 0, canvas.width, canvas.height);
   $('#pickerImageBox')?.classList.remove('hidden');
   toast(`Image ready (${natW}×${natH}). Click any pixel to sample.`);
 };
@@ -1506,13 +1516,27 @@ bindImageDropzone({
 });
 $('#pickerImageCanvas')?.addEventListener('click', e => {
   const canvas = e.currentTarget;
-  const r = canvas.getBoundingClientRect();
-  const x = Math.floor(((e.clientX - r.left) / r.width) * canvas.width);
-  const y = Math.floor(((e.clientY - r.top) / r.height) * canvas.height);
-  const d = canvas.getContext('2d', { willReadFrequently: true }).getImageData(clamp(x, 0, canvas.width - 1), clamp(y, 0, canvas.height - 1), 1, 1).data;
+  const src = pickerSourceCanvas || canvas;
+  const mapped = mapPointerToSourcePixel(e.clientX, e.clientY, canvas, src.width, src.height);
+  if (!mapped) return;
+  const d = src.getContext('2d', { willReadFrequently: true }).getImageData(mapped.x, mapped.y, 1, 1).data;
   const hex = rgbToHex({ r: d[0], g: d[1], b: d[2] });
   setPickerHex(hex);
-  toast(`Picked ${hex} from image.`);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+  const cx = ((mapped.x + 0.5) / src.width) * canvas.width;
+  const cy = ((mapped.y + 0.5) / src.height) * canvas.height;
+  ctx.save();
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#171717';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  toast(`Picked ${hex} at (${mapped.x}, ${mapped.y}).`);
 });
 
 function setPickerHex(hex) {
@@ -1682,22 +1706,15 @@ $('#sourceImage')?.addEventListener('click', e => {
   const natW = state.image?.naturalWidth || state.imageMeta?.width || state.image?.width || 0;
   const natH = state.image?.naturalHeight || state.imageMeta?.height || state.image?.height || 0;
   if (!state.image || !natW || !natH) return;
-  const img = e.currentTarget;
-  const rect = img.getBoundingClientRect();
-  const ratio = Math.min(rect.width / natW, rect.height / natH);
-  const dispW = natW * ratio;
-  const dispH = natH * ratio;
-  const offX = (rect.width - dispW) / 2;
-  const offY = (rect.height - dispH) / 2;
-  const px = Math.floor(((e.clientX - rect.left - offX) / dispW) * natW);
-  const py = Math.floor(((e.clientY - rect.top - offY) / dispH) * natH);
-  if (px < 0 || py < 0 || px >= natW || py >= natH) return;
+  const mapped = mapPointerToSourcePixel(e.clientX, e.clientY, e.currentTarget, natW, natH);
+  if (!mapped || !mapped.inside) return;
   const canvas = document.createElement('canvas');
   canvas.width = natW;
   canvas.height = natH;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(state.image, 0, 0, natW, natH);
-  const d = ctx.getImageData(px, py, 1, 1).data;
+  const d = ctx.getImageData(mapped.x, mapped.y, 1, 1).data;
   const hex = rgbToHex({ r: d[0], g: d[1], b: d[2] });
   if (!state.extractPalette.includes(hex)) {
     state.extractPalette = [hex, ...state.extractPalette].slice(0, 12);
