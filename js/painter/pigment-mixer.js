@@ -239,6 +239,10 @@ export function initPigmentMixer(ctx) {
           <div class="painter-sec-head">
             <span class="eyebrow">INTERACTIVE MIXING WORKBENCH</span>
             <div class="painter-row">
+              <button type="button" class="tiny-action" id="pmixResetDefaults" title="Reset mix adjustments to default">
+                <span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.reset}</span>
+                <span>Reset to default</span>
+              </button>
               <button type="button" class="tiny-action" id="pmixSaveBtn">
                 <span class="lumi-icon lumi-icon-sm" aria-hidden="true">${UI_ICONS.save}</span>
                 <span>Save to Cabinet</span>
@@ -787,6 +791,13 @@ export function initPigmentMixer(ctx) {
   mount.querySelector('#pmixInvSearch')?.addEventListener('input', e => {
     state.invQuery = e.target.value;
     renderInventory();
+  });
+
+  mount.querySelector('#pmixResetDefaults')?.addEventListener('click', () => {
+    if (state.recipes.length) {
+      loadRecipeIntoWorkbench(state.activeRecipeIdx || 0);
+      ctx.toast('Reset mix ratios to active recipe default.');
+    }
   });
 
   mount.querySelector('#pmixApplyStarterBtn')?.addEventListener('click', () => {

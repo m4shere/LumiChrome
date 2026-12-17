@@ -7,16 +7,16 @@
   top: 82px;
   z-index: 12;
   background: var(--surface);
-  padding: 4px 0 12px;
+  padding: 2px 0 8px;
   border-bottom: 1px solid var(--line);
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .pmix-sticky-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   align-items: center;
 }
 
@@ -26,35 +26,39 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   overflow: hidden;
-  height: 112px;
+  min-height: 78px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .pmix-sticky-results {
-    position: sticky;
-    top: 70px;
+    position: static;
+    padding: 0 0 6px;
+  }
+  .pmix-compare-banner {
+    min-height: 68px;
   }
 }
 
 .pmix-half {
-  padding: 12px 14px;
+  padding: 8px 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 4px;
 }
 
 .pmix-recipe-list {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .pmix-recipe-card {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--paper);
-  padding: 12px 14px;
+  padding: 10px 12px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
   text-align: left;
   cursor: pointer;
   color: var(--ink);

@@ -70,7 +70,10 @@ export function initLightingLab(ctx) {
         </div>
 
         <div class="painter-sec">
-          <span class="eyebrow">03 / ILLUMINATION &amp; COLOUR CONTROLS ${ctx.termBtn('color-temperature', 'Color Temperature')}</span>
+          <div class="painter-sec-head">
+            <span class="eyebrow">03 / ILLUMINATION &amp; COLOUR CONTROLS ${ctx.termBtn('color-temperature', 'Color Temperature')}</span>
+            <button type="button" class="tiny-action" id="litResetDefaults" title="Reset lighting adjustments to default"><span class="lumi-icon lumi-icon-xs" aria-hidden="true">${UI_ICONS.reset}</span><span>Reset to default</span></button>
+          </div>
           <div class="painter-field">
             <div class="painter-field-head"><label for="litKelvin">Light Temperature (Cool ↔ Warm)</label><span class="painter-val" id="litKelvinOut">${state.env.kelvin}K</span></div>
             <input type="range" class="painter-range" id="litKelvin" min="1800" max="11500" step="100" value="${state.env.kelvin}">
@@ -351,6 +354,12 @@ export function initLightingLab(ctx) {
   });
 
   mount.querySelector('#litPresetSelect')?.addEventListener('change', e => applyPreset(e.target.value));
+  mount.querySelector('#litResetDefaults')?.addEventListener('click', () => {
+    const sel = mount.querySelector('#litPresetSelect');
+    if (sel) sel.value = 'golden';
+    applyPreset('golden');
+    ctx.toast('Lighting adjustments reset to default.');
+  });
   mount.querySelector('#litKelvin')?.addEventListener('input', e => {
     state.env.kelvin = Number(e.target.value);
     const nextHex = kelvinToHex(state.env.kelvin);
