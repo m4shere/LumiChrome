@@ -103,7 +103,7 @@ export function initPigmentMixer(ctx) {
         <div class="painter-sec">
           <div class="painter-sec-head">
             <span class="eyebrow">03 / ART-SUPPLY COLLECTION &amp; INVENTORY</span>
-            <a href="#pigment-encyclopedia" class="tiny-action" style="text-decoration:none;">Set Library ↗</a>
+            <a href="#pigment-encyclopedia" class="tiny-action" style="text-decoration:none;"><span>Set Library</span><span class="lumi-icon lumi-icon-xs" aria-hidden="true">${UI_ICONS.external}</span></a>
           </div>
 
           <div class="painter-field">
@@ -356,7 +356,7 @@ export function initPigmentMixer(ctx) {
             <strong>${escapeHtml(item.name)}</strong>
             <span class="painter-val">${escapeHtml(item.swatch)}</span>
           </div>
-          <button type="button" class="mod-icon-btn" id="pmixCloseInspect" title="Close">×</button>
+          <button type="button" class="mod-icon-btn" id="pmixCloseInspect" title="Close" aria-label="Close pigment inspect">${UI_ICONS.close}</button>
         </div>
         <div class="painter-row">
           <span class="val-src-badge is-${escapeHtml(srcKey)}">${escapeHtml(srcMeta.label)}</span>
@@ -368,7 +368,7 @@ export function initPigmentMixer(ctx) {
         ${item.notes ? `<div class="muted" style="line-height:1.45;">${escapeHtml(item.notes)}</div>` : ''}
         <div class="painter-row">
           <button type="button" class="tiny-action" id="pmixSetInspectTarget">Set as Target</button>
-          ${item.sourceUrl ? `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="tiny-action" style="text-decoration:none;">Source ↗</a>` : ''}
+          ${item.sourceUrl ? `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="tiny-action" style="text-decoration:none;"><span>Source</span><span class="lumi-icon lumi-icon-xs" aria-hidden="true">${UI_ICONS.external}</span></a>` : ''}
         </div>
       </div>
     `;

@@ -2,7 +2,7 @@
    LUMICHROME — 3-Mode Generator Styles (Harmony Wheel, Organic, Scale)
    ============================================================ */
 .gen-mode-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;padding:6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
-.gen-mode-btn{flex:1 1 160px;min-height:40px;padding:8px 14px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--muted);font:500 14px 'Space Grotesk',sans-serif;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.gen-mode-btn{flex:1 1 160px;min-height:40px;padding:8px 14px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--muted);font:500 14px var(--font-sans,'Montserrat',sans-serif);cursor:pointer;transition:background-color .15s ease,color .15s ease}
 .gen-mode-btn:hover{background:var(--panel);color:var(--ink)}
 .gen-mode-btn.active{background:var(--acid);color:var(--acid-ink);font-weight:600}
 

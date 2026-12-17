@@ -354,22 +354,6 @@ body.dark #page-home.active::before{
   100%{transform:translate3d(1.5%,1.5%,0) scale(1.04)}
 }
 
-/* Subtle tactile grain overlay across the landing page */
-#page-home.active::after{
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  opacity:.035;
-  background-image:radial-gradient(rgba(0,0,0,.7) .6px,transparent .6px);
-  background-size:3px 3px;
-}
-body.dark #page-home.active::after{
-  opacity:.05;
-  background-image:radial-gradient(rgba(255,255,255,.75) .6px,transparent .6px);
-}
-
 @media(hover:none){
   #page-home.active::before{
     animation:heroTouchDrift 18s ease-in-out infinite alternate;
@@ -410,7 +394,7 @@ body.dark #page-home.active::after{
 
 .hero #homeHeroLab h1.hero-wordmark,
 #homeHeroLab h1.hero-wordmark{
-  font-family:'Space Grotesk',sans-serif;
+  font-family:var(--font-display,'Plus Jakarta Sans','Montserrat',sans-serif);
   font-size:clamp(30px,9.4vw,148px)!important;
   line-height:.9!important;
   letter-spacing:-.05em!important;
@@ -667,6 +651,17 @@ body.dark .tool-card-back{
   z-index:4;
   cursor:pointer;
 }
+.tool-card-front .tool-info-btn svg,
+.tool-card-back .tool-flip-back svg{
+  width:15px;
+  height:15px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  display:block;
+}
 body.dark .tool-card-front .tool-info-btn,
 body.dark .tool-card-back .tool-flip-back{
   border-color:rgba(255,255,255,.2);
@@ -707,7 +702,10 @@ body.dark .tool-card-back .tool-flip-back{
   position:absolute;
   left:20px;
   bottom:22px;
-  font:600 11.5px 'DM Mono',monospace;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font:600 12px var(--font-sans,'Montserrat',sans-serif);
   color:var(--ink);
 }
 

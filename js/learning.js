@@ -197,7 +197,7 @@ export function initColorLearningLab({ copy }) {
               <input type="color" id="rgbTargetPicker" value="${state.rgbTargetHex}" aria-label="Change RGB test color">
               <span>Test color</span>
             </label>
-            <button type="button" class="tiny-action" id="rgbNextTarget">Random target</button>
+            <button type="button" class="button button-dark learn-target-cta" id="rgbNextTarget">New test color</button>
           </div>
         </div>
         <div class="learn-match-pair">
@@ -308,7 +308,7 @@ export function initColorLearningLab({ copy }) {
               <input type="color" id="cmykTargetPicker" value="${state.cmykTargetHex}" aria-label="Change CMYK test color">
               <span>Test color</span>
             </label>
-            <button type="button" class="tiny-action" id="cmykNextTarget">Random ink</button>
+            <button type="button" class="button button-dark learn-target-cta" id="cmykNextTarget">New test ink</button>
           </div>
         </div>
         <div class="learn-match-pair">
@@ -482,7 +482,7 @@ export function initColorLearningLab({ copy }) {
           ${ring}
           <circle id="m4RingDot" r="8" stroke="#fff" stroke-width="2.5"/>
           <text x="100" y="92" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" fill="currentColor" opacity=".7">HUE ANGLE</text>
-          <text id="m4RingText" x="100" y="118" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="28" font-weight="700" fill="currentColor"></text>
+          <text id="m4RingText" x="100" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="28" font-weight="700" fill="currentColor"></text>
         </svg>
       </div>
     `;

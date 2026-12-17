@@ -1,25 +1,60 @@
 import { SHADE_FAMILIES } from './shades-data.js';
 
-const NAMED_COLOR_LIST = (() => {
+const CSS4_EXTENDED = [
+  ['Indian Red', '#CD5C5C'], ['Light Coral', '#F08080'], ['Salmon', '#FA8072'],
+  ['Dark Salmon', '#E9967A'], ['Light Salmon', '#FFA07A'], ['Crimson', '#DC143C'],
+  ['Firebrick', '#B22222'], ['Dark Red', '#8B0000'], ['Coral Pink', '#F88379'],
+  ['Dusty Rose', '#DCAE96'], ['Rosy Brown', '#BC8F8F'], ['Misty Rose', '#FFE4E1'],
+  ['Pale Violet Red', '#DB7093'], ['Medium Violet Red', '#C71585'], ['Deep Pink', '#FF1493'],
+  ['Hot Pink', '#FF69B4'], ['Light Pink', '#FFB6C1'], ['Pink', '#FFC0CB'],
+  ['Coral', '#FF7F50'], ['Tomato', '#FF6347'], ['Orange Red', '#FF4500'],
+  ['Dark Orange', '#FF8C00'], ['Terracotta', '#E2725B'], ['Sienna', '#A0522D'],
+  ['Peru', '#CD853F'], ['Chocolate', '#D2691E'], ['Saddle Brown', '#8B4513'],
+  ['Sandy Brown', '#F4A460'], ['Burlywood', '#DEB887'], ['Tan', '#D2B48C'],
+  ['Gold', '#FFD700'], ['Dark Goldenrod', '#B8860B'], ['Goldenrod', '#DAA520'],
+  ['Khaki', '#F0E68C'], ['Dark Khaki', '#BDB76B'], ['Pale Goldenrod', '#EEE8AA'],
+  ['Moccasin', '#FFE4B5'], ['Papaya Whip', '#FFEFD5'], ['Blanched Almond', '#FFEBCD'],
+  ['Bisque', '#FFE4C4'], ['Cornsilk', '#FFF8DC'], ['Lemon Chiffon', '#FFFACD'],
+  ['Olive', '#808000'], ['Dark Olive Green', '#556B2F'], ['Olive Drab', '#6B8E23'],
+  ['Yellow Green', '#9ACD32'], ['Green Yellow', '#ADFF2F'], ['Chartreuse', '#7FFF00'],
+  ['Lawn Green', '#7CFC00'], ['Lime Green', '#32CD32'], ['Forest Green', '#228B22'],
+  ['Sea Green', '#2E8B57'], ['Medium Sea Green', '#3CB371'], ['Spring Green', '#00FF7F'],
+  ['Medium Aquamarine', '#66CDAA'], ['Dark Sea Green', '#8FBC8F'], ['Honeydew', '#F0FFF0'],
+  ['Dark Cyan', '#008B8B'], ['Light Sea Green', '#20B2AA'], ['Medium Turquoise', '#48D1CC'],
+  ['Pale Turquoise', '#AFEEEE'], ['Aquamarine', '#7FFFD4'], ['Powder Blue', '#B0E0E6'],
+  ['Light Sky Blue', '#87CEFA'], ['Deep Sky Blue', '#00BFFF'], ['Dodger Blue', '#1E90FF'],
+  ['Slate Blue', '#6A5ACD'], ['Medium Slate Blue', '#7B68EE'], ['Dark Slate Blue', '#483D8B'],
+  ['Medium Purple', '#9370DB'], ['Blue Violet', '#8A2BE2'], ['Dark Violet', '#9400D3'],
+  ['Dark Orchid', '#9932CC'], ['Medium Orchid', '#BA55D3'], ['Orchid', '#DA70D6'],
+  ['Plum', '#DDA0DD'], ['Thistle', '#D8BFD8'], ['Lavender', '#E6E6FA'],
+  ['Lavender Blush', '#FFF0F5'], ['Slate Gray', '#708090'], ['Light Slate Gray', '#778899'],
+  ['Dark Slate Gray', '#2F4F4F'], ['Silver', '#C0C0C0'], ['Gainsboro', '#DCDCDC'],
+  ['White Smoke', '#F5F5F5'], ['Snow', '#FFFAFA'], ['Ivory', '#FFFFF0'],
+  ['Linen', '#FAF0E6'], ['Antique White', '#FAEBD7'], ['Seashell', '#FFF5EE']
+];
+
+let _namedColorCache = null;
+function getNamedColorList() {
+  if (_namedColorCache) return _namedColorCache;
   const seen = new Set();
   const list = [];
+  const pushEntry = (name, hex) => {
+    const h = String(hex).toUpperCase();
+    if (seen.has(h)) return;
+    seen.add(h);
+    const r = parseInt(h.slice(1, 3), 16);
+    const g = parseInt(h.slice(3, 5), 16);
+    const b = parseInt(h.slice(5, 7), 16);
+    const lab = rgbToOklab({ r, g, b });
+    list.push({ name, hex: h, r, g, b, L: lab.L, a: lab.a, bLab: lab.b });
+  };
+  for (const [name, hex] of CSS4_EXTENDED) pushEntry(name, hex);
   for (const fam of SHADE_FAMILIES) {
-    for (const [name, hex] of fam.colors) {
-      const h = hex.toUpperCase();
-      if (!seen.has(h)) {
-        seen.add(h);
-        list.push({
-          name,
-          hex: h,
-          r: parseInt(h.slice(1, 3), 16),
-          g: parseInt(h.slice(3, 5), 16),
-          b: parseInt(h.slice(5, 7), 16)
-        });
-      }
-    }
+    for (const [name, hex] of fam.colors) pushEntry(name, hex);
   }
+  _namedColorCache = list;
   return list;
-})();
+}
 
 export const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v));
 export function parseHexColor(raw){
@@ -68,12 +103,13 @@ export function colorName(hex){
   if(!norm)return 'Unknown';
   const rgb=hexToRgb(norm);
   const {r,g,b}=rgb;
+  const targetLab=rgbToOklab(rgb);
   let best=null,bestDist=Infinity;
-  for(const item of NAMED_COLOR_LIST){
-    const d=(r-item.r)**2+(g-item.g)**2+(b-item.b)**2;
+  for(const item of getNamedColorList()){
+    const d=Math.sqrt((targetLab.L-item.L)**2+(targetLab.a-item.a)**2+(targetLab.bLab-item.b)**2)*100;
     if(d<bestDist){bestDist=d;best=item;if(d===0)break;}
   }
-  if(best&&bestDist<=100)return best.name;
+  if(best&&bestDist<=11.5)return best.name;
 
   const {h,l}=rgbToHsl(rgb);
   const ok=rgbToOklch(rgb);
@@ -90,19 +126,20 @@ export function colorName(hex){
   }
 
   let family='Red';
-  if(h>=15&&h<42)family='Orange';
-  else if(h<68)family='Yellow';
-  else if(h<95)family='Lime';
-  else if(h<155)family='Green';
-  else if(h<178)family='Teal';
-  else if(h<200)family='Cyan';
-  else if(h<245)family='Blue';
-  else if(h<268)family='Indigo';
-  else if(h<295)family='Violet';
-  else if(h<325)family='Magenta';
-  else if(h<345)family='Rose';
+  if((h>=345||h<15)&&l>=66)family='Coral Pink';
+  else if(h>=15&&h<42)family=l<42?'Terracotta':'Orange';
+  else if(h>=42&&h<68)family='Yellow';
+  else if(h>=68&&h<95)family='Lime';
+  else if(h>=95&&h<155)family='Green';
+  else if(h>=155&&h<178)family='Teal';
+  else if(h>=178&&h<200)family='Cyan';
+  else if(h>=200&&h<245)family='Blue';
+  else if(h>=245&&h<268)family='Indigo';
+  else if(h>=268&&h<295)family='Violet';
+  else if(h>=295&&h<325)family='Magenta';
+  else if(h>=325&&h<345)family='Rose';
 
-  const prefix=l<28?'Deep ':l>78?'Light ':ok.C<0.07?'Muted ':'';
+  const prefix=l<28?'Deep ':l>78&&family!=='Coral Pink'?'Light ':ok.C<0.075?'Muted ':'';
   return `${prefix}${family}`;
 }
 

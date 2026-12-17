@@ -32,6 +32,7 @@ import { generateOklchPalette, validatePaletteQuality, gamutMapOklch } from './g
 import { generateOrganicPalette } from './generator/organic-engine.js';
 import { generateColorScale, exportScaleCode } from './generator/scale-engine.js';
 import { initColorIntelligence } from './intelligence/intelligence.js';
+import { initColorInspiration } from './inspiration.js';
 import { initColorLearningLab } from './learning.js';
 import { initKnowledgeBase } from './knowledge.js';
 import { initPaintersLab, PAINTER_ROUTES } from './painter/painter.js';
@@ -118,6 +119,7 @@ let blenderApi = null;
 let gradientApi = null;
 let pairingsApi = null;
 let intelApi = null;
+let inspirationApi = null;
 let brandArchiveApi = null;
 let brandArchiveLoadPromise = null;
 let learningApi = null;
@@ -219,6 +221,10 @@ function randomizeToolEntry(page) {
     intelApi?.randomizeColor?.('analysis');
     return true;
   }
+  if (page === 'inspiration') {
+    inspirationApi?.randomizeColor?.();
+    return true;
+  }
   if (page === 'learning') { learningApi?.randomizeBaseColors?.(); return true; }
   if (PAINTER_ROUTES.includes(page)) { painterLabApi?.onRouteEnter?.(page, location.hash); return true; }
   return false;
@@ -238,7 +244,7 @@ function closeMobileNavDrawer() {
 function navigate() {
   let route = (location.hash || '#home').slice(1).split('?')[0];
   if (route === 'colour-mixer') route = 'blender';
-  const toolRoutes = ['generator', 'picker', 'extractor', 'wheel', 'contrast', 'converter', 'science', 'blender', 'gradient', 'shades', 'pairings', 'intelligence', 'learning', ...PAINTER_ROUTES];
+  const toolRoutes = ['generator', 'picker', 'extractor', 'wheel', 'contrast', 'converter', 'science', 'blender', 'gradient', 'shades', 'pairings', 'intelligence', 'inspiration', 'learning', ...PAINTER_ROUTES];
   const libraryRoutes = ['library', 'shades', 'pairings', 'gradient-library', 'brand-archive'];
   const valid = ['home', 'library', 'tools', 'cabinet', 'about', 'gradient-library', 'knowledge', 'brand-archive', ...toolRoutes];
   const page = valid.includes(route) ? route : 'home';
@@ -266,8 +272,10 @@ function navigate() {
     if (page === 'gradient') { gradientApi?.restoreFromHash(location.hash); gradientApi?.syncCabinetImport(); }
     if (page === 'pairings') pairingsApi?.restoreFromHash(location.hash);
     if (page === 'intelligence') intelApi?.onEnter?.('analysis', location.hash);
+    if (page === 'inspiration') inspirationApi?.onEnter?.(location.hash);
     if (PAINTER_ROUTES.includes(page)) painterLabApi?.onRouteEnter?.(page, location.hash);
   }
+  if (page === 'tools') syncCatalogueFilterFromHash(location.hash);
   if (page === 'brand-archive') ensureBrandArchivePage(location.hash);
   if (page === 'knowledge') knowledgeApi?.restoreFromHash(location.hash);
   if (page === 'cabinet') renderCabinet();
@@ -276,13 +284,43 @@ function navigate() {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+function setCatalogueFilter(cat = 'all') {
+  const activeCat = cat || 'all';
+  $$('#catalogueCategoryTabs [data-cat-filter]').forEach(btn => {
+    const isActive = btn.dataset.catFilter === activeCat;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+  $$('#catalogueGrid .tool-card[data-cat]').forEach(card => {
+    const visible = activeCat === 'all' || card.dataset.cat === activeCat;
+    card.classList.toggle('is-hidden-cat', !visible);
+  });
+}
+
+function syncCatalogueFilterFromHash(hashStr = '') {
+  const qIdx = String(hashStr).indexOf('?');
+  if (qIdx === -1) {
+    setCatalogueFilter('all');
+    return;
+  }
+  const q = new URLSearchParams(hashStr.slice(qIdx + 1));
+  const req = q.get('cat') || 'all';
+  setCatalogueFilter(req);
+}
+
+$('#catalogueCategoryTabs')?.addEventListener('click', e => {
+  const btn = e.target.closest('[data-cat-filter]');
+  if (!btn) return;
+  setCatalogueFilter(btn.dataset.catFilter);
+});
+
 function syncJumpTopButton() {
   const btn = $('#libraryJumpTop');
   if (!btn) return;
   let route = (location.hash || '#home').slice(1).split('?')[0];
   if (route === 'colour-mixer') route = 'blender';
-  const isLibrary = ['shades', 'library', 'pairings', 'gradient-library', 'brand-archive'].includes(route);
-  btn.classList.toggle('hidden', !isLibrary || window.scrollY < 320);
+  const showOnRoute = ['shades', 'library', 'pairings', 'gradient-library', 'brand-archive', 'pigment-encyclopedia'].includes(route);
+  btn.classList.toggle('hidden', !showOnRoute || window.scrollY < 320);
 }
 window.addEventListener('scroll', syncJumpTopButton, { passive: true });
 $('#libraryJumpTop')?.addEventListener('click', () => {
@@ -727,7 +765,12 @@ function renderPaletteQuality(clippedCount = 0) {
 
 function generate(preserve = false, advanceSeed = false) {
   if (activeGenMode === 'scale') return runScaleMode();
-  if (activeGenMode === 'organic') return runOrganicMode();
+  if (activeGenMode === 'organic') {
+    if (advanceSeed) {
+      randomizeOrganicAnchors(true);
+    }
+    return runOrganicMode();
+  }
   const s = currentSettings();
   if (advanceSeed) genSeed++;
   const prevSig = state.palette.map(c => c.hex).join(',');
@@ -764,8 +807,9 @@ function generate(preserve = false, advanceSeed = false) {
   syncGenMethodBadge();
   syncBaseSliders(s.base);
   const [f, d] = formulaInfo(s.method, s.angle);
-  $('#formulaText').textContent = f;
-  $('#formulaDescription').textContent = d;
+  if ($('#formulaText')) $('#formulaText').textContent = f;
+  if ($('#formulaDescription')) $('#formulaDescription').textContent = d;
+  if ($('#angleControl')) $('#angleControl').style.display = s.method === 'analogous' ? 'block' : 'none';
   $('#specimenId').textContent = `LC / ${String(state.specimen++).padStart(3, '0')}`;
 }
 
@@ -998,14 +1042,27 @@ $('#openInScience')?.addEventListener('click', () => {
   location.hash = '#science';
 });
 
-$('#baseColor').addEventListener('input', e => { $('#baseHex').value = e.target.value.toUpperCase(); generate(); });
+$('#baseColor').addEventListener('input', e => {
+  const h = e.target.value.toUpperCase();
+  $('#baseHex').value = h;
+  if (activeGenMode === 'organic' && organicState.anchors[0]) organicState.anchors[0] = hexToAnchorCoords(h);
+  generate();
+});
 $('#baseHex').addEventListener('change', e => {
   const h = normalizeHex(e.target.value);
-  if (h) { e.target.value = h; $('#baseColor').value = h; generate(); } else toast('Enter a valid HEX color.');
+  if (h) {
+    e.target.value = h;
+    $('#baseColor').value = h;
+    if (activeGenMode === 'organic' && organicState.anchors[0]) organicState.anchors[0] = hexToAnchorCoords(h);
+    generate();
+  } else toast('Enter a valid HEX color.');
 });
 $('#randomBase').addEventListener('click', () => {
   const h = rgbToHex({ r: Math.random() * 255, g: Math.random() * 255, b: Math.random() * 255 });
-  $('#baseColor').value = h; $('#baseHex').value = h; generate();
+  $('#baseColor').value = h;
+  $('#baseHex').value = h;
+  if (activeGenMode === 'organic' && organicState.anchors[0]) organicState.anchors[0] = hexToAnchorCoords(h);
+  generate();
 });
 $('#generationMethod').addEventListener('change', () => {
   const method = $('#generationMethod').value;
@@ -1038,18 +1095,15 @@ $('#genRedoBtn')?.addEventListener('click', () => {
   updateUndoRedoButtons();
 });
 
-$('#genAdvancedToggle')?.addEventListener('click', e => {
-  const panel = $('#genAdvancedPanel');
-  if (!panel) return;
-  const collapsed = panel.classList.toggle('is-collapsed');
-  e.currentTarget.setAttribute('aria-expanded', String(!collapsed));
-});
 
 function applyBaseHex(hex) {
   const clean = normalizeHex(hex);
   if (!clean) return;
   $('#baseColor').value = clean;
   $('#baseHex').value = clean;
+  if (activeGenMode === 'organic' && organicState.anchors[0]) {
+    organicState.anchors[0] = hexToAnchorCoords(clean);
+  }
   generate(true);
 }
 
@@ -1348,58 +1402,58 @@ $('#downloadFancyCard')?.addEventListener('click', async () => {
     ctx.fillStyle = '#FAF8F4'; ctx.fillRect(0, 0, 1000, 1200);
     ctx.fillStyle = hex; ctx.fillRect(68, 68, 864, 864);
     await drawMonochromeLogoOnCanvas(ctx, 760, 120, 116);
-    ctx.fillStyle = '#171717'; ctx.font = '700 44px Space Grotesk, Arial';
+    ctx.fillStyle = '#171717'; ctx.font = '700 44px "Plus Jakarta Sans", Montserrat, Arial';
     ctx.fillText(name, 72, 1045);
-    ctx.fillStyle = '#66635C'; ctx.font = '500 28px DM Mono, monospace';
+    ctx.fillStyle = '#66635C'; ctx.font = '500 28px "DM Mono", monospace';
     ctx.fillText(`${hex}  ·  LUMICHROME`, 72, 1100);
   } else if (layout === 'poster') {
     canvas.width = 1080; canvas.height = 1440;
     ctx.fillStyle = lightTint; ctx.fillRect(0, 0, 1080, 1440);
-    ctx.fillStyle = '#171717'; ctx.font = '600 24px DM Mono, monospace';
+    ctx.fillStyle = '#171717'; ctx.font = '600 24px "DM Mono", monospace';
     ctx.fillText('LUMICHROME / CHROMATIC STUDY', 72, 92);
     ctx.fillText(hex, 880, 92);
     ctx.fillStyle = hex; ctx.fillRect(72, 136, 936, 900);
-    ctx.fillStyle = fgOnDark; ctx.font = '700 260px Space Grotesk, Arial';
+    ctx.fillStyle = fgOnDark; ctx.font = '700 260px "Plus Jakarta Sans", Montserrat, Arial';
     ctx.fillText('Aa', 120, 440);
     await drawMonochromeLogoOnCanvas(ctx, 810, 210, 140);
-    ctx.fillStyle = '#171717'; ctx.font = '700 68px Space Grotesk, Arial';
+    ctx.fillStyle = '#171717'; ctx.font = '700 68px "Plus Jakarta Sans", Montserrat, Arial';
     ctx.fillText(name, 72, 1140);
     const sw = 936 / scale.length;
     scale.forEach((s, idx) => { ctx.fillStyle = s; ctx.fillRect(72 + idx * sw, 1190, Math.ceil(sw) + 1, 92); });
-    ctx.fillStyle = '#55534E'; ctx.font = '500 24px DM Mono, monospace';
+    ctx.fillStyle = '#55534E'; ctx.font = '500 24px "DM Mono", monospace';
     ctx.fillText(`H ${Math.round(hsl.h)}° · S ${Math.round(hsl.s)}% · L ${Math.round(hsl.l)}%`, 72, 1360);
     ctx.fillText(`CONTRAST ${ratio}:1`, 790, 1360);
   } else if (layout === 'vertical') {
     canvas.width = 900; canvas.height = 1350;
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 900, 1350);
     ctx.fillStyle = hex; ctx.fillRect(0, 0, 900, 980);
-    ctx.fillStyle = '#171717'; ctx.font = '700 54px Space Grotesk, Arial';
+    ctx.fillStyle = '#171717'; ctx.font = '700 54px "Plus Jakarta Sans", Montserrat, Arial';
     ctx.fillText(name, 64, 1110);
-    ctx.font = '500 34px DM Mono, monospace';
+    ctx.font = '500 34px "DM Mono", monospace';
     ctx.fillText(hex, 64, 1175);
-    ctx.fillStyle = '#66635C'; ctx.font = '400 24px DM Mono, monospace';
+    ctx.fillStyle = '#66635C'; ctx.font = '400 24px "DM Mono", monospace';
     ctx.fillText(`RGB(${rgbString(hexToRgb(hex))})  ·  HSL(${Math.round(hsl.h)}° ${Math.round(hsl.s)}% ${Math.round(hsl.l)}%)`, 64, 1245);
   } else {
     canvas.width = 1200; canvas.height = 820;
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 1200, 820);
-    ctx.fillStyle = '#4B5563'; ctx.font = '600 26px Space Grotesk, Arial';
+    ctx.fillStyle = '#4B5563'; ctx.font = '600 26px "Plus Jakarta Sans", Montserrat, Arial';
     ctx.fillText('A palette of possibilities', 56, 68);
     ctx.fillStyle = lightTint; ctx.fillRect(56, 98, 534, 470);
-    ctx.fillStyle = hex; ctx.font = '700 200px Space Grotesk, Arial';
+    ctx.fillStyle = hex; ctx.font = '700 200px "Plus Jakarta Sans", Montserrat, Arial';
     ctx.fillText('Aa', 180, 360);
-    ctx.font = '600 24px Space Grotesk, Arial';
+    ctx.font = '600 24px Montserrat, Arial';
     ctx.fillText('A perfect little pairing.', 185, 425);
     ctx.fillStyle = hex; ctx.fillRect(610, 98, 534, 470);
     await drawMonochromeLogoOnCanvas(ctx, 940, 155, 130);
-    ctx.fillStyle = fgOnDark; ctx.font = '700 36px Space Grotesk, Arial';
+    ctx.fillStyle = fgOnDark; ctx.font = '700 36px "Plus Jakarta Sans", Montserrat, Arial';
     ctx.fillText(name, 650, 490);
-    ctx.font = '500 28px DM Mono, monospace';
+    ctx.font = '500 28px "DM Mono", monospace';
     ctx.fillText(hex, 650, 532);
     const sw = 1088 / scale.length;
     scale.forEach((s, idx) => { ctx.fillStyle = s; ctx.fillRect(56 + idx * sw, 594, Math.ceil(sw) + 1, 90); });
-    ctx.fillStyle = '#171717'; ctx.font = '600 24px Space Grotesk, Arial';
+    ctx.fillStyle = '#171717'; ctx.font = '600 24px Montserrat, Arial';
     ctx.fillText(`✓ Looks good. Reads well. ${ratio}:1`, 56, 754);
-    ctx.fillStyle = '#66635C'; ctx.font = '500 22px Space Grotesk, Arial';
+    ctx.fillStyle = '#66635C'; ctx.font = '500 22px Montserrat, Arial';
     ctx.fillText('LUMICHROME SPECIMEN', 860, 754);
   }
 
@@ -1712,14 +1766,15 @@ function polar(cx, cy, r, deg) {
   return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
 }
 function wheelOffsets(mode, spread) {
+  const delta = spread - 30;
   switch (mode) {
     case 'analogous': return [-spread, -spread / 2, 0, spread / 2, spread];
-    case 'complementary': return [0, 180];
-    case 'split': return [0, 150, 210];
+    case 'complementary': return [0, 180 + delta * 0.5];
+    case 'split': return [0, 180 - spread, 180 + spread];
     case 'triad':
-    case 'triadic': return [0, 120, 240];
-    case 'square': return [0, 90, 180, 270];
-    case 'compound': return [0, 30, 150, 180, 210, 330];
+    case 'triadic': return [0, 120 + delta * 0.6, 240 - delta * 0.6];
+    case 'square': return [0, 90 + delta * 0.45, 180, 270 - delta * 0.45];
+    case 'compound': return [0, spread, 180 - spread, 180, 180 + spread, 360 - spread];
     case 'shades':
     case 'monochromatic': return [0, 0, 0, 0, 0];
     default: return [0, spread, 180, 270];
@@ -1735,8 +1790,10 @@ function drawWheel() {
   const base = normalizeHex($('#wheelHex').value) || $('#wheelBase').value;
   if (!base) return;
   const baseHsl = rgbToHsl(hexToRgb(base));
-  const bh = baseHsl.h, mode = $('#wheelHarmony').value, offsets = wheelOffsets(mode, Number($('#wheelSpread').value));
+  const spreadVal = Number($('#wheelSpread')?.value || 30);
+  const bh = baseHsl.h, mode = $('#wheelHarmony').value, offsets = wheelOffsets(mode, spreadVal);
   const wheelL = Number($('#wheelLightness')?.value || 52);
+  const tonalStep = clamp(Math.round(spreadVal * 0.35), 4, 18);
 
   for (let deg = 0; deg < 360; deg += 2) {
     const p1 = polar(210, 210, 178, deg), p2 = polar(210, 210, 178, deg + 2);
@@ -1758,7 +1815,11 @@ function drawWheel() {
 
   state.wheelPalette = wheelHuePositions.map((h, i) => {
     const s = wheelSatPositions[i];
-    const l = mode === 'shades' ? Math.max(18, wheelL - i * 10) : mode === 'monochromatic' ? clamp(28 + i * 12, 15, 88) : wheelL;
+    const l = mode === 'shades'
+      ? clamp(wheelL - i * (tonalStep * 0.75), 14, 92)
+      : mode === 'monochromatic'
+        ? clamp(wheelL + (i - 2) * tonalStep, 12, 92)
+        : wheelL;
     const hex = rgbToHex(hslToRgb({ h, s, l }));
     const markerRadius = clamp((s / 100) * 178, 12, 178);
     const p = polar(210, 210, markerRadius, h);
@@ -2094,7 +2155,7 @@ function renderCabinet() {
   );
   const grid = $('#cabinetGrid');
   if (!items.length) {
-    grid.innerHTML = `<div class="cabinet-empty"><div class="empty-mark">✳</div><h2>${state.cabinet.length ? 'No specimens found.' : 'Your cabinet is waiting.'}</h2><p>${state.cabinet.length ? 'Try another search, collection or filter.' : 'Save a palette or a color from any tool and it will appear here.'}</p><a href="#generator" class="button button-dark">Create your first palette ↗</a></div>`;
+    grid.innerHTML = `<div class="cabinet-empty"><div class="empty-mark"><span class="lumi-icon lumi-icon-lg" data-icon="palette" aria-hidden="true"></span></div><h2>${state.cabinet.length ? 'No specimens found.' : 'Your cabinet is waiting.'}</h2><p>${state.cabinet.length ? 'Try another search, collection or filter.' : 'Save a palette or a color from any tool and it will appear here.'}</p><a href="#generator" class="button button-dark"><span>Create your first palette</span><span class="lumi-icon lumi-icon-xs" data-icon="external" aria-hidden="true"></span></a></div>`;
     return;
   }
   grid.innerHTML = items.map(x => `
@@ -2230,6 +2291,11 @@ $('#exportPaletteButton').addEventListener('click', () => openExportModal(state.
 $('#exportWheelPalette')?.addEventListener('click', () => openExportModal(state.wheelPalette));
 $('#exportExtracted')?.addEventListener('click', () => openExportModal(state.extractPalette));
 $('#pickerExport')?.addEventListener('click', () => openExportModal([$('#pickerHex').value]));
+$('#pickerExploreInspiration')?.addEventListener('click', () => {
+  const liveHex = normalizeHex($('#pickerHex')?.value) || normalizeHex($('#pickerColorValue')?.textContent) || '#3157D5';
+  skipNextToolRandomize = true;
+  location.hash = `#inspiration?hex=${liveHex.replace(/^#/, '')}`;
+});
 $('#exportContrast')?.addEventListener('click', () => openExportModal([$('#foregroundColor').value, $('#backgroundColor').value]));
 $('#exportConverted')?.addEventListener('click', () => openExportModal([$('#converterInput').value]));
 $('#closeExport').addEventListener('click', () => { closeExportPreview(); $('#exportModal').close(); });
@@ -2513,6 +2579,23 @@ intelApi = initColorIntelligence({
   }
 });
 
+// Color Inspiration initialization
+inspirationApi = initColorInspiration({
+  copy,
+  toast,
+  openSave,
+  onLoadToGenerator: (colors, name) => {
+    state.palette = colors.map(hex => ({ hex, locked: false }));
+    $('#baseColor').value = colors[0];
+    $('#baseHex').value = colors[0];
+    $('#paletteSize').value = String(colors.length);
+    renderPalette();
+    skipNextToolRandomize = true;
+    location.hash = '#generator';
+    toast(`Loaded "${name}" into Palette Generator.`);
+  }
+});
+
 // Color Learning Lab initialization
 learningApi = initColorLearningLab({ copy, toast });
 knowledgeApi = initKnowledgeBase();
@@ -2527,7 +2610,38 @@ const organicState = {
   selected: 0
 };
 
-function runOrganicMode() {
+function hexToAnchorCoords(hex) {
+  const clean = normalizeHex(hex) || '#3157D5';
+  const ok = rgbToOklch(hexToRgb(clean));
+  return {
+    x: clamp((ok.h || 0) / 360, 0.05, 0.95),
+    y: clamp((0.92 - ok.L) / 0.72, 0.06, 0.94),
+    hex: clean
+  };
+}
+
+function coordsToAnchorHex(x, y, refHex = null) {
+  const prevOk = refHex ? rgbToOklch(hexToRgb(refHex)) : null;
+  const C = clamp(prevOk && prevOk.C > 0.05 ? prevOk.C : 0.17, 0.08, 0.27);
+  const h = clamp(x, 0, 1) * 360;
+  const L = clamp(0.92 - clamp(y, 0, 1) * 0.72, 0.16, 0.92);
+  return gamutMapOklch(L, C, h).hex;
+}
+
+function randomizeOrganicAnchors(keepPrimaryBase = false) {
+  const countAnchors = organicState.anchors.length || 3;
+  organicState.anchors = Array.from({ length: countAnchors }, (_, i) => {
+    if (i === 0 && keepPrimaryBase) {
+      const base = normalizeHex($('#baseHex')?.value) || organicState.anchors[0]?.hex || '#3157D5';
+      return hexToAnchorCoords(base);
+    }
+    const x = 0.08 + Math.random() * 0.84;
+    const y = 0.1 + Math.random() * 0.8;
+    return { x, y, hex: coordsToAnchorHex(x, y) };
+  });
+}
+
+function runOrganicMode(skipAnchorRebuild = false) {
   const count = Number($('#paletteSize')?.value || 5);
   const distribution = $('#organicDistSelect')?.value || 'sinusoidal';
   const arc = Number($('#organicArcRange')?.value || 22) / 100;
@@ -2542,22 +2656,31 @@ function runOrganicMode() {
     arc
   });
 
-  // Render interactive organic canvas
+  // Render interactive Hue x Lightness perceptual field + curve
   const canvas = $('#organicCanvasBg');
   const layer = $('#organicAnchorsLayer');
   if (canvas) {
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
-    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-    bgGrad.addColorStop(0, res.colors[0] || '#3157D5');
-    bgGrad.addColorStop(1, res.colors.at(-1) || '#D94E34');
-    ctx.globalAlpha = 0.22;
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, w, h);
-    ctx.globalAlpha = 1;
 
-    // Curve path & intermediate dots
+    const hueGrad = ctx.createLinearGradient(0, 0, w, 0);
+    [0, 60, 120, 180, 240, 300, 360].forEach((deg, idx, arr) => {
+      hueGrad.addColorStop(idx / (arr.length - 1), `hsl(${deg}, 78%, 54%)`);
+    });
+    ctx.globalAlpha = 0.44;
+    ctx.fillStyle = hueGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    const lightGrad = ctx.createLinearGradient(0, 0, 0, h);
+    lightGrad.addColorStop(0, 'rgba(255,255,255,0.62)');
+    lightGrad.addColorStop(0.5, 'rgba(128,128,128,0)');
+    lightGrad.addColorStop(1, 'rgba(10,12,16,0.72)');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = lightGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Curve path & intermediate sample dots
     if (res.points.length >= 2) {
       ctx.beginPath();
       res.points.forEach((pt, idx) => {
@@ -2565,12 +2688,12 @@ function runOrganicMode() {
         else ctx.lineTo(pt.x * w, pt.y * h);
       });
       if (closedLoop) ctx.closePath();
-      ctx.strokeStyle = 'rgba(128,128,128,0.55)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2.2;
       ctx.stroke();
       res.points.forEach(pt => {
         ctx.beginPath();
-        ctx.arc(pt.x * w, pt.y * h, 6, 0, Math.PI * 2);
+        ctx.arc(pt.x * w, pt.y * h, 5.5, 0, Math.PI * 2);
         ctx.fillStyle = pt.hex;
         ctx.fill();
         ctx.strokeStyle = '#fff';
@@ -2580,25 +2703,41 @@ function runOrganicMode() {
     }
   }
 
-  if (layer) {
+  if (layer && !skipAnchorRebuild) {
     layer.innerHTML = organicState.anchors.map((a, i) => `
       <button type="button" class="organic-anchor-node${i === organicState.selected ? ' is-selected' : ''}" data-org-idx="${i}" style="left:${a.x * 100}%;top:${a.y * 100}%;background:${a.hex}" aria-label="Anchor ${i + 1} (${a.hex})"></button>
     `).join('');
     layer.querySelectorAll('.organic-anchor-node').forEach(btn => {
       btn.addEventListener('pointerdown', e => {
         e.preventDefault();
+        e.stopPropagation();
         const idx = Number(btn.dataset.orgIdx);
         organicState.selected = idx;
+        layer.querySelectorAll('.organic-anchor-node').forEach((n, ni) => n.classList.toggle('is-selected', ni === idx));
         const wrap = $('#organicCanvasWrap');
+        btn.setPointerCapture?.(e.pointerId);
         const onMove = mv => {
           const r = wrap.getBoundingClientRect();
-          organicState.anchors[idx].x = clamp((mv.clientX - r.left) / r.width, 0.04, 0.96);
-          organicState.anchors[idx].y = clamp((mv.clientY - r.top) / r.height, 0.04, 0.96);
-          runOrganicMode();
+          const nx = clamp((mv.clientX - r.left) / r.width, 0.04, 0.96);
+          const ny = clamp((mv.clientY - r.top) / r.height, 0.04, 0.96);
+          const nextHex = coordsToAnchorHex(nx, ny, organicState.anchors[idx].hex);
+          organicState.anchors[idx].x = nx;
+          organicState.anchors[idx].y = ny;
+          organicState.anchors[idx].hex = nextHex;
+          btn.style.left = `${nx * 100}%`;
+          btn.style.top = `${ny * 100}%`;
+          btn.style.background = nextHex;
+          if (idx === 0) {
+            if ($('#baseColor')) $('#baseColor').value = nextHex;
+            if ($('#baseHex')) $('#baseHex').value = nextHex;
+            syncBaseSliders(nextHex);
+          }
+          runOrganicMode(true);
         };
         const onUp = () => {
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
+          pushGenHistory(state.palette);
         };
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
@@ -2608,29 +2747,48 @@ function runOrganicMode() {
 
   const list = $('#organicAnchorList');
   if (list) {
-    list.innerHTML = organicState.anchors.map((a, i) => `
-      <div class="organic-anchor-row">
-        <input type="color" value="${a.hex}" data-org-col="${i}" aria-label="Anchor ${i + 1} color">
-        <span>Anchor ${i + 1} · ${a.hex}</span>
-        ${organicState.anchors.length > 2 ? `<button type="button" class="tiny-action" data-org-del="${i}">Remove</button>` : ''}
-      </div>
-    `).join('');
-    list.querySelectorAll('[data-org-col]').forEach(inp => inp.addEventListener('input', e => {
-      organicState.anchors[Number(inp.dataset.orgCol)].hex = e.target.value.toUpperCase();
-      runOrganicMode();
-    }));
-    list.querySelectorAll('[data-org-del]').forEach(b => b.addEventListener('click', () => {
-      organicState.anchors.splice(Number(b.dataset.orgDel), 1);
-      runOrganicMode();
-    }));
+    if (skipAnchorRebuild && list.children.length === organicState.anchors.length) {
+      organicState.anchors.forEach((a, i) => {
+        const row = list.children[i];
+        if (!row) return;
+        const inp = row.querySelector('[data-org-col]');
+        const span = row.querySelector('span');
+        if (inp && document.activeElement !== inp) inp.value = a.hex;
+        if (span) span.textContent = `Anchor ${i + 1} · ${a.hex}`;
+      });
+    } else {
+      list.innerHTML = organicState.anchors.map((a, i) => `
+        <div class="organic-anchor-row">
+          <input type="color" value="${a.hex}" data-org-col="${i}" aria-label="Anchor ${i + 1} color">
+          <span>Anchor ${i + 1} · ${a.hex}</span>
+          ${organicState.anchors.length > 2 ? `<button type="button" class="tiny-action" data-org-del="${i}">Remove</button>` : ''}
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-org-col]').forEach(inp => inp.addEventListener('input', e => {
+        const idx = Number(inp.dataset.orgCol);
+        const coords = hexToAnchorCoords(e.target.value);
+        organicState.anchors[idx] = coords;
+        const node = $('#organicAnchorsLayer')?.querySelector(`[data-org-idx="${idx}"]`);
+        if (node) {
+          node.style.left = `${coords.x * 100}%`;
+          node.style.top = `${coords.y * 100}%`;
+          node.style.background = coords.hex;
+        }
+        runOrganicMode(true);
+      }));
+      list.querySelectorAll('[data-org-del]').forEach(b => b.addEventListener('click', () => {
+        organicState.anchors.splice(Number(b.dataset.orgDel), 1);
+        runOrganicMode();
+      }));
+    }
   }
 
   state.palette = res.colors.map(hex => ({ hex, locked: false }));
-  pushGenHistory(state.palette);
+  if (!skipAnchorRebuild) pushGenHistory(state.palette);
   renderPalette();
   syncGenMethodBadge();
-  $('#formulaText').textContent = `Poline-inspired OKLCH (${distribution})`;
-  $('#formulaDescription').textContent = 'Spatial anchor interpolation across polar OKLCH coordinates.';
+  if ($('#formulaText')) $('#formulaText').textContent = `Poline-inspired OKLCH (${distribution})`;
+  if ($('#formulaDescription')) $('#formulaDescription').textContent = 'Spatial anchor interpolation across polar OKLCH coordinates.';
 }
 
 function runScaleMode() {
@@ -2660,6 +2818,7 @@ $$('[data-gen-mode]').forEach(btn => btn.addEventListener('click', () => {
   $('#genModeHarmony')?.classList.toggle('hidden', activeGenMode !== 'harmony');
   $('#genModeOrganic')?.classList.toggle('hidden', activeGenMode !== 'organic');
   $('#genModeScale')?.classList.toggle('hidden', activeGenMode !== 'scale');
+  $('#genSizeField')?.classList.toggle('hidden', activeGenMode === 'scale');
   if (activeGenMode === 'organic') runOrganicMode();
   else if (activeGenMode === 'scale') runScaleMode();
   else generate(true);
@@ -2672,18 +2831,14 @@ $('#organicAddAnchor')?.addEventListener('click', () => {
   runOrganicMode();
 });
 $('#organicRandomBtn')?.addEventListener('click', () => {
-  organicState.anchors.forEach(a => {
-    a.x = 0.1 + Math.random() * 0.8;
-    a.y = 0.1 + Math.random() * 0.8;
-    a.hex = rgbToHex({ r: Math.random() * 255, g: Math.random() * 255, b: Math.random() * 255 });
-  });
+  randomizeOrganicAnchors(false);
   runOrganicMode();
 });
 $('#organicResetBtn')?.addEventListener('click', () => {
   organicState.anchors = [
-    { x: 0.16, y: 0.24, hex: currentSettings().base },
-    { x: 0.52, y: 0.72, hex: '#F5C400' },
-    { x: 0.84, y: 0.28, hex: '#D94E34' }
+    hexToAnchorCoords(currentSettings().base),
+    hexToAnchorCoords('#F5C400'),
+    hexToAnchorCoords('#D94E34')
   ];
   runOrganicMode();
 });
@@ -2698,6 +2853,7 @@ $('#organicResetBtn')?.addEventListener('click', () => {
   if ($('#scaleDarkestOut')) $('#scaleDarkestOut').textContent = `${$('#scaleDarkestRange').value}%`;
   if ($('#scaleHueOut')) $('#scaleHueOut').textContent = `${$('#scaleHueShift').value}°`;
   if ($('#scaleSatOut')) $('#scaleSatOut').textContent = `${$('#scaleSatCurve').value}%`;
+  if ($('#scaleLightCurveOut')) $('#scaleLightCurveOut').textContent = `${$('#scaleLightCurve').value}%`;
   if (activeGenMode === 'scale') runScaleMode();
 }));
 $('#copyScaleExportBtn')?.addEventListener('click', () => {

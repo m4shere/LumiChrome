@@ -2,6 +2,8 @@
    LUMICHROME — Interactive Laboratory Homepage & Scroll Engine
    ============================================================ */
 
+import { FEATURE_PREVIEW_SLOTS } from './thumbnail-manifest.js';
+
 let sharedObserver = null;
 
 export function observeReveals(container, selector = '.reveal-item', stepMs = 35, maxDelayMs = 280) {
@@ -126,17 +128,18 @@ export function initHomeExperience() {
     catBtn.addEventListener('click', e => { e.stopPropagation(); activate(); });
   });
 
-  // Smooth scroll for Browse Tools primary CTA
-  document.getElementById('heroBrowseTools')?.addEventListener('click', e => {
-    const target = document.getElementById('tools-preview');
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+  // Hydrate replaceable product showcase image slots when image assets are configured
+  document.querySelectorAll('[data-feature-slot]').forEach(slotEl => {
+    const key = slotEl.dataset.featureSlot;
+    const cfg = FEATURE_PREVIEW_SLOTS[key];
+    if (cfg && cfg.src) {
+      slotEl.classList.add('has-image');
+      slotEl.innerHTML = `<img src="${cfg.src}" alt="${cfg.alt || cfg.title || ''}" loading="lazy">`;
     }
   });
 
-  // Progressive reveal for homepage tool catalogue
+  // Progressive reveal for homepage showcase sections
   if (homePage) {
-    observeReveals(homePage, '.reveal-on-scroll', 35, 280);
+    observeReveals(homePage, '.home-feature-row, .home-col-card', 45, 220);
   }
 }

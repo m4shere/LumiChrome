@@ -70,6 +70,10 @@ export const ROUTE_SEO = {
     title: 'Color Intelligence — Perceptual Analysis & Contexts | LUMICHROME',
     description: 'Analyze any colour with full coordinate specs, tonal variations, Machado (2009) CVD simulation, real-world UI/product contexts, and similar brand colours.'
   },
+  inspiration: {
+    title: 'Color Inspiration — Search Colours, Palettes & Design References | LUMICHROME',
+    description: 'Discover related colours and curated palettes across CSS4, XKCD, Sanzo Wada, ColorBrewer, CARTO and Tableau via OKLab matching, with live Dribbble, Behance, Designspiration and TinEye links.'
+  },
   'brand-archive': {
     title: 'Brand Color Archive — Documented Brand Palettes | LUMICHROME',
     description: 'Search documented brand colour systems with source provenance badges, primary and secondary colour roles, historical transitions, and OKLab ΔE sorting.'

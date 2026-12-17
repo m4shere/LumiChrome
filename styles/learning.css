@@ -3,7 +3,7 @@
    ============================================================ */
 .learning-page{padding:0 clamp(20px,5vw,76px) 90px}
 .learn-module-cards{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.learn-topic-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:500 13.5px 'Space Grotesk',sans-serif;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .12s ease}
+.learn-topic-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:500 13.5px var(--font-sans,'Montserrat',sans-serif);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .12s ease}
 .learn-topic-pill:hover{background:var(--panel);border-color:var(--line-strong);transform:translateY(-1px)}
 .learn-topic-pill.active{background:var(--acid);color:var(--acid-ink);border-color:var(--acid);font-weight:600}
 .learn-topic-num{font:11px 'DM Mono',monospace;opacity:.75}
@@ -50,7 +50,7 @@
 .pixel-caption{margin:0;font-size:12.5px;line-height:1.45;color:#B4B8C4}
 .pixel-matrix-right{display:grid;gap:10px}
 .pixel-ref-card{padding:12px 14px;border-radius:8px;display:grid;gap:2px;border:1px solid rgba(255,255,255,.12)}
-.pixel-ref-card span{font:11px 'Space Grotesk',sans-serif;opacity:.8}
+.pixel-ref-card span{font:11px var(--font-sans,'Montserrat',sans-serif);opacity:.8}
 .pixel-ref-card strong{font:600 14px 'DM Mono',monospace}
 
 /* CMYK Paper Preview */
@@ -84,7 +84,7 @@
 .sat-bloom:nth-child(3){bottom:16px;left:18px}
 .sat-bloom:nth-child(4){bottom:16px;right:18px}
 .sat-center-card{position:relative;z-index:2;padding:16px 24px;border-radius:var(--radius);background:var(--paper);border:1px solid var(--line);text-align:center;display:grid;gap:2px}
-.sat-center-card strong{font:700 28px 'Space Grotesk',sans-serif}
+.sat-center-card strong{font:700 28px var(--font-display,'Plus Jakarta Sans',sans-serif)}
 
 .learn-inline-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .learn-inline-controls label{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500}

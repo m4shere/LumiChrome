@@ -49,7 +49,7 @@
 
 /* 2. 2Colors style (LUMICHROME brand wordmark + BG/FG card) */
 .duo-prev-2colors{display:grid;place-items:center;padding:16px}
-.duo-2c-brand{font:700 28px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em;transition:transform .2s;text-align:center}
+.duo-2c-brand{font:700 28px/1 var(--font-display,'Plus Jakarta Sans',sans-serif);letter-spacing:-.04em;transition:transform .2s;text-align:center}
 .duo-prev-2colors.is-large .duo-2c-brand{font-size:44px}
 .duo-card:hover .duo-2c-brand{transform:translateY(-10px)}
 .duo-2c-badge{position:absolute;left:12px;right:12px;bottom:10px;background:#fff;color:#171717;border:1px solid #171717;padding:7px 10px;display:flex;justify-content:space-between;font:11px 'DM Mono',monospace;opacity:0;transform:translateY(6px);transition:.18s}
@@ -64,7 +64,7 @@
 .duo-prev-aa{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:var(--panel)}
 .duo-prev-aa.is-large{padding:16px;gap:14px;min-height:300px}
 .duo-aa-tile{border-radius:10px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:8px;border:1px solid rgba(0,0,0,.1)}
-.duo-aa-glyph{font:700 40px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em}
+.duo-aa-glyph{font:700 40px/1 var(--font-display,'Plus Jakarta Sans',sans-serif);letter-spacing:-.04em}
 .duo-prev-aa.is-large .duo-aa-glyph{font-size:60px}
 .duo-aa-name{font:13px/1.25 'DM Mono',monospace;font-weight:500}
 .duo-aa-pill{padding:6px 12px;border-radius:999px;font:11px/1.1 'DM Mono',monospace;font-weight:500;white-space:nowrap;flex-shrink:0}
@@ -78,7 +78,7 @@
 .duo-prev-a4-wrap.is-large .duo-a4-head{font-size:12px;padding-bottom:10px}
 .duo-a4-kicker{font:10px 'DM Mono',monospace;letter-spacing:.08em;display:block;margin-bottom:6px;font-weight:500}
 .duo-prev-a4-wrap.is-large .duo-a4-kicker{font-size:12px}
-.duo-a4-hero h4{margin:0;font:700 26px/.95 'Space Grotesk',sans-serif;letter-spacing:-.04em}
+.duo-a4-hero h4{margin:0;font:700 26px/.95 var(--font-display,'Plus Jakarta Sans',sans-serif);letter-spacing:-.04em}
 .duo-prev-a4-wrap.is-large .duo-a4-hero h4{font-size:48px}
 .duo-a4-copy{margin:0;font-size:11px;line-height:1.4;font-weight:500}
 .duo-prev-a4-wrap.is-large .duo-a4-copy{font-size:15px;line-height:1.5}
@@ -91,7 +91,7 @@
 .duo-dyn-top{display:flex;justify-content:space-between;align-items:center}
 .duo-dyn-badge{padding:4px 9px;font:10px 'DM Mono',monospace;letter-spacing:.08em;border-radius:4px;font-weight:500}
 .duo-dyn-meta{font:11px 'DM Mono',monospace}
-.duo-dyn-title{margin:0;font:700 23px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.duo-dyn-title{margin:0;font:700 23px/1.1 var(--font-display,'Plus Jakarta Sans',sans-serif);letter-spacing:-.03em}
 .duo-prev-dynamic.is-large .duo-dyn-title{font-size:32px}
 .duo-dyn-body{margin:0;font-size:13px;line-height:1.45;max-width:44ch}
 .duo-prev-dynamic.is-large .duo-dyn-body{font-size:15px}
@@ -135,7 +135,7 @@
 .duo-alt-row .duo-aa-pill{padding:4px 9px;font-size:10px}
 .duo-related{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}
 .duo-related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.duo-related-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 10px;font:12px 'Space Grotesk',sans-serif;cursor:pointer;text-align:left}
+.duo-related-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 10px;font:12px var(--font-sans,'Montserrat',sans-serif);cursor:pointer;text-align:left}
 .duo-rel-chips{display:flex}
 .duo-rel-chips i{width:16px;height:16px;display:block;border:1px solid var(--ink)}
 

@@ -199,20 +199,20 @@ export function renderContextScene({
         <rect x="520" y="58" width="54" height="10" rx="4" fill="${sim(navMuted)}"/>
         <rect x="590" y="58" width="54" height="10" rx="4" fill="${sim(navMuted)}"/>
         <rect x="662" y="50" width="72" height="26" rx="6" fill="${paint}"/>
-        <text x="698" y="67" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="600" fill="${ink}">Start</text>
+        <text x="698" y="67" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="11" font-weight="600" fill="${ink}">Start</text>
         <!-- Hero Split -->
         <rect x="70" y="112" width="320" height="28" rx="6" fill="${sim(titleCol)}"/>
         <rect x="70" y="152" width="260" height="14" rx="4" fill="${sim(mutedCol)}"/>
         <rect x="70" y="176" width="220" height="14" rx="4" fill="${sim(mutedCol)}"/>
         <rect x="70" y="214" width="144" height="40" rx="8" fill="${paint}"/>
-        <text x="142" y="239" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="${ink}">Primary CTA</text>
+        <text x="142" y="239" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="14" font-weight="600" fill="${ink}">Primary CTA</text>
         <rect x="228" y="214" width="120" height="40" rx="8" fill="none" stroke="${paint}" stroke-width="2"/>
-        <text x="288" y="239" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="${sim(titleCol)}">Secondary</text>
+        <text x="288" y="239" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="14" font-weight="600" fill="${sim(titleCol)}">Secondary</text>
         <!-- Feature Card -->
         <rect x="440" y="108" width="294" height="240" rx="12" fill="${paint}"/>
         <circle cx="486" cy="154" r="22" fill="${ink}" fill-opacity="0.16"/>
-        <text x="468" y="212" font-family="Space Grotesk, sans-serif" font-size="22" font-weight="700" fill="${ink}">${paint}</text>
-        <text x="468" y="238" font-family="Space Grotesk, sans-serif" font-size="13" fill="${ink}" opacity="0.88">Surface &amp; typography contrast</text>
+        <text x="468" y="212" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="700" fill="${ink}">${paint}</text>
+        <text x="468" y="238" font-family="Montserrat, sans-serif" font-size="13" fill="${ink}" opacity="0.88">Surface &amp; typography contrast</text>
         <rect x="468" y="274" width="236" height="44" rx="8" fill="${ink}" fill-opacity="0.14"/>
       </svg>
     `;
@@ -227,7 +227,7 @@ export function renderContextScene({
         <line x1="282" y1="64" x2="518" y2="64" stroke="${ink}" stroke-width="1.5"/>
         <circle cx="400" cy="186" r="78" fill="${ink}" fill-opacity="0.15"/>
         <circle cx="400" cy="186" r="46" fill="${ink}"/>
-        <text x="282" y="318" font-family="Space Grotesk, sans-serif" font-size="34" font-weight="700" fill="${ink}">${paint}</text>
+        <text x="282" y="318" font-family="Plus Jakarta Sans, sans-serif" font-size="34" font-weight="700" fill="${ink}">${paint}</text>
         <text x="282" y="348" font-family="DM Mono, monospace" font-size="12" fill="${ink}" opacity="0.88">FORM · LIGHT · PIGMENT</text>
         <rect x="282" y="366" width="236" height="16" fill="${ink}"/>
       </svg>
@@ -250,7 +250,7 @@ export function renderContextScene({
       <rect x="438" y="94" width="58" height="248" fill="#000000" fill-opacity="0.18"/>
       <line x1="252" y1="126" x2="496" y2="126" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
       <rect x="276" y="144" width="138" height="122" rx="4" fill="${sim('#FAF8F3')}"/>
-      <text x="345" y="184" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="17" font-weight="700" fill="#191919">ATELIER</text>
+      <text x="345" y="184" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="17" font-weight="700" fill="#191919">ATELIER</text>
       <text x="345" y="206" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#555">${paint}</text>
       <line x1="296" y1="224" x2="394" y2="224" stroke="#D5D0C5" stroke-width="1.5"/>
       <text x="345" y="244" text-anchor="middle" font-family="DM Mono, monospace" font-size="9" fill="#777">BOTANICAL SERUM · 50ML</text>

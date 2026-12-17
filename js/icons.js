@@ -11,6 +11,7 @@ export const ICON_PATHS = {
   tools: 'assets/icons/navigation/tools.svg',
   cabinet: 'assets/icons/navigation/cabinet.svg',
   about: 'assets/icons/navigation/about.svg',
+  info: 'assets/icons/navigation/about.svg',
 
   // Color
   wheel: 'assets/icons/color/wheel.svg',
@@ -94,6 +95,9 @@ export const ICON_PATHS = {
   arrow: 'assets/icons/interface/arrow.svg',
   'arrow-left': 'assets/icons/interface/arrow-left.svg',
   'arrow-right': 'assets/icons/interface/arrow-right.svg',
+  'arrow-up': 'assets/icons/interface/arrow-up.svg',
+  'chevron-down': 'assets/icons/interface/chevron-down.svg',
+  'chevron-right': 'assets/icons/interface/chevron-right.svg',
   external: 'assets/icons/interface/external.svg',
   'light-theme': 'assets/icons/interface/light-theme.svg',
   'dark-theme': 'assets/icons/interface/dark-theme.svg',

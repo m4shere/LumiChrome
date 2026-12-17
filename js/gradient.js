@@ -78,17 +78,24 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
     radialSize: initialPreset.radialSize || 'farthest-corner',
     warpIntensity: initialPreset.warpIntensity ?? 42,
     warpSize: initialPreset.warpSize ?? 48,
-    noiseIntensity: initialPreset.noiseIntensity ?? 14,
+    warpShape: 'simplex',
+    preset: 'simple',
+    noiseIntensity: 0,
     noiseScale: 50,
     smoothness: initialPreset.smoothness ?? 72,
     seed: 7,
     shape: 'none',
+    blobComplexity: 5,
+    blobSmoothness: 70,
+    blobIrregularity: 35,
     canvasWidth: 1200,
     canvasHeight: 800,
+    aspectLocked: true,
     bgColor: '#171717',
     transparent: false,
     cornerRadius: 16,
     exportQuality: 0.92,
+    viewMode: 'edit',
     stops: clone(initialPreset.stops),
     points: clone(initialPreset.points),
     selectedStop: 0,
@@ -191,9 +198,9 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
         <div class="grad-stop-top">
           <input type="color" class="grad-stop-color" value="${normalizeHex(st.hex) || '#3157D5'}" data-stop-color="${i}" aria-label="Stop ${i + 1} color">
           <input type="text" class="grad-stop-hex" value="${st.hex}" maxlength="9" data-stop-hex="${i}" aria-label="Stop ${i + 1} HEX">
-          <button type="button" class="grad-mini-btn${st.locked ? ' active' : ''}" data-stop-lock="${i}" title="${st.locked ? 'Unlock stop' : 'Lock stop'}" aria-label="${st.locked ? 'Unlock' : 'Lock'}">${st.locked ? UI_ICONS.lock : UI_ICONS.unlock}</button>
-          <button type="button" class="grad-mini-btn" data-stop-dup="${i}" title="Duplicate stop" aria-label="Duplicate stop">${UI_ICONS.copy}</button>
-          ${state.stops.length > 2 ? `<button type="button" class="grad-mini-btn" data-stop-del="${i}" title="Remove stop" aria-label="Remove stop">${UI_ICONS.trash}</button>` : ''}
+          <button type="button" class="grad-mini-btn${st.locked ? ' active' : ''}" data-stop-lock="${i}" data-tip="${st.locked ? 'Unlock stop' : 'Lock stop'}" aria-label="${st.locked ? 'Unlock' : 'Lock'}">${st.locked ? UI_ICONS.lock : UI_ICONS.unlock}</button>
+          <button type="button" class="grad-mini-btn" data-stop-dup="${i}" data-tip="Duplicate stop" aria-label="Duplicate stop">${UI_ICONS.copy}</button>
+          ${state.stops.length > 2 ? `<button type="button" class="grad-mini-btn" data-stop-del="${i}" data-tip="Remove stop" aria-label="Remove stop">${UI_ICONS.trash}</button>` : ''}
         </div>
         <div class="grad-stop-sliders">
           <label class="grad-stop-slider"><span>Pos</span><input type="range" min="0" max="100" value="${Math.round(st.pos)}" data-stop-pos-range="${i}" aria-label="Stop ${i + 1} position slider"><output data-stop-pos-out="${i}">${Math.round(st.pos)}%</output></label>
@@ -202,18 +209,59 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
       </div>
     `).join('');
 
-    list.querySelectorAll('[data-stop-row]').forEach(row => row.addEventListener('click', () => {
-      state.selectedStop = Number(row.dataset.stopRow);
-      renderSelectedStopInfo();
-    }));
+    list.querySelectorAll('[data-stop-row]').forEach(row => {
+      row.draggable = true;
+      row.addEventListener('click', () => {
+        state.selectedStop = Number(row.dataset.stopRow);
+        list.querySelectorAll('[data-stop-row]').forEach(r => r.classList.toggle('active', r === row));
+        renderSelectedStopInfo();
+      });
+      row.addEventListener('dragstart', e => {
+        e.dataTransfer?.setData('text/plain', row.dataset.stopRow);
+        row.classList.add('is-dragging');
+      });
+      row.addEventListener('dragend', () => row.classList.remove('is-dragging'));
+      row.addEventListener('dragover', e => e.preventDefault());
+      row.addEventListener('drop', e => {
+        e.preventDefault();
+        const from = Number(e.dataTransfer?.getData('text/plain'));
+        const to = Number(row.dataset.stopRow);
+        if (!Number.isFinite(from) || !Number.isFinite(to) || from === to) return;
+        const [moved] = state.stops.splice(from, 1);
+        state.stops.splice(to, 0, moved);
+        if (state.points?.length > Math.max(from, to)) {
+          const [movedPt] = state.points.splice(from, 1);
+          state.points.splice(to, 0, movedPt);
+        }
+        state.selectedStop = to;
+        pushHistory();
+        renderAll(false);
+      });
+    });
     list.querySelectorAll('[data-stop-color]').forEach(inp => inp.addEventListener('input', e => {
       const i = Number(e.target.dataset.stopColor);
-      state.stops[i].hex = e.target.value.toUpperCase();
-      if (state.points[i]) state.points[i].hex = state.stops[i].hex;
+      const hex = e.target.value.toUpperCase();
+      state.stops[i].hex = hex;
+      const hexField = list.querySelector(`[data-stop-hex="${i}"]`);
+      if (hexField) hexField.value = hex;
+      if (state.points[i]) state.points[i].hex = hex;
       scheduleCanvasRender(true);
+      renderSelectedStopInfo();
       renderCodeExport();
     }));
     list.querySelectorAll('[data-stop-color]').forEach(inp => inp.addEventListener('change', () => { pushHistory(); renderStopsEditor(); }));
+    list.querySelectorAll('[data-stop-hex]').forEach(inp => inp.addEventListener('input', e => {
+      const i = Number(e.target.dataset.stopHex);
+      const h = normalizeHex(e.target.value);
+      if (!h) return;
+      state.stops[i].hex = h;
+      const colField = list.querySelector(`[data-stop-color="${i}"]`);
+      if (colField) colField.value = h;
+      if (state.points[i]) state.points[i].hex = h;
+      scheduleCanvasRender(true);
+      renderSelectedStopInfo();
+      renderCodeExport();
+    }));
     list.querySelectorAll('[data-stop-hex]').forEach(inp => inp.addEventListener('change', e => {
       const i = Number(e.target.dataset.stopHex);
       const h = normalizeHex(e.target.value);
@@ -227,6 +275,7 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
       const i = Number(e.target.dataset.stopPosRange);
       const val = clamp(Number(e.target.value) || 0, 0, 100);
       state.stops[i].pos = val;
+      if (state.points[i]) state.points[i].x = clamp(0.08 + (val / 100) * 0.84, 0.04, 0.96);
       const out = list.querySelector(`[data-stop-pos-out="${i}"]`);
       if (out) out.textContent = `${val}%`;
       scheduleCanvasRender(true);
@@ -256,6 +305,11 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
       const copyStop = clone(state.stops[i]);
       copyStop.pos = clamp(copyStop.pos + 5, 0, 100);
       state.stops.splice(i + 1, 0, copyStop);
+      if (state.points?.[i]) {
+        const copyPt = clone(state.points[i]);
+        copyPt.x = clamp(copyPt.x + 0.06, 0.05, 0.95);
+        state.points.splice(i + 1, 0, copyPt);
+      }
       pushHistory();
       renderAll(false);
     }));
@@ -264,7 +318,9 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
       if (state.stops.length <= 2) return;
       const i = Number(btn.dataset.stopDel);
       state.stops.splice(i, 1);
+      if (state.points?.length > i) state.points.splice(i, 1);
       state.selectedStop = clamp(state.selectedStop, 0, state.stops.length - 1);
+      state.selectedPoint = clamp(state.selectedPoint, 0, Math.max(0, state.points.length - 1));
       pushHistory();
       renderAll(false);
     }));
@@ -298,8 +354,11 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
       </div>
     `;
     $('#gradPtColor')?.addEventListener('input', e => {
-      pt.hex = e.target.value.toUpperCase();
+      const hex = e.target.value.toUpperCase();
+      pt.hex = hex;
+      if (state.stops[state.selectedPoint]) state.stops[state.selectedPoint].hex = hex;
       scheduleCanvasRender(true);
+      renderStopsEditor();
       renderCodeExport();
     });
     $('#gradPtRadius')?.addEventListener('input', e => {
@@ -621,28 +680,37 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
     const pre = $('#gradCodePreview');
     if (!pre) return;
     const css = buildCssGradient(state);
+    const radiusRule = state.cornerRadius > 0 ? `\n  border-radius: ${Math.round(state.cornerRadius)}px;` : '';
     if (state.codeTab === 'css') {
-      pre.textContent = `.lumichrome-gradient {\n  background: ${state.stops[0]?.hex || '#171717'};\n  background: ${css};\n}`;
+      pre.textContent = `.lumichrome-gradient {\n  background: ${state.transparent ? 'transparent' : (state.stops[0]?.hex || state.bgColor)};\n  background: ${css};${radiusRule}\n}`;
     } else if (state.codeTab === 'vars') {
-      pre.textContent = `:root {\n${state.stops.map((s, i) => `  --grad-stop-${i + 1}: ${s.hex};`).join('\n')}\n  --grad-bg: ${css};\n}`;
+      pre.textContent = `:root {\n${state.stops.map((s, i) => `  --grad-stop-${i + 1}: ${s.hex};`).join('\n')}\n  --grad-bg: ${css};\n  --grad-radius: ${Math.round(state.cornerRadius)}px;\n}`;
     } else if (state.codeTab === 'html') {
-      pre.textContent = `<div class="lumichrome-gradient" style="width:100%;min-height:420px;background:${css};"></div>`;
+      pre.textContent = `<div class="lumichrome-gradient" style="width:100%;min-height:420px;background:${css};${state.cornerRadius > 0 ? `border-radius:${Math.round(state.cornerRadius)}px;` : ''}"></div>`;
     } else if (state.codeTab === 'svg') {
       pre.textContent = buildGradientSvg(state);
     } else {
       pre.textContent = JSON.stringify({
         type: state.type,
+        preset: state.preset,
+        warpShape: state.warpShape,
         angle: state.angle,
         center: [state.centerX, state.centerY],
         stops: state.stops,
         points: state.points,
         warpIntensity: state.warpIntensity,
-        noiseIntensity: state.noiseIntensity
+        warpSize: state.warpSize,
+        noiseIntensity: state.noiseIntensity,
+        cornerRadius: state.cornerRadius,
+        transparent: state.transparent,
+        bgColor: state.bgColor,
+        canvas: [state.canvasWidth, state.canvasHeight]
       }, null, 2);
     }
   }
 
   function syncControls() {
+    if ($('#gradPreset')) $('#gradPreset').value = state.preset || 'simple';
     $('#gradType').value = state.type;
     $('#gradAngle').value = state.angle;
     $('#gradAngleOut').textContent = `${Math.round(state.angle)}°`;
@@ -650,6 +718,7 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
     $('#gradCenterY').value = state.centerY;
     $('#gradRadialShape').value = state.radialShape;
     $('#gradRadialSize').value = state.radialSize;
+    if ($('#gradWarpShape')) $('#gradWarpShape').value = state.warpShape || 'simplex';
     $('#gradWarpIntensity').value = state.warpIntensity;
     $('#gradWarpIntensityOut').textContent = `${state.warpIntensity}%`;
     $('#gradWarpSize').value = state.warpSize;
@@ -657,21 +726,51 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
     $('#gradNoiseIntensity').value = state.noiseIntensity;
     $('#gradNoiseIntensityOut').textContent = `${state.noiseIntensity}%`;
     $('#gradSmoothness').value = state.smoothness;
+    if ($('#gradSmoothnessOut')) $('#gradSmoothnessOut').textContent = `${state.smoothness}%`;
     $('#gradShape').value = state.shape;
+    if ($('#gradBlobComplexity')) {
+      $('#gradBlobComplexity').value = state.blobComplexity ?? 5;
+      $('#gradBlobComplexityOut').textContent = String(state.blobComplexity ?? 5);
+    }
+    if ($('#gradBlobSmoothness')) {
+      $('#gradBlobSmoothness').value = state.blobSmoothness ?? 70;
+      $('#gradBlobSmoothnessOut').textContent = `${state.blobSmoothness ?? 70}%`;
+    }
+    if ($('#gradBlobIrregularity')) {
+      $('#gradBlobIrregularity').value = state.blobIrregularity ?? 35;
+      $('#gradBlobIrregularityOut').textContent = `${state.blobIrregularity ?? 35}%`;
+    }
     $('#gradWidth').value = state.canvasWidth;
     $('#gradHeight').value = state.canvasHeight;
     $('#gradBgColor').value = state.bgColor;
     $('#gradTransparent').checked = state.transparent;
     $('#gradRadius').value = state.cornerRadius;
 
+    const lockBtn = $('#gradAspectLock');
+    if (lockBtn) {
+      lockBtn.classList.toggle('active', state.aspectLocked);
+      lockBtn.setAttribute('aria-pressed', String(state.aspectLocked));
+      lockBtn.innerHTML = state.aspectLocked ? UI_ICONS.lock : UI_ICONS.unlock;
+    }
+
+    const wsEl = $('#gradWorkspace');
+    if (wsEl) wsEl.dataset.viewMode = state.viewMode || 'edit';
+    $$('[data-grad-view]').forEach(btn => {
+      const active = btn.dataset.gradView === (state.viewMode || 'edit');
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
     $('#gradLinearGroup')?.classList.toggle('hidden', state.type !== 'linear' && state.type !== 'conic');
     $('#gradRadialGroup')?.classList.toggle('hidden', state.type !== 'radial' && state.type !== 'conic');
     $('#gradWarpGroup')?.classList.toggle('hidden', state.type !== 'warp' && state.type !== 'mesh');
+    $('#gradBlobGroup')?.classList.toggle('hidden', state.shape !== 'blob');
 
     const stage = $('#gradCanvasStage');
     if (stage) {
       stage.style.aspectRatio = `${state.canvasWidth} / ${state.canvasHeight}`;
       stage.style.transform = `scale(${state.zoom})`;
+      stage.classList.toggle('is-transparent', Boolean(state.transparent) || state.shape !== 'none');
     }
   }
 
@@ -693,12 +792,16 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
     updateUndoRedoBtns();
   }
 
-  // Canvas pointer interactions
+  // Canvas pointer & hover interactions
   const stage = $('#gradCanvasStage');
+  stage?.addEventListener('pointerenter', () => stage.classList.add('is-hovering'));
+  stage?.addEventListener('pointerleave', () => { if (!activeDrag) stage.classList.remove('is-hovering'); });
   stage?.addEventListener('pointerdown', e => {
+    if (state.viewMode === 'preview') return;
     const handle = e.target.closest('.grad-handle');
     if (!handle) return;
     e.preventDefault();
+    stage.classList.add('is-dragging');
     stage.setPointerCapture(e.pointerId);
     if (handle.dataset.pointIdx !== undefined) {
       state.selectedPoint = Number(handle.dataset.pointIdx);
@@ -734,6 +837,7 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
   });
 
   ['pointerup', 'pointercancel'].forEach(evt => stage?.addEventListener(evt, () => {
+    stage?.classList.remove('is-dragging');
     if (!activeDrag) return;
     activeDrag = null;
     pushHistory();
@@ -764,8 +868,42 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
     renderAll(false);
   });
 
-  // Control bindings
+  // Preview / Edit toggle
+  $$('[data-grad-view]').forEach(btn => btn.addEventListener('click', () => {
+    state.viewMode = btn.dataset.gradView === 'preview' ? 'preview' : 'edit';
+    syncControls();
+  }));
+
+  // Preset & Control bindings
+  const applyPresetBehavior = presetId => {
+    state.preset = presetId;
+    ensurePoints();
+    if (presetId === 'simple') {
+      state.smoothness = 72;
+      state.warpIntensity = 28;
+      state.warpSize = 48;
+      if (state.type === 'mesh') state.type = 'warp';
+    } else if (presetId === 'sharp-bezier') {
+      state.type = 'warp';
+      state.smoothness = 26;
+      state.warpIntensity = 64;
+      state.warpSize = 62;
+    } else if (presetId === 'soft-bezier') {
+      state.type = 'warp';
+      state.smoothness = 92;
+      state.warpIntensity = 38;
+      state.warpSize = 36;
+    } else if (presetId === 'static-mesh') {
+      state.type = 'mesh';
+      state.smoothness = 78;
+      state.warpIntensity = 0;
+    }
+    pushHistory();
+    renderAll(false);
+  };
+  $('#gradPreset')?.addEventListener('change', e => applyPresetBehavior(e.target.value));
   $('#gradType')?.addEventListener('change', e => { state.type = e.target.value; ensurePoints(); pushHistory(); renderAll(false); });
+  $('#gradWarpShape')?.addEventListener('change', e => { state.warpShape = e.target.value; pushHistory(); renderAll(false); });
   $('#gradAngle')?.addEventListener('input', e => { state.angle = Number(e.target.value); syncControls(); scheduleCanvasRender(true); renderCodeExport(); });
   $('#gradAngle')?.addEventListener('change', pushHistory);
   $('#gradReverse')?.addEventListener('click', () => {
@@ -782,12 +920,39 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
   $('#gradWarpIntensity')?.addEventListener('input', e => { state.warpIntensity = Number(e.target.value); syncControls(); scheduleCanvasRender(true); });
   $('#gradWarpSize')?.addEventListener('input', e => { state.warpSize = Number(e.target.value); syncControls(); scheduleCanvasRender(true); });
   $('#gradNoiseIntensity')?.addEventListener('input', e => { state.noiseIntensity = Number(e.target.value); syncControls(); scheduleCanvasRender(true); renderCodeExport(); });
-  $('#gradSmoothness')?.addEventListener('input', e => { state.smoothness = Number(e.target.value); scheduleCanvasRender(true); });
+  $('#gradSmoothness')?.addEventListener('input', e => { state.smoothness = Number(e.target.value); syncControls(); scheduleCanvasRender(true); });
+  $('#gradSmoothness')?.addEventListener('change', pushHistory);
   $('#gradShape')?.addEventListener('change', e => { state.shape = e.target.value; pushHistory(); renderAll(false); });
+  $('#gradBlobComplexity')?.addEventListener('input', e => { state.blobComplexity = Number(e.target.value); syncControls(); scheduleCanvasRender(true); });
+  $('#gradBlobComplexity')?.addEventListener('change', pushHistory);
+  $('#gradBlobSmoothness')?.addEventListener('input', e => { state.blobSmoothness = Number(e.target.value); syncControls(); scheduleCanvasRender(true); });
+  $('#gradBlobSmoothness')?.addEventListener('change', pushHistory);
+  $('#gradBlobIrregularity')?.addEventListener('input', e => { state.blobIrregularity = Number(e.target.value); syncControls(); scheduleCanvasRender(true); });
+  $('#gradBlobIrregularity')?.addEventListener('change', pushHistory);
   $('#gradRegenSeed')?.addEventListener('click', () => { state.seed = Math.floor(Math.random() * 999) + 1; pushHistory(); renderAll(false); });
 
-  $('#gradWidth')?.addEventListener('change', e => { state.canvasWidth = clamp(Number(e.target.value) || 1200, 120, 4096); pushHistory(); renderAll(false); });
-  $('#gradHeight')?.addEventListener('change', e => { state.canvasHeight = clamp(Number(e.target.value) || 800, 120, 4096); pushHistory(); renderAll(false); });
+  $('#gradAspectLock')?.addEventListener('click', () => {
+    state.aspectLocked = !state.aspectLocked;
+    syncControls();
+  });
+  $('#gradWidth')?.addEventListener('change', e => {
+    const prevW = state.canvasWidth || 1200;
+    const nextW = clamp(Number(e.target.value) || 1200, 120, 4096);
+    if (state.aspectLocked && prevW > 0) {
+      state.canvasHeight = clamp(Math.round(state.canvasHeight * (nextW / prevW)), 120, 4096);
+    }
+    state.canvasWidth = nextW;
+    pushHistory(); renderAll(false);
+  });
+  $('#gradHeight')?.addEventListener('change', e => {
+    const prevH = state.canvasHeight || 800;
+    const nextH = clamp(Number(e.target.value) || 800, 120, 4096);
+    if (state.aspectLocked && prevH > 0) {
+      state.canvasWidth = clamp(Math.round(state.canvasWidth * (nextH / prevH)), 120, 4096);
+    }
+    state.canvasHeight = nextH;
+    pushHistory(); renderAll(false);
+  });
   $('#gradAspect')?.addEventListener('change', e => {
     const val = e.target.value;
     if (val === '1:1') { state.canvasWidth = 1080; state.canvasHeight = 1080; }
@@ -796,9 +961,11 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
     else if (val === '3:2') { state.canvasWidth = 1200; state.canvasHeight = 800; }
     pushHistory(); renderAll(false);
   });
-  $('#gradBgColor')?.addEventListener('input', e => { state.bgColor = e.target.value.toUpperCase(); scheduleCanvasRender(true); });
+  $('#gradBgColor')?.addEventListener('input', e => { state.bgColor = e.target.value.toUpperCase(); scheduleCanvasRender(true); renderCodeExport(); });
+  $('#gradBgColor')?.addEventListener('change', pushHistory);
   $('#gradTransparent')?.addEventListener('change', e => { state.transparent = e.target.checked; pushHistory(); renderAll(false); });
-  $('#gradRadius')?.addEventListener('input', e => { state.cornerRadius = Number(e.target.value); scheduleCanvasRender(true); });
+  $('#gradRadius')?.addEventListener('input', e => { state.cornerRadius = clamp(Number(e.target.value) || 0, 0, 400); scheduleCanvasRender(true); renderCodeExport(); });
+  $('#gradRadius')?.addEventListener('change', pushHistory);
 
   // Stop management
   $('#gradAddStop')?.addEventListener('click', () => {
@@ -860,8 +1027,31 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
   $('#gradRedo')?.addEventListener('click', () => { if (historyIdx < history.length - 1) { historyIdx++; applySnapshot(history[historyIdx]); } });
   $('#gradReset')?.addEventListener('click', () => {
     const p = DEFAULT_GRADIENT_PRESETS[3];
-    state.type = p.type; state.stops = clone(p.stops); state.points = clone(p.points);
-    state.warpIntensity = p.warpIntensity; state.noiseIntensity = p.noiseIntensity; state.zoom = 1;
+    state.type = p.type;
+    state.preset = 'simple';
+    state.warpShape = 'simplex';
+    state.angle = p.angle ?? 135;
+    state.centerX = p.centerX ?? 50;
+    state.centerY = p.centerY ?? 50;
+    state.radialShape = p.radialShape || 'ellipse';
+    state.radialSize = p.radialSize || 'farthest-corner';
+    state.stops = clone(p.stops);
+    state.points = clone(p.points);
+    state.warpIntensity = p.warpIntensity ?? 42;
+    state.warpSize = p.warpSize ?? 48;
+    state.smoothness = p.smoothness ?? 72;
+    state.noiseIntensity = 0;
+    state.seed = 7;
+    state.shape = 'none';
+    state.blobComplexity = 5;
+    state.blobSmoothness = 70;
+    state.blobIrregularity = 35;
+    state.canvasWidth = 1200;
+    state.canvasHeight = 800;
+    state.bgColor = '#171717';
+    state.transparent = false;
+    state.cornerRadius = 16;
+    state.zoom = 1;
     pushHistory(); renderAll(false);
   });
   $('#gradZoomIn')?.addEventListener('click', () => { state.zoom = clamp(state.zoom + 0.15, 0.5, 1.8); syncControls(); });
@@ -895,7 +1085,7 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
   $('#gradCopyHexes')?.addEventListener('click', () => copy(state.stops.map(s => s.hex).join('\n')));
   $('#gradShareBtn')?.addEventListener('click', () => {
     const url = encodeGradientShareUrl(state);
-    history.replaceState(null, '', '#gradient' + url.slice(url.indexOf('?')));
+    window.history.replaceState(null, '', '#gradient' + url.slice(url.indexOf('?')));
     copy(url);
     toast('Gradient share link copied.');
   });
@@ -907,7 +1097,7 @@ export function initGradientStudio({ openSave, toast, copy, getCabinet, onOpenIn
       return toast('SVG downloaded.');
     }
     const off = document.createElement('canvas');
-    renderGradientToCanvas(off, state);
+    renderGradientToCanvas(off, state, { forJpg: fmt === 'jpg' });
     const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
     const q = Number($('#gradQuality')?.value || 92) / 100;
     off.toBlob(blob => {

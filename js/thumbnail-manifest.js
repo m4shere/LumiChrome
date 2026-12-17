@@ -72,6 +72,12 @@ export const TOOL_THUMBNAIL_MANIFEST = {
     alt: 'Color Intelligence tool thumbnail',
     cover: false
   },
+  inspiration: {
+    category: 'theory-and-learning',
+    path: 'assets/tool-thumbnails/theory-and-learning/inspiration.webp',
+    alt: 'Color Inspiration tool thumbnail',
+    cover: false
+  },
   learning: {
     category: 'theory-and-learning',
     path: 'assets/tool-thumbnails/theory-and-learning/learning.webp',
@@ -137,6 +143,33 @@ export const TOOL_THUMBNAIL_MANIFEST = {
     path: 'assets/tool-thumbnails/painters-lab/pigment-encyclopedia.webp',
     alt: 'Pigment & Colour Set Library thumbnail',
     cover: true
+  }
+};
+
+export const FEATURE_PREVIEW_SLOTS = {
+  'creation-generation': {
+    title: 'Colour Creation & Generation',
+    suggestedPath: 'assets/feature-previews/creation-generation.webp',
+    src: 'assets/feature-previews/creation-generation.webp',
+    alt: 'LUMICHROME Palette Generator, Gradient Studio and Colour Mixer preview'
+  },
+  'utilities-experiments': {
+    title: 'Colour Utilities & Experiments',
+    suggestedPath: 'assets/feature-previews/utilities-experiments.webp',
+    src: 'assets/feature-previews/utilities-experiments.webp',
+    alt: 'LUMICHROME Color Picker, Image Extractor, Contrast Checker and Converter preview'
+  },
+  'theory-learning': {
+    title: 'Colour Theory & Learning',
+    suggestedPath: 'assets/feature-previews/theory-learning.webp',
+    src: 'assets/feature-previews/theory-learning.webp',
+    alt: 'LUMICHROME Color Intelligence, Color Learning Lab and Science preview'
+  },
+  'painters-lab': {
+    title: "Painter's Lab",
+    suggestedPath: 'assets/feature-previews/painters-lab.webp',
+    src: 'assets/feature-previews/painters-lab.webp',
+    alt: "LUMICHROME Pigment Mixer, Watercolour Layering and Tonal Checker preview"
   }
 };
 

@@ -95,13 +95,28 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
         <button type="button" class="blend-space-card${active ? ' active' : ''}" data-blend-space="${sp.id}" aria-pressed="${active}">
           <div class="blend-space-head">
             <strong>${sp.name}</strong>
-            <span>${sp.spaceLabel}</span>
+            <span class="blend-space-meta"><span>${sp.spaceLabel}</span><span class="mixer-info-btn" role="button" tabindex="0" data-space-info="${sp.id}" aria-label="About ${sp.name}" aria-expanded="false">i</span></span>
           </div>
-          <p>${sp.description}</p>
+          <p class="mixer-info-body hidden">${sp.description}</p>
           <div class="blend-mini-strip">${preview.map(c => `<i style="background:${c}"></i>`).join('')}</div>
         </button>
       `;
     }).join('');
+    $$('[data-space-info]').forEach(infoBtn => {
+      const toggleInfo = e => {
+        e.stopPropagation();
+        e.preventDefault();
+        const card = infoBtn.closest('.blend-space-card');
+        const body = card?.querySelector('.mixer-info-body');
+        if (!body) return;
+        const open = body.classList.toggle('hidden');
+        infoBtn.setAttribute('aria-expanded', String(!open));
+      };
+      infoBtn.addEventListener('click', toggleInfo);
+      infoBtn.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') toggleInfo(e);
+      });
+    });
     $$('[data-blend-space]').forEach(btn => btn.addEventListener('click', () => {
       state.space = btn.dataset.blendSpace;
       rebuildStops(true);
@@ -397,7 +412,7 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
         const dark = rgbToHsl(hexToRgb(c)).l < 55;
         const txt = dark ? '#FFFFFF' : '#171717';
         const label = layout === 'labelled'
-          ? `<text x="${i * sw + 18}" y="${h - 54}" font-family="DM Mono, monospace" font-size="22" font-weight="700" fill="${txt}">${c}</text><text x="${i * sw + 18}" y="${h - 26}" font-family="Space Grotesk, sans-serif" font-size="14" fill="${txt}">${escapeHtml(colorName(c))}</text>`
+          ? `<text x="${i * sw + 18}" y="${h - 54}" font-family="DM Mono, monospace" font-size="22" font-weight="700" fill="${txt}">${c}</text><text x="${i * sw + 18}" y="${h - 26}" font-family="Montserrat, sans-serif" font-size="14" fill="${txt}">${escapeHtml(colorName(c))}</text>`
           : '';
         return `<rect x="${i * sw}" y="0" width="${sw + 1}" height="${h}" fill="${c}"/>${label}`;
       }).join('');
@@ -420,7 +435,7 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
         ctx.fillStyle = dark ? '#FFFFFF' : '#171717';
         ctx.font = '600 26px DM Mono, monospace';
         ctx.fillText(c, i * sw + 22, canvas.height - 58);
-        ctx.font = '18px Space Grotesk, sans-serif';
+        ctx.font = '18px Montserrat, sans-serif';
         ctx.fillText(colorName(c), i * sw + 22, canvas.height - 26);
       }
     });
@@ -526,13 +541,27 @@ export function initColorBlender({ openSave, openExportModal, toast, copy }) {
 
     const explainEl = $('#blendOpExplain');
     if (explainEl) {
+      const wasOpen = explainEl.dataset.open === '1';
       explainEl.innerHTML = `
-        <div><strong>${escapeHtml(modeInfo.label)} Blend Mode</strong> (<code>${escapeHtml(modeInfo.kind)}</code> · <code>${escapeHtml(modeInfo.formula)}</code>): ${escapeHtml(modeInfo.summary)}</div>
-        <div class="muted" style="font-size:12px;">${res.opacity === 100
-          ? 'At 100% opacity, the result equals pure opaque B(Base, Blend). Lower Blend Layer Opacity to composite partially transparently over the Base layer via Cr = (1 − α)·Base + α·B(Base, Blend).'
-          : `Semi-transparent layer (${res.opacity}% α): pure opaque ${modeInfo.label} yields ${res.blendedOpaqueHex}, composited over ${res.baseHex} via (1 − ${(res.opacity / 100).toFixed(2)})·Base + ${(res.opacity / 100).toFixed(2)}·B to produce ${res.hex}.`
-        }</div>
+        <div class="blend-op-explain-head">
+          <div class="blend-op-explain-title"><strong>${escapeHtml(modeInfo.label)}</strong> · <code>${escapeHtml(modeInfo.kind)}</code> · <code>${escapeHtml(modeInfo.formula)}</code></div>
+          <button type="button" class="mixer-info-btn" id="blendOpInfoToggle" aria-expanded="${wasOpen}" aria-label="Mode details">i</button>
+        </div>
+        <div class="blend-op-explain-body${wasOpen ? '' : ' hidden'}" id="blendOpExplainBody">
+          <div>${escapeHtml(modeInfo.summary)}</div>
+          <div class="muted" style="font-size:12px;">${res.opacity === 100
+            ? 'At 100% opacity, the result equals pure opaque B(Base, Blend). Lower Blend Layer Opacity to composite partially transparently over the Base layer via Cr = (1 − α)·Base + α·B(Base, Blend).'
+            : `Semi-transparent layer (${res.opacity}% α): pure opaque ${modeInfo.label} yields ${res.blendedOpaqueHex}, composited over ${res.baseHex} via (1 − ${(res.opacity / 100).toFixed(2)})·Base + ${(res.opacity / 100).toFixed(2)}·B to produce ${res.hex}.`
+          }</div>
+        </div>
       `;
+      const infoToggle = $('#blendOpInfoToggle');
+      const infoBody = $('#blendOpExplainBody');
+      infoToggle?.addEventListener('click', () => {
+        const nextOpen = infoBody?.classList.toggle('hidden') === false;
+        explainEl.dataset.open = nextOpen ? '1' : '0';
+        infoToggle.setAttribute('aria-expanded', String(nextOpen));
+      });
     }
 
     const gridEl = $('#blendOpModeGrid');

@@ -554,7 +554,7 @@ export function initColourPairings({
           <p>${escapeHtml(p.description || '')}</p>
         </div>
         <div class="lib-detail-head-actions">
-          <button type="button" class="small-button" id="duoDetailSwap">⇄ Swap</button>
+          <button type="button" class="button button-dark duo-swap-highlight" id="duoDetailSwap"><span class="lumi-icon lumi-icon-sm" data-icon="swap" aria-hidden="true"></span><span>Swap colours</span></button>
           <button type="button" class="small-button lib-fav-btn${isFav ? ' active' : ''}" id="duoDetailFav">${isFav ? '♥ Favorited' : '♡ Favorite'}</button>
         </div>
       </div>

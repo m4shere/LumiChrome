@@ -161,10 +161,11 @@ body.dark .blend-layout-toggle button.active{background:var(--acid);color:var(--
   .blend-op-preview-stage{grid-template-columns:1fr;min-height:auto}
   .blend-op-card{min-height:92px}
   .blend-op-card-result{min-height:126px;border-left:0;border-right:0;border-top:1px solid rgba(0,0,0,.16);border-bottom:1px solid rgba(0,0,0,.16)}
-  .blender-mobile-tabs{display:flex}
-  #page-blender[data-mobile-tab="blend"] .blender-settings{display:none}
-  #page-blender[data-mobile-tab="settings"] .blender-workspace{display:none}
-  #page-blender[data-mobile-tab="settings"] .blender-settings{display:flex;border-top:0}
+  .blender-mobile-tabs{display:none !important}
+  #page-blender[data-mobile-tab="blend"] .blender-settings,
+  #page-blender[data-mobile-tab="settings"] .blender-workspace,
+  #page-blender[data-mobile-tab="settings"] .blender-settings{display:flex}
+  .blender-settings{border-top:1px solid var(--line)}
   .blend-swatches{flex-direction:column;min-height:auto}
   .blend-swatch{min-height:84px;flex-direction:row;align-items:center}
   .blend-swatch-bottom{align-items:flex-end;text-align:right}

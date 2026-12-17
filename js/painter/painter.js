@@ -27,6 +27,7 @@ export const PAINTER_LAB_TOOLS = [
     id: 'pigment-mixer',
     route: 'pigment-mixer',
     num: '16',
+    hue: 16,
     title: 'Pigment Mixer',
     shortDesc: 'Reverse-mix target colours from your paint inventory with Quick Approximation or Kubelka–Munk estimates.',
     tags: 'PIGMENT / REVERSE MIX',
@@ -37,6 +38,7 @@ export const PAINTER_LAB_TOOLS = [
     id: 'lighting-lab',
     route: 'lighting-lab',
     num: '17',
+    hue: 40,
     title: 'Light & Atmosphere Simulator',
     shortDesc: 'Study how light temperature, sky fill, shadow temperature and bounce light shift palette and image colours.',
     tags: 'LIGHT / ATMOSPHERE',
@@ -47,6 +49,7 @@ export const PAINTER_LAB_TOOLS = [
     id: 'modifier',
     route: 'modifier',
     num: '18',
+    hue: 224,
     title: 'Colour Modifier',
     shortDesc: 'Adjust single colours or whole palettes with Tint, Shade, Tone, Exposure, Temperature and Hue Spin.',
     tags: 'MODIFY / PALETTE',
@@ -57,6 +60,7 @@ export const PAINTER_LAB_TOOLS = [
     id: 'value-checker',
     route: 'value-checker',
     num: '19',
+    hue: 262,
     title: 'Value & Tonal Checker',
     shortDesc: 'Analyse true relative luminance independently of aesthetic image adjustments with 5/9/11-step value scales.',
     tags: 'VALUE / LUMINANCE',
@@ -67,6 +71,7 @@ export const PAINTER_LAB_TOOLS = [
     id: 'optical-mixer',
     route: 'optical-mixer',
     num: '20',
+    hue: 316,
     title: 'Optical Mixing Studio',
     shortDesc: 'Experiment with Pointillism, Halftone printing, Crosshatching and Colour Juxtaposition at real viewing scales.',
     tags: 'OPTICAL / HALFTONE',
@@ -77,6 +82,7 @@ export const PAINTER_LAB_TOOLS = [
     id: 'layering-lab',
     route: 'layering-lab',
     num: '21',
+    hue: 174,
     title: 'Watercolour Layering Lab',
     shortDesc: 'Layer transparent washes over white, cream or custom paper to study glazing order and opacity.',
     tags: 'GLAZING / WASHES',
@@ -87,6 +93,7 @@ export const PAINTER_LAB_TOOLS = [
     id: 'limited-palette',
     route: 'limited-palette',
     num: '22',
+    hue: 344,
     title: 'Limited Palette Generator',
     shortDesc: 'Simplify a reference image into 3–12 dominant colours using perceptual OKLab quantisation with live preview.',
     tags: 'LIMITED / PALETTE',
@@ -97,6 +104,7 @@ export const PAINTER_LAB_TOOLS = [
     id: 'pigment-encyclopedia',
     route: 'pigment-encyclopedia',
     num: '23',
+    hue: 136,
     title: 'Pigment Encyclopedia',
     shortDesc: 'Search real Colour Index pigments (PB29, PBr7, PY35) by transparency, tinting strength, granulation and lightfastness.',
     tags: 'PIGMENTS / ARCHIVE',
@@ -839,7 +847,7 @@ function ensureImportDialog() {
   importDialog.innerHTML = `
     <div class="modal-head">
       <span class="eyebrow">PAINTER'S LAB / IMPORT PALETTE</span>
-      <button type="button" class="modal-close" id="painterImportClose" aria-label="Close">×</button>
+      <button type="button" class="modal-close" id="painterImportClose" aria-label="Close">${UI_ICONS.close}</button>
     </div>
     <div style="display:grid;gap:12px;">
       <input type="search" class="painter-input" id="painterImportSearch" placeholder="Search Open Tools, Specimen Cabinet or Palette Library...">
@@ -940,18 +948,19 @@ export function initPaintersLab(ctx) {
     ).join('');
   }
 
-  // 2. Populate #page-tools Painter's Lab directory grid dynamically
-  const dirGrid = document.getElementById('painterToolsGrid');
-  if (dirGrid) {
-    dirGrid.innerHTML = PAINTER_LAB_TOOLS.map(t => `
-      <a class="directory-card" href="#${t.route}" data-open-tool="${t.route}">
-        <b>${t.num}</b>
+  // 2. Populate #catalogueGrid Painter's Lab cards dynamically into the single continuous grid
+  const catalogueGrid = document.getElementById('catalogueGrid');
+  if (catalogueGrid) {
+    catalogueGrid.querySelectorAll('.tool-card[data-cat="painter"]').forEach(el => el.remove());
+    const anchor = catalogueGrid.querySelector('.tool-card[data-cat="libraries"]');
+    const html = PAINTER_LAB_TOOLS.map(t => `
+      <a class="tool-card" style="--card-hue:${t.hue ?? 200}" href="#${t.route}" data-open-tool="${t.route}" data-cat="painter">
         <div data-tool-thumb="${t.thumb}"></div>
-        <h2>${escapeHtml(t.title)} ↗</h2>
-        <p>${escapeHtml(t.shortDesc)}</p>
-        <span>${escapeHtml(t.tags)}</span>
+        <h3>${escapeHtml(t.title)}</h3>
       </a>
     `).join('');
+    if (anchor) anchor.insertAdjacentHTML('beforebegin', html);
+    else catalogueGrid.insertAdjacentHTML('beforeend', html);
   }
 
   const instances = new Map();

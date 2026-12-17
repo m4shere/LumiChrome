@@ -452,6 +452,10 @@ export function initColorIntelligence({ copy, toast, openSave, openExportModal, 
   document.getElementById('intelRandomBtn')?.addEventListener('click', () => {
     setColor(rgbToHex({ r: Math.random() * 255, g: Math.random() * 255, b: Math.random() * 255 }));
   });
+  document.getElementById('intelExploreInspiration')?.addEventListener('click', () => {
+    const liveHex = normalizeHex(document.getElementById('intelHexInput')?.value) || state.hex;
+    location.hash = `#inspiration?hex=${liveHex.replace(/^#/, '')}`;
+  });
   document.getElementById('intelSaveBtn')?.addEventListener('click', () => {
     openSave({ type: 'color', colors: [state.hex], defaultName: colorName(state.hex) });
   });
